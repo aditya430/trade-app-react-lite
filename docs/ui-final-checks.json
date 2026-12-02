@@ -1,0 +1,52 @@
+{
+  "research_views": [
+    "momentum15",
+    "cashv2",
+    "cash",
+    "vcp",
+    "leaderPullback21",
+    "futuresMomentum",
+    "weeklyMomentum12m",
+    "priceActionOptions",
+    "niftySupertrend",
+    "monthlyOptionBuying",
+    "weeklyOptionBuying",
+    "niftyEmaOtm"
+  ],
+  "layouts": [
+    [
+      "classic",
+      1440
+    ],
+    [
+      "positions",
+      1440
+    ],
+    [
+      "compact",
+      1440
+    ],
+    [
+      "chart",
+      1440
+    ],
+    [
+      "classic",
+      390
+    ],
+    [
+      "positions",
+      390
+    ],
+    [
+      "compact",
+      390
+    ],
+    [
+      "chart",
+      390
+    ]
+  ],
+  "role_change_cleared_ui": true,
+  "errors": []
+}

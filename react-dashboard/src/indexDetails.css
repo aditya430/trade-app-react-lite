@@ -1,0 +1,4 @@
+.indexAnalysis>.panelHead{flex-wrap:wrap}
+.indexAnalysisActions.watchlistFilters{max-width:100%;min-width:0;margin-top:0}
+
+.indexGannReference{margin-bottom:10px}.indexGannLevels{display:flex;align-items:center;gap:26px;flex-wrap:wrap}.indexGannLevels>div{display:flex;align-items:center;gap:10px}.indexGannLevels span{color:var(--theme-muted,#9badb5)}.indexGannLevels p{margin-left:auto}.indexGannReference .panelHead{margin-bottom:6px}

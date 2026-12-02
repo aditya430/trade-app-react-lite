@@ -1,0 +1,20 @@
+{
+  "nifty50": {
+    "label": "Nifty 50",
+    "source": "https://nsearchives.nseindia.com/content/indices/ind_nifty50list.csv",
+    "retrieved_on": "2026-12-01",
+    "count": 50
+  },
+  "nifty100": {
+    "label": "Nifty 100",
+    "source": "https://nsearchives.nseindia.com/content/indices/ind_nifty100list.csv",
+    "retrieved_on": "2026-12-01",
+    "count": 100
+  },
+  "nifty500": {
+    "label": "Nifty 500",
+    "source": "https://nsearchives.nseindia.com/content/indices/ind_nifty500list.csv",
+    "retrieved_on": "2026-12-01",
+    "count": 501
+  }
+}

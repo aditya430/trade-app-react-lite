@@ -1,0 +1,11 @@
+.rsOverviewPage{min-width:0}
+.rsOverviewReview{flex-wrap:wrap}
+.rsOverviewReview>.stateTabs{flex-shrink:0;max-width:100%}
+.rsOverviewGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+.rsOverviewGrid>.panel{min-width:0;margin:0}
+.rsOverviewPage>.metrics{grid-template-columns:repeat(6,minmax(0,1fr))}
+.rsOverviewPage .metricCard{text-align:left}
+.rsOverviewPage .rsOverviewSelected{border-color:var(--theme-positive,#36c9aa)}
+.rsOverviewPage .rsOverviewGroupMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:1100px){.rsOverviewPage>.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.rsOverviewGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.rsOverviewPage>.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.rsOverviewGrid{grid-template-columns:minmax(0,1fr)}}

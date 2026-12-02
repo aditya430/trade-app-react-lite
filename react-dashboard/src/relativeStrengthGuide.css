@@ -1,0 +1,11 @@
+.rsHelpGuide{min-width:0;margin-top:16px}
+.rsHelpGuide .stateTabs{flex-wrap:wrap}
+.rsGuideTopic{margin-top:20px;min-width:0}
+.rsGuideBlock{margin:18px 0}
+.rsGuideBlock h4{margin:0 0 10px}
+.rsGuideBlock p,.rsGuideBlock li{line-height:1.65}
+.rsGuideBlock li+li{margin-top:8px}
+.appShell .rsHelpGuide .rsGuideBlock .tableWrap table{table-layout:fixed;min-width:0;width:100%;max-width:100%}
+.appShell .rsHelpGuide .rsGuideBlock .tableWrap table th,.appShell .rsHelpGuide .rsGuideBlock .tableWrap table td{white-space:normal;overflow-wrap:anywhere;vertical-align:top;line-height:1.6;max-width:none;min-width:0}
+.rsGuideTerm{width:28%}
+@media(max-width:600px){.rsGuideTerm{width:32%}.rsHelpGuide .panelHead{flex-wrap:wrap}.rsHelpGuide .watchlistFilters input{max-width:100%;box-sizing:border-box}}

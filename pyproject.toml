@@ -1,0 +1,11 @@
+[tool.ruff]
+line-length = 120
+target-version = "py39"
+exclude = [".venv", "alembic/versions", "test_websocket.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+ignore = ["E501", "E701", "F841", "E741", "W291", "W293"]
+
+[tool.ruff.lint.per-file-ignores]
+"alembic/env.py" = ["E402"]

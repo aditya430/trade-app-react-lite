@@ -1,0 +1,21 @@
+{
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test:charts": "node --test src/chartHistoryPaging.test.js src/chartIncremental.test.js src/chartIndicatorPanes.test.js src/chartOverlays.test.js src/chartPolling.test.js src/chartResize.test.js src/chartResponse.test.js src/chartStudies.test.js src/chartViewport.test.js src/displayStudies.test.js src/niftyEmaChartData.test.js src/niftyEmaCloud.test.js src/niftyOptionChartData.test.js src/optionBookChart.test.js src/optionBookPresentation.test.js src/pnfSeries.test.js",
+    "test:dashboard": "node --test src/DivergenceStateSelect.test.js src/accountingRequest.test.js src/analysisSnapshots.test.js src/appearance.test.js src/closedTradeMonths.test.js src/dailyTrendChart.test.js src/dashboardLoading.test.js src/dashboardReports.test.js src/deskRefinements.test.js src/displayNameLabels.test.js src/divergencePresentation.test.js src/exitReviewTime.test.js src/groupPerformanceData.test.js src/groupStrengthData.test.js src/homeMonthlyMomentum.test.js src/indexDetailData.test.js src/leaderDailyChart.test.js src/optionBuyingVariants.test.js src/panchakPresentation.test.js src/popoverPlacement.test.js src/positionActivity.test.js src/preparedView.test.js src/priceActionPresentation.test.js src/researchVisibility.test.js src/rsOverviewData.test.js src/rsShortlistData.test.js src/rsTodayData.test.js src/smartMoneyIntelligence.test.js src/srRejectionChart.test.js src/strategyProfit.test.js src/strategyTableFormat.test.js src/strategyTerminology.test.js src/strengthRankingData.test.js src/symbolContract.test.js src/tableData.test.js src/terminalColumns.test.js src/terminalData.test.js src/visiblePolling.test.js src/watchlistChanges.test.js src/workspaceViews.test.js",
+    "test": "node --test src/*.test.js"
+  },
+  "dependencies": {
+    "@vitejs/plugin-react": "latest",
+    "lightweight-charts": "^5",
+    "react": "latest",
+    "react-dom": "latest",
+    "vite": "latest"
+  },
+  "devDependencies": {
+    "vite-plugin-pwa": "^2.0.0",
+    "workbox-window": "^7.4.1"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "run_id": "df5826138e694113beda51b3544725f5",
+  "version": "price-action-four-setups-v1",
+  "period": {
+    "start": "2016-11-20",
+    "end": "2026-11-19"
+  },
+  "data_fingerprint": "76f1a2d0b6538c26ceb541f86828ed8cff6621bb944e26b89402b350be59e09f",
+  "cohort_as_of": "2026-11-20",
+  "stocks": 218,
+  "pattern_definition_sha256": "671efa272eb43767591c5ca8824ea08886a3f2319750c2bd9afb85587071167a",
+  "files": {
+    "equity.csv.gz": "560a3026acf2cc86f0ea0f6fa0f5c5b9f9251abcb084a41a1659cf4cadaff889",
+    "overview.json": "55c377a8b1f84466f61c1408a3e284b90c8dcc309aee5c5211912d65a6dbc5cb",
+    "trades.csv.gz": "0b7623a412af93f39ca474d3c8e35efa9444d33289ee9e6c7a435b4bbadf6b20"
+  }
+}

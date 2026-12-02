@@ -1,0 +1,24 @@
+// Recursive display studies keep only the states before/after the latest bar.
+// Live-bar corrections can rewind one bar exactly; older corrections rebuild.
+import {finite} from './chartStudies.js';
+export const STREAM_STUDIES=new Set(['ema','rsi','atr','atrpct','adx','macd','keltner','supertrend','psar','stochrsi','vwap']);
+export function createStudyStream(study){
+ let state={},before={};const p=study.params,type=study.type;
+ const average=(key,value,n,wilder=false)=>{if(value==null)return null;const a=state[key]??={count:0,sum:0,value:null};if(a.value==null){a.sum+=value;if(++a.count===n)a.value=a.sum/n;}else a.value+=(value-a.value)*(wilder?1/n:2/(n+1));return a.value;};
+ const mean=(key,value,n)=>{const a=state[key]??=[];a.push(value);if(a.length>n)a.shift();return a.length===n&&a.every(v=>v!=null)?a.reduce((sum,v)=>sum+v,0)/n:null;};
+ const strength=(row,previous,i)=>{if(!i)return null;const delta=row.close-previous.close,a=state.rsi??={gain:0,loss:0};if(i<=p.period){a.gain+=Math.max(delta,0);a.loss+=Math.max(-delta,0);if(i<p.period)return null;a.gain/=p.period;a.loss/=p.period;}else{a.gain=(a.gain*(p.period-1)+Math.max(delta,0))/p.period;a.loss=(a.loss*(p.period-1)+Math.max(-delta,0))/p.period;}return !a.gain&&!a.loss?50:!a.loss?100:100-100/(1+a.gain/a.loss);};
+ const range=(r,previous)=>Math.max(r.high-r.low,Math.abs(r.high-(previous?.close??r.open)),Math.abs(r.low-(previous?.close??r.open)));
+ return {rewind(){state=structuredClone(before);},step(rows,i,capture=true){if(capture)before=structuredClone(state);const r=rows[i],prev=rows[i-1],n=p.period;
+  if(type==='ema')return {main:average('ema',finite(r.close),n)};
+  if(type==='rsi')return {main:strength(r,prev,i)};
+  if(type==='atr'||type==='atrpct'){const a=average('atr',range(r,prev),n,true);return {main:type==='atrpct'?(a==null||!r.close?null:a/r.close*100):a};}
+  if(type==='macd'){const fast=average('fast',finite(r.close),p.fast),slow=average('slow',finite(r.close),p.slow),main=fast==null||slow==null?null:fast-slow,signal=average('signal',main,p.signal);return {main,signal,histogram:main==null||signal==null?null:main-signal};}
+  if(type==='adx'){if(!i)return {main:null,plus:null,minus:null};const a=average('range',range(r,prev),n,true),up=r.high-prev.high,down=prev.low-r.low,pos=average('plus',up>down&&up>0?up:0,n,true),neg=average('minus',down>up&&down>0?down:0,n,true),plus=pos==null||a==null?null:a?100*pos/a:0,minus=neg==null||a==null?null:a?100*neg/a:0,dx=plus==null?null:plus+minus?100*Math.abs(plus-minus)/(plus+minus):0;return {main:average('adx',dx,n,true),plus,minus};}
+  if(type==='keltner'){const mid=average('ema',finite(r.close),n),a=average('atr',range(r,prev),p.atrPeriod,true);return {main:mid,upper:mid==null||a==null?null:mid+p.multiplier*a,lower:mid==null||a==null?null:mid-p.multiplier*a};}
+  if(type==='supertrend'){const a=average('atr',range(r,prev),n,true);if(a==null)return {main:null};const mid=(r.high+r.low)/2,u=mid+p.multiplier*a,l=mid-p.multiplier*a,t=state.trend??={upper:null,lower:null,previous:null,up:true};const upper=t.upper==null||u<t.upper||prev?.close>t.upper?u:t.upper,lower=t.lower==null||l>t.lower||prev?.close<t.lower?l:t.lower;t.up=t.previous==null?r.close>=mid:t.previous===t.upper?r.close>upper:r.close>=lower;t.upper=upper;t.lower=lower;t.previous=t.up?lower:upper;return {main:t.previous};}
+  if(type==='psar'){const t=state.sar??={up:true,sar:null,extreme:null,af:p.step};if(!i){t.sar=r.low;t.extreme=r.high;return {main:null};}if(i===1){t.up=r.close>=prev.close;t.sar=t.up?Math.min(prev.low,r.low):Math.max(prev.high,r.high);t.extreme=t.up?Math.max(prev.high,r.high):Math.min(prev.low,r.low);return {main:t.sar};}t.sar+=t.af*(t.extreme-t.sar);t.sar=t.up?Math.min(t.sar,prev.low,rows[i-2].low):Math.max(t.sar,prev.high,rows[i-2].high);if(t.up&&r.low<t.sar||!t.up&&r.high>t.sar){t.up=!t.up;t.sar=t.extreme;t.extreme=t.up?r.high:r.low;t.af=p.step;}else if(t.up&&r.high>t.extreme||!t.up&&r.low<t.extreme){t.extreme=t.up?r.high:r.low;t.af=Math.min(p.maximum,t.af+p.step);}return {main:t.sar};}
+  if(type==='stochrsi'){const a=strength(r,prev,i),window=state.window??=[];window.push(a);if(window.length>p.smooth)window.shift();const valid=window.length===p.smooth&&window.every(v=>v!=null),high=valid?Math.max(...window):null,low=valid?Math.min(...window):null,raw=a==null||!valid||high===low?null:(a-low)/(high-low)*100,k=mean('k',raw,p.k);return {main:k,signal:mean('d',k,p.d)};}
+  if(type==='vwap'){const at=Date.parse(r.time),day=Number.isFinite(at)?new Date(at+19800000).toISOString().slice(0,10):String(r.time).slice(0,10);if(state.day!==day)state={day,pv:0,volume:0,missing:false};const v=finite(r.volume);if(v==null||v<0){state.missing=true;return {main:null};}if(v>0){state.pv+=(r.high+r.low+r.close)/3*v;state.volume+=v;}return {main:!state.missing&&state.volume>0?state.pv/state.volume:null};}
+  return {};
+ }};
+}

@@ -1,0 +1,146 @@
+/* Space and scrolling only: typography, palettes and the four view modes keep
+   their existing shared definitions. */
+.appShell>.workspaceTabs{margin:8px 0;padding:4px;gap:6px}
+.appShell>.workspaceTabs>button{min-height:32px;padding:6px 10px}
+.appShell>.workspaceTabs>button small,.appShell>.scannerTabs>button small{display:none}
+.appShell>.scannerTabs{margin:6px 0;gap:6px}
+.appShell>.scannerTabs>button{min-height:32px;padding:6px 10px}
+.appShell>.contextBlock{display:block!important;margin:8px 0;padding:0}
+.appShell>.contextBlock>.compactHeading{flex-direction:row!important;justify-content:space-between;gap:8px;margin:0}
+.appShell>.contextBlock .contextToggle{display:inline-block}
+.appShell>.contextBlock .compactHeading .eyebrow{display:none}
+.appShell:not([data-context-expanded=true])>.contextBlock>.breadthGrid,
+.appShell:not([data-context-expanded=true])>.contextBlock>.sectorDetails{display:none}
+.appShell[data-context-expanded=true]>.contextBlock>.breadthGrid{margin-top:8px}
+.appShell>.contextBlock .contextActions{flex-wrap:wrap;justify-content:flex-end}
+
+.dashboardAttention{margin:10px 0}
+.dashboardAttention>.panelHead{margin-bottom:8px}
+.dashboardAttention .tableWrap{max-height:250px!important;overscroll-behavior:contain}
+.dashboardAttention .liveLayout{margin:8px 0}
+.dashboardAttention .attentionActions{display:flex;gap:6px;flex-wrap:wrap}
+.dashboardAttention .emptyState{margin:0;padding:8px;text-align:left}
+.homeHero.panel{padding:12px 14px}
+.homeHero .muted{margin:4px 0}
+.homeScannerGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.homeScannerGrid>.homeScannerRow{display:contents}
+.homeScannerRow-pair .homeScannerHead{margin-bottom:0;padding-bottom:0}
+
+.tradeDeskTableScroll{min-width:0;max-width:100%;max-height:clamp(240px,50dvh,560px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.tradeDeskTableScroll .tableWrap,.tradeDesk--positions>.tradeDeskTable .tradeDeskTableScroll .tableWrap{max-height:none!important;overflow:visible}
+.tradeDeskTableScroll [hidden]{display:none!important}
+.tradeDeskTableScroll thead{position:sticky;top:0;z-index:3;background:var(--theme-surface,#0e1821)}
+.tradeDesk>.tradeDeskTable{display:flex;flex-direction:column;min-height:0;min-width:0}
+.tradeDeskTableScroll:focus-visible{outline:2px solid var(--theme-positive,#55d8ae);outline-offset:2px}
+.deskPaneTrack{display:none}
+@media(min-width:1151px){
+ .appShell .tradeDesk.tradeDesk--positions{--desk-pane-height:clamp(380px,calc(100dvh - 320px),900px);grid-template-columns:minmax(300px,var(--desk-primary-share,36%)) 8px minmax(0,1fr)!important;grid-template-areas:'table resize focus';column-gap:8px;align-items:start}
+ .appShell .tradeDesk--positions>.tradeDeskTable{position:sticky;top:12px;max-height:var(--desk-pane-height)}
+ .appShell .tradeDesk--positions .tradeDeskTableScroll{max-height:calc(var(--desk-pane-height) - 42px)}
+ .appShell .tradeDesk--positions>.tradeDeskFocus{position:sticky;top:12px;max-height:var(--desk-pane-height);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;gap:0}
+ .appShell .tradeDesk--positions .integratedChart{height:clamp(340px,calc(var(--desk-pane-height) - 180px),660px)!important}
+ .appShell .tradeDesk.tradeDesk--chart{--desk-pane-height:clamp(420px,calc(100dvh - 280px),900px);grid-template-columns:minmax(0,var(--desk-primary-share,74%)) 8px minmax(210px,1fr)!important;grid-template-areas:'chart resize details' 'table table table';column-gap:8px;align-items:start}
+ .tradeDesk--chart>.tradeDeskChart,.tradeDesk--chart>.tradeDeskDetails{max-height:var(--desk-pane-height);overflow:auto;overscroll-behavior:contain}
+ .tradeDesk--chart .integratedChart{height:clamp(340px,calc(var(--desk-pane-height) - 180px),660px)!important}
+ .deskPaneTrack{display:grid;grid-area:resize;place-items:center;align-self:stretch;min-height:180px;max-height:var(--desk-pane-height)}
+ .deskPaneDivider{display:grid;place-items:center;width:8px;height:60px;cursor:col-resize;touch-action:none;border-radius:5px;user-select:none}
+ .deskPaneDivider span{width:3px;height:48px;background:var(--theme-border,#29414f);border-radius:3px}
+ .deskPaneDivider:hover span,.deskPaneDivider:focus-visible span{background:var(--theme-positive,#55d8ae)}
+ .deskPaneDivider:focus-visible{outline:2px solid var(--theme-positive,#55d8ae);outline-offset:1px}
+}
+@media(max-width:1150px){
+ .appShell .tradeDesk--positions .tradeDeskTableScroll{max-height:45dvh}
+ .appShell .tradeDesk--positions>.tradeDeskFocus{position:static;max-height:none;overflow:visible}
+}
+@media(max-width:800px){
+ .appShell>.workspaceTabs{display:none!important}
+ .appShell>.mobileWorkspaceControl{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;padding:6px 8px;border:1px solid var(--theme-border,#29414f);border-radius:8px;color:var(--theme-muted,#9eafbd)}
+ .appShell>.contextBlock>.compactHeading{align-items:flex-start}
+ .appShell>.contextBlock .contextActions{gap:4px}
+ .appShell>.contextBlock .contextActions .pnlChip{display:none}
+ .homeScannerGrid{grid-template-columns:minmax(0,1fr)}
+ .dashboardAttention .tableWrap{max-height:280px!important}
+ .strategyNavigation--compact .strategyNavQuick{flex-wrap:nowrap}
+}
+
+/* Shared desk refinement: geometry and controls use the existing theme tokens
+   and typography. No strategy receives its own font or colour palette. */
+.deskDialogOverlay{z-index:12000}
+.deskDialog{width:min(800px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box;background:var(--theme-surface,#0e1821);color:var(--theme-ink,#edf3f6)}
+.deskDialog>.panelHead{position:sticky;top:-1px;background:var(--theme-surface,#0e1821);z-index:3;padding:8px 0}
+.deskDialog .watchlistFilters{align-items:flex-end}
+.deskDialog .watchlistFilters label{min-width:0}
+.deskDialog input{max-width:100%;box-sizing:border-box}
+.deskDrawerOverlay{justify-content:flex-end;padding:12px}
+.deskDrawer{width:min(640px,calc(100vw - 24px));height:calc(100dvh - 24px);max-height:none;margin:0}
+.deskDialog :focus-visible{outline:2px solid var(--theme-positive,#55d8ae);outline-offset:2px}
+.evidenceChecks{padding-left:20px}
+.evidenceChecks li{margin:8px 0;overflow-wrap:anywhere}
+.tableActiveFilters{gap:6px;padding:6px 0}
+.tableActiveFilters button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.smartColumnContext{display:contents}
+.smartColumnContext .smartColumnMenu{display:grid;gap:6px;padding:10px}
+.smartColumnContext .smartColumnMenu :is(input,select,button){padding:5px 7px;min-height:28px}
+.smartColumnContext .smartColumnMenu label{align-items:stretch}
+.rsContextBar{padding:6px 0;border-block:1px solid var(--theme-border,#29414f)}
+.rsContextBar>.watchlistFilters{margin:6px 0}
+.rsDataContextSlot{display:contents}
+.rsUniverseContext .scannerMetaLine{margin:0}
+.rsUniverseContext .scannerMetaLine>span{margin-left:0}
+.rsUniverseContext .scannerMetaLine>.negative{color:var(--theme-negative,#ff6b6b)}
+.rsContextLookbacks{max-width:760px}
+.rsContextLookbacks[open]{flex-basis:100%}
+.rsComparisonSelect{display:flex;align-items:center;gap:6px}
+.rsComparisonSelect.watchlistFilters{padding:0;margin:0;background:transparent;border:0}
+.optionPairCharts{container-type:inline-size;container-name:option-pair;min-width:0}
+.optionPairGrid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0}
+.optionPairPanel{min-width:0;margin:0}
+.optionChartIdentity{display:flex;flex-direction:column;align-items:flex-start;gap:4px;background:var(--theme-surface,#0e1821);padding:8px 0;margin:0;overflow-wrap:anywhere}
+@container option-pair (min-width:820px){.optionPairGrid>.optionPairPanel{min-width:0}.optionPairGrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.mobileDeskAction,.mobileDeskReturn,.mobileFocusedChecks{display:none}
+@media(max-width:800px){
+ .appShell .headerMeta>.executionMode{display:inline-flex!important}
+ .mobileDeskAction{display:block;margin-bottom:6px;align-self:flex-start}
+ .mobileDeskReturn{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+ .mobileDeskReturn[hidden]{display:none}
+ .tradeDesk[data-mobile-focused=true]>.tradeDeskTable,.tradeDesk[data-mobile-focused=true]>.tradeDeskDetails,.tradeDesk[data-mobile-focused=true]>.tradeDeskFocus>.tradeDeskDetails{display:none!important}
+ .appShell .tradeDesk[data-mobile-focused=true]{display:block!important}
+ .appShell .tradeDesk[data-mobile-focused=true] .tradeDeskChart:not([hidden]){display:block!important}
+ .tradeDesk[data-mobile-focused=true] .mobileFocusedChecks{display:block}
+ .deskDialog{padding:12px;max-height:calc(100dvh - 16px)}
+ .deskDialog .watchlistFilters{flex-wrap:wrap}
+ .rsPanel .stateTabs{flex-wrap:wrap;overflow:visible}
+ .rsPanel .rsComparisonSelect{width:100%}
+ .rsPanel .rsComparisonSelect select{flex:1;min-width:0}
+ .smartColumnButton{min-width:32px!important;min-height:32px!important}
+ .strategyNavigation .strategyPin,.strategySelectedPin{min-height:32px}
+ .smartColumnContext .smartColumnMenu :is(input,select,button){min-height:40px}
+ .deskDialog :is(button,input,select){min-height:40px}
+}
+
+.appShell[data-workspace-view] .headerMeta>span.executionMode{display:inline-flex!important}
+
+@container option-pair (min-width:820px){.optionBookPair .optionPairPanel{display:grid;grid-template-rows:subgrid;grid-row:span 2}.optionBookPair .optionPairGrid{grid-template-rows:auto auto}}
+
+.appShell>header .headerMeta{gap:8px}
+
+/* Shared editable table control, using the existing filter field tokens. */
+.tableField{width:100%;min-width:70px;max-width:160px;border:1px solid var(--theme-border,#29414f);border-radius:6px;background:var(--theme-surface,#0b151d);color:var(--theme-ink,#edf3f6);padding:6px 8px;font:inherit}
+
+/* Dashboard cards use the page instead of a half-height nested scroll pane. */
+.homeOverview .tradeDesk--classic .tradeDeskTableScroll,.homeOverview .tradeDesk--compact .tradeDeskTableScroll{max-height:none;overflow:visible;scrollbar-gutter:auto}
+.homeOverview .homeScannerGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start;gap:8px}.homeOverview .homeScannerRow{display:contents}.homeOverview .homeScannerCard{padding:8px 10px;grid-column:auto!important}.homeOverview .homeScannerHead{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;min-height:0}.homeOverview .homeScannerHead .eyebrow{display:none}.homeOverview .homeScannerHead h3{font-size:var(--app-heading-font-size,14px);margin:0 0 3px}.homeOverview .homeScannerActions{width:100%;flex-direction:row;align-items:center;flex-wrap:wrap;gap:5px}.homeOverview .homeScannerActions>strong{margin-right:auto}.homeOverview .homeTableWrap{max-height:300px;overflow:auto;margin-top:8px;padding-top:6px}.homeOverview .homeCompactGrid .homeScannerCard:last-child{grid-column:auto}
+@media(min-width:700px){.homeOverview .homeScannerCard[data-expanded=true]{grid-column:span 2!important}}
+/* Keep collapsed Dashboard cards compact as more strategies load. */
+@media(min-width:700px){.homeOverview .homeScannerGrid{min-height:0;align-content:start;align-items:start}.homeOverview .homeScannerCard{display:flex;flex-direction:column;justify-content:flex-start}}
+
+.deskIcon{display:inline-flex;align-items:center;justify-content:center;flex:none;line-height:1}.deskIcon svg{width:18px;height:18px;stroke:currentColor}.homeScannerActions .homeExpandBtn,.homeScannerActions .homeStrategyBtn{display:inline-flex;align-items:center;justify-content:center;min-width:30px;min-height:30px}
+.tabCount,.stateTabs b.tabCount,.stateTabs button>b:not(.pnlChip){display:inline-flex;align-items:center;justify-content:center;min-width:22px;padding:1px 6px;margin-left:5px;border:1px solid var(--theme-positive-edge,#27544b);border-radius:999px;background:var(--theme-positive-soft,#153d35);color:var(--theme-positive,#72edcf);font:inherit;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.4}
+
+.smartMoney>nav.stateTabs{align-items:center;flex-wrap:wrap;overflow:visible}.smartMoney>nav.stateTabs>label.watchlistFilters{padding:0;margin:0;border:0;background:transparent;display:flex;align-items:center;gap:6px}.smartMoney>nav.stateTabs>label.watchlistFilters select{margin:0}.smartMoney .smartMoneyOverviewMetrics .metricCard button{display:block;margin-top:6px}.strategyReferenceBacktest .historyGrid{align-items:start}.strategyReferenceBacktest .historyRight{margin:0;min-height:0}.strategyReferenceBacktest .historyRight details{margin:0}
+/* Activity groups share normal table typography and retain all ledger columns. */
+.positionActivityControls{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:6px 0}.positionActivityControls label{display:flex;align-items:center;gap:6px}.positionActivityControls input{font:inherit;color:var(--theme-ink,#edf3f6);background:var(--theme-surface,#0e1821);border:1px solid var(--theme-border,#273449);border-radius:6px;padding:4px 6px}.activityCount{display:inline-flex;align-items:center;gap:4px}.activityCount[aria-pressed=true]{background:var(--theme-accent-soft,#173b40);border-color:var(--theme-positive-edge,#388c84)}.activityHighlight{margin:8px 0 12px;border:2px dotted var(--theme-positive-edge,#388c84);border-radius:8px;padding:8px;min-width:0;overflow:auto}.activityHighlight--dropped{border-color:var(--theme-negative-edge,#a75b65)}.activityHighlight .panelHead{gap:10px;flex-wrap:wrap}.activityHighlight>.emptyState{margin:0;padding:12px}.activityMatched--new td{background:var(--theme-positive-soft,#123229)}.activityMatched--dropped td{background:var(--theme-negative-soft,#351e27)}.activityBadge{margin-left:6px;padding:1px 6px!important;border:0!important;border-radius:4px;background:#f5a524!important;color:#1a1200!important;font-weight:800;font-size:.68em;letter-spacing:.04em;text-transform:uppercase}.activityMatched--dropped .activityBadge{background:#e5484d!important;color:#fff!important}.scannerChangeNote{margin:0 0 6px}.scannerChangesControls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:5px 0}.activityHighlight table{min-width:max-content;width:100%}
+@media(max-width:600px){.positionActivityControls{align-items:flex-start}.positionActivityControls label{flex-wrap:wrap}.activityHighlight{padding:6px}.activityHighlight .panelHead{align-items:flex-start;flex-direction:column}.positionActivityControls input{max-width:100%}}
+
+.positionActivityControls.scannerMetaLine button,.scannerChangesControls.scannerMetaLine button{margin-left:0;border:1px solid var(--theme-border,#273449);background:transparent;color:inherit;font:inherit}.positionActivityControls.scannerMetaLine .activityCount[aria-pressed=true],.scannerChangesControls.scannerMetaLine .activityCount[aria-pressed=true]{background:var(--theme-accent-soft,#173b40);border-color:var(--theme-positive-edge,#388c84)}.positionActivityControls.scannerMetaLine>span,.scannerChangesControls.scannerMetaLine>span{font-weight:400;text-transform:none;letter-spacing:normal}
+.cashAlertMessages{display:grid;gap:8px}.cashAlertMessage.current.panel{margin:0;box-shadow:none}.cashAlertMessage p{margin:8px 0}.cashAlertMessage .panelHead{gap:8px}.rsHistoryModal #notification-panel small{display:block;color:var(--theme-muted)}

@@ -1,0 +1,623 @@
+{
+  "mode": "underlying_proxy",
+  "period": {
+    "start": "2016-11-20",
+    "end": "2026-11-19"
+  },
+  "settings": {
+    "enabled": true,
+    "kill_switch": false,
+    "initial_capital": 500000,
+    "risk_pct": 1,
+    "lots": 1,
+    "max_positions": 5,
+    "max_entries_per_day": 5,
+    "entry_start_minute": 570,
+    "entry_end_minute": 870,
+    "flat_minute": 915,
+    "quote_max_age_seconds": 15,
+    "spread_max_pct": 2,
+    "signal_age_seconds": 90,
+    "entry_drift_pct": 0.15,
+    "premium_stop_pct": 30,
+    "min_expiry_days": 7,
+    "max_expiry_days": 45,
+    "exit_before_expiry_sessions": 1,
+    "max_holding_sessions": 5,
+    "breakout_days": 20,
+    "fast_ema_days": 50,
+    "slow_ema_days": 200,
+    "exit_ema_days": 20,
+    "atr_days": 14,
+    "stop_atr": 2,
+    "min_price": 100,
+    "oi_min_pct": 5,
+    "oi_high_confidence_pct": 7,
+    "opening_extension_pct": 4,
+    "volume_filter": false,
+    "volume_min_ratio": 1.5,
+    "target_r": 2,
+    "opening_range_bars": 3,
+    "breakout_lookback": 12,
+    "strong_body_fraction": 0.5,
+    "close_location_fraction": 0.7,
+    "max_index_stop_pct": 0.45,
+    "brokerage_per_lot": 500,
+    "stt_pct": 0.15,
+    "exchange_pct": 0.03553,
+    "sebi_pct": 0.0001,
+    "stamp_pct": 0.003,
+    "gst_pct": 18,
+    "long_enabled": true,
+    "short_enabled": true,
+    "supertrend_length": 10,
+    "supertrend_factor": 3,
+    "rsi_period": 14,
+    "rsi_ce_min": 70,
+    "rsi_pe_max": 30,
+    "bb_length": 20,
+    "bb_deviation": 2,
+    "warmup_bars": 150,
+    "premium_pct_of_spot": 1,
+    "pa_intraday": true,
+    "pa_positional": true,
+    "pa_range": true,
+    "pa_support": true,
+    "pa_trendline": true,
+    "pa_breakdown": true,
+    "pa_lookback": 60,
+    "pa_range_bars": 20,
+    "pa_pivot_span": 2,
+    "pa_zone_atr": 0.25,
+    "pa_break_atr": 0.1,
+    "pa_range_max_pct": 10
+  },
+  "results": [
+    {
+      "profile": "positional",
+      "setup_key": "range_breakout",
+      "setup": "Range Breakout",
+      "status": "evaluated_cash_proxy",
+      "metrics": {
+        "trades": 661,
+        "win_rate_pct": 24.508320726172467,
+        "profit_factor": 0.3168462959514248,
+        "profit_factor_note": null,
+        "expectancy": -752.1027315650924,
+        "return_pct": -99.4279811129051,
+        "cagr_pct": -40.35316075622665,
+        "max_drawdown_pct": -99.4280023016951,
+        "costs": 451875.36201084795,
+        "ending_equity": 2860.0944354744724,
+        "unresolved_positions": 0,
+        "annual": [
+          {
+            "year": "2016",
+            "net_pnl": -3973.0004965001717,
+            "return_pct": -0.7946000993000357,
+            "closing_equity": 496026.9995034998
+          },
+          {
+            "year": "2017",
+            "net_pnl": -153420.06883968052,
+            "return_pct": -30.929781845191272,
+            "closing_equity": 342606.9306638193
+          },
+          {
+            "year": "2018",
+            "net_pnl": -78280.31479089678,
+            "return_pct": -22.84843293719262,
+            "closing_equity": 264326.6158729225
+          },
+          {
+            "year": "2019",
+            "net_pnl": -92227.79357617459,
+            "return_pct": -34.891603053895246,
+            "closing_equity": 172098.82229674794
+          },
+          {
+            "year": "2020",
+            "net_pnl": -61413.03462832258,
+            "return_pct": -35.68475008064193,
+            "closing_equity": 110685.78766842536
+          },
+          {
+            "year": "2021",
+            "net_pnl": -57156.81725140374,
+            "return_pct": -51.63880427234698,
+            "closing_equity": 53528.970417021614
+          },
+          {
+            "year": "2022",
+            "net_pnl": -50668.87598154714,
+            "return_pct": -94.65692238577972,
+            "closing_equity": 2860.0944354744724
+          },
+          {
+            "year": "2023",
+            "net_pnl": 0.0,
+            "return_pct": 0.0,
+            "closing_equity": 2860.0944354744724
+          },
+          {
+            "year": "2024",
+            "net_pnl": 0.0,
+            "return_pct": 0.0,
+            "closing_equity": 2860.0944354744724
+          },
+          {
+            "year": "2025",
+            "net_pnl": 0.0,
+            "return_pct": 0.0,
+            "closing_equity": 2860.0944354744724
+          },
+          {
+            "year": "2026",
+            "net_pnl": 0.0,
+            "return_pct": 0.0,
+            "closing_equity": 2860.0944354744724
+          }
+        ]
+      },
+      "blocked": {
+        "trigger_expired": 1328,
+        "levels": 135,
+        "gap_drift": 372,
+        "capacity": 91,
+        "funding": 1052
+      },
+      "source_period": {
+        "start": "2016-11-21",
+        "end": "2026-11-19"
+      }
+    },
+    {
+      "profile": "positional",
+      "setup_key": "support_retest",
+      "setup": "Support Bounce / Retest",
+      "status": "evaluated_cash_proxy",
+      "metrics": {
+        "trades": 750,
+        "win_rate_pct": 29.2,
+        "profit_factor": 0.3682929701414758,
+        "profit_factor_note": null,
+        "expectancy": -662.7973382962558,
+        "return_pct": -99.4196007444384,
+        "cagr_pct": -40.26628640945897,
+        "max_drawdown_pct": -99.42033529633154,
+        "costs": 521546.7258735028,
+        "ending_equity": 2901.996277807998,
+        "unresolved_positions": 0,
+        "annual": [
+          {
+            "year": "2016",
+            "net_pnl": -23169.368159133475,
+            "return_pct": -4.63387363182669,
+            "closing_equity": 476830.6318408665
+          },
+          {
+            "year": "2017",
+            "net_pnl": -248634.88285073388,
+            "return_pct": -52.14322785657597,
+            "closing_equity": 228195.74899013265
+          },
+          {
+            "year": "2018",
+            "net_pnl": -225293.75271232464,
+            "return_pct": -98.72828644238527,
+            "closing_equity": 2901.996277807998
+          },
+          {
+            "year": "2019",
+            "net_pnl": 0.0,
+            "return_pct": 0.0,
+            "closing_equity": 2901.996277807998
+          },
+          {
+            "year": "2020",
+            "net_pnl": 0.0,
+            "return_pct": 0.0,
+            "closing_equity": 2901.996277807998
+          },
+          {
+            "year": "2021",
+            "net_pnl": 0.0,
+            "return_pct": 0.0,
+            "closing_equity": 2901.996277807998
+          },
+          {
+            "year": "2022",
+            "net_pnl": 0.0,
+            "return_pct": 0.0,
+            "closing_equity": 2901.996277807998
+          },
+          {
+            "year": "2023",
+            "net_pnl": 0.0,
+            "return_pct": 0.0,
+            "closing_equity": 2901.996277807998
+          },
+          {
+            "year": "2024",
+            "net_pnl": 0.0,
+            "return_pct": 0.0,
+            "closing_equity": 2901.996277807998
+          },
+          {
+            "year": "2025",
+            "net_pnl": 0.0,
+            "return_pct": 0.0,
+            "closing_equity": 2901.996277807998
+          },
+          {
+            "year": "2026",
+            "net_pnl": 0.0,
+            "return_pct": 0.0,
+            "closing_equity": 2901.996277807998
+          }
+        ]
+      },
+      "blocked": {
+        "trigger_expired": 12922,
+        "gap_drift": 2674,
+        "levels": 341,
+        "capacity": 2050,
+        "session_limit": 2,
+        "funding": 14963
+      },
+      "source_period": {
+        "start": "2016-11-21",
+        "end": "2026-11-19"
+      }
+    },
+    {
+      "profile": "positional",
+      "setup_key": "trendline_continuation",
+      "setup": "Trendline Continuation",
+      "status": "evaluated_cash_proxy",
+      "metrics": {
+        "trades": 629,
+        "win_rate_pct": 21.939586645468996,
+        "profit_factor": 0.24390333424964905,
+        "profit_factor_note": null,
+        "expectancy": -790.6570952024886,
+        "return_pct": -99.46466257647307,
+        "cagr_pct": -40.747430687016376,
+        "max_drawdown_pct": -99.47579230144619,
+        "costs": 429925.17129359243,
+        "ending_equity": 2676.687117634638,
+        "unresolved_positions": 0,
+        "annual": [
+          {
+            "year": "2016",
+            "net_pnl": -3886.9564066608436,
+            "return_pct": -0.7773912813321737,
+            "closing_equity": 496113.04359333916
+          },
+          {
+            "year": "2017",
+            "net_pnl": -175008.0226814156,
+            "return_pct": -35.27583580827369,
+            "closing_equity": 321105.02091192355
+          },
+          {
+            "year": "2018",
+            "net_pnl": -134629.53433269227,
+            "return_pct": -41.926947747609354,
+            "closing_equity": 186475.48657923128
+          },
+          {
+            "year": "2019",
+            "net_pnl": -114447.87338794969,
+            "return_pct": -61.374218932160886,
+            "closing_equity": 72027.61319128159
+          },
+          {
+            "year": "2020",
+            "net_pnl": -69350.92607364696,
+            "return_pct": -96.28380422585123,
+            "closing_equity": 2676.687117634638
+          },
+          {
+            "year": "2021",
+            "net_pnl": 0.0,
+            "return_pct": 0.0,
+            "closing_equity": 2676.687117634638
+          },
+          {
+            "year": "2022",
+            "net_pnl": 0.0,
+            "return_pct": 0.0,
+            "closing_equity": 2676.687117634638
+          },
+          {
+            "year": "2023",
+            "net_pnl": 0.0,
+            "return_pct": 0.0,
+            "closing_equity": 2676.687117634638
+          },
+          {
+            "year": "2024",
+            "net_pnl": 0.0,
+            "return_pct": 0.0,
+            "closing_equity": 2676.687117634638
+          },
+          {
+            "year": "2025",
+            "net_pnl": 0.0,
+            "return_pct": 0.0,
+            "closing_equity": 2676.687117634638
+          },
+          {
+            "year": "2026",
+            "net_pnl": 0.0,
+            "return_pct": 0.0,
+            "closing_equity": 2676.687117634638
+          }
+        ]
+      },
+      "blocked": {
+        "trigger_expired": 2068,
+        "capacity": 78,
+        "levels": 269,
+        "gap_drift": 475,
+        "funding": 1902
+      },
+      "source_period": {
+        "start": "2016-11-21",
+        "end": "2026-11-19"
+      }
+    },
+    {
+      "profile": "positional",
+      "setup_key": "bearish_breakdown",
+      "setup": "Bearish Breakdown / Rejection",
+      "status": "evaluated_cash_proxy",
+      "metrics": {
+        "trades": 525,
+        "win_rate_pct": 16.57142857142857,
+        "profit_factor": 0.16752526052043903,
+        "profit_factor_note": null,
+        "expectancy": -947.484304037213,
+        "return_pct": -99.48585192390742,
+        "cagr_pct": -40.986408416647166,
+        "max_drawdown_pct": -99.48585192390742,
+        "costs": 352936.8591091523,
+        "ending_equity": 2570.7403804628884,
+        "unresolved_positions": 0,
+        "annual": [
+          {
+            "year": "2016",
+            "net_pnl": -84627.88542175014,
+            "return_pct": -16.92557708435003,
+            "closing_equity": 415372.11457824986
+          },
+          {
+            "year": "2017",
+            "net_pnl": -412801.37419778696,
+            "return_pct": -99.38109943103112,
+            "closing_equity": 2570.7403804628884
+          },
+          {
+            "year": "2018",
+            "net_pnl": 0.0,
+            "return_pct": 0.0,
+            "closing_equity": 2570.7403804628884
+          },
+          {
+            "year": "2019",
+            "net_pnl": 0.0,
+            "return_pct": 0.0,
+            "closing_equity": 2570.7403804628884
+          },
+          {
+            "year": "2020",
+            "net_pnl": 0.0,
+            "return_pct": 0.0,
+            "closing_equity": 2570.7403804628884
+          },
+          {
+            "year": "2021",
+            "net_pnl": 0.0,
+            "return_pct": 0.0,
+            "closing_equity": 2570.7403804628884
+          },
+          {
+            "year": "2022",
+            "net_pnl": 0.0,
+            "return_pct": 0.0,
+            "closing_equity": 2570.7403804628884
+          },
+          {
+            "year": "2023",
+            "net_pnl": 0.0,
+            "return_pct": 0.0,
+            "closing_equity": 2570.7403804628884
+          },
+          {
+            "year": "2024",
+            "net_pnl": 0.0,
+            "return_pct": 0.0,
+            "closing_equity": 2570.7403804628884
+          },
+          {
+            "year": "2025",
+            "net_pnl": 0.0,
+            "return_pct": 0.0,
+            "closing_equity": 2570.7403804628884
+          },
+          {
+            "year": "2026",
+            "net_pnl": 0.0,
+            "return_pct": 0.0,
+            "closing_equity": 2570.7403804628884
+          }
+        ]
+      },
+      "blocked": {
+        "trigger_expired": 48020,
+        "levels": 183,
+        "capacity": 3015,
+        "gap_drift": 5694,
+        "session_limit": 25,
+        "funding": 47610
+      },
+      "source_period": {
+        "start": "2016-11-21",
+        "end": "2026-11-19"
+      }
+    },
+    {
+      "profile": "positional",
+      "setup_key": null,
+      "setup": "Combined",
+      "status": "evaluated_cash_proxy",
+      "metrics": {
+        "trades": 605,
+        "win_rate_pct": 20.66115702479339,
+        "profit_factor": 0.2570453510840403,
+        "profit_factor_note": null,
+        "expectancy": -821.7945801439648,
+        "return_pct": -99.43714419741974,
+        "cagr_pct": -40.44946981891937,
+        "max_drawdown_pct": -99.44290459135993,
+        "costs": 412821.8868020748,
+        "ending_equity": 2814.2790129012583,
+        "unresolved_positions": 0,
+        "annual": [
+          {
+            "year": "2016",
+            "net_pnl": -63005.323607706814,
+            "return_pct": -12.601064721541366,
+            "closing_equity": 436994.6763922932
+          },
+          {
+            "year": "2017",
+            "net_pnl": -412360.0669607499,
+            "return_pct": -94.3627209294814,
+            "closing_equity": 24634.609431543286
+          },
+          {
+            "year": "2018",
+            "net_pnl": -21820.33041864203,
+            "return_pct": -88.5759138145794,
+            "closing_equity": 2814.2790129012583
+          },
+          {
+            "year": "2019",
+            "net_pnl": 0.0,
+            "return_pct": 0.0,
+            "closing_equity": 2814.2790129012583
+          },
+          {
+            "year": "2020",
+            "net_pnl": 0.0,
+            "return_pct": 0.0,
+            "closing_equity": 2814.2790129012583
+          },
+          {
+            "year": "2021",
+            "net_pnl": 0.0,
+            "return_pct": 0.0,
+            "closing_equity": 2814.2790129012583
+          },
+          {
+            "year": "2022",
+            "net_pnl": 0.0,
+            "return_pct": 0.0,
+            "closing_equity": 2814.2790129012583
+          },
+          {
+            "year": "2023",
+            "net_pnl": 0.0,
+            "return_pct": 0.0,
+            "closing_equity": 2814.2790129012583
+          },
+          {
+            "year": "2024",
+            "net_pnl": 0.0,
+            "return_pct": 0.0,
+            "closing_equity": 2814.2790129012583
+          },
+          {
+            "year": "2025",
+            "net_pnl": 0.0,
+            "return_pct": 0.0,
+            "closing_equity": 2814.2790129012583
+          },
+          {
+            "year": "2026",
+            "net_pnl": 0.0,
+            "return_pct": 0.0,
+            "closing_equity": 2814.2790129012583
+          }
+        ]
+      },
+      "blocked": {
+        "trigger_expired": 63058,
+        "levels": 215,
+        "capacity": 5978,
+        "gap_drift": 8865,
+        "session_limit": 23,
+        "funding": 65529
+      },
+      "source_period": {
+        "start": "2016-11-21",
+        "end": "2026-11-19"
+      }
+    },
+    {
+      "profile": "intraday",
+      "setup_key": "range_breakout",
+      "setup": "Range Breakout",
+      "status": "unavailable",
+      "metrics": null,
+      "message": "No comparable 15-minute history for the ten-year local sample; run stored research on the data laptop."
+    },
+    {
+      "profile": "intraday",
+      "setup_key": "support_retest",
+      "setup": "Support Bounce / Retest",
+      "status": "unavailable",
+      "metrics": null,
+      "message": "No comparable 15-minute history for the ten-year local sample; run stored research on the data laptop."
+    },
+    {
+      "profile": "intraday",
+      "setup_key": "trendline_continuation",
+      "setup": "Trendline Continuation",
+      "status": "unavailable",
+      "metrics": null,
+      "message": "No comparable 15-minute history for the ten-year local sample; run stored research on the data laptop."
+    },
+    {
+      "profile": "intraday",
+      "setup_key": "bearish_breakdown",
+      "setup": "Bearish Breakdown / Rejection",
+      "status": "unavailable",
+      "metrics": null,
+      "message": "No comparable 15-minute history for the ten-year local sample; run stored research on the data laptop."
+    }
+  ],
+  "coverage": [
+    "218 current F&O stocks as of 20 Nov 2026; cached cash source through 19 Nov 2026. Indices excluded from this local stock control.",
+    "₹5 lakh, maximum five positions in each comparison, equal 20% funded share allocations; these are not option lots. Bearish cash-price exposure is hypothetical, not executable overnight cash shorting.",
+    "₹500 round-trip brokerage plus GST, 0.1% assumed turnover charges each side, 0.05% adverse slippage each side. Next-candle triggers, gap/drift rejection and conservative stop-first collisions.",
+    "Daily OHLC cannot verify clock-window compliance or intraday tick order. No option premium, IV, theta, expiry or one-lot premium-risk gate can be inferred from this cash control.",
+    "Current-universe survivorship and source corporate-action quality limitations apply. Funds may deplete and block subsequent entries; flat later years do not mean no signals.",
+    "Comparable intraday and exact historical option results are unavailable locally; no zero return or option CAGR is substituted.",
+    "Actual daily source window: 21 Nov 2016 to 19 Nov 2026; 2016 and 2026 are partial years.",
+    "Independent-control gross/cost audit: Range Breakout: gross ₹-45,265; costs ₹451,875; Support Bounce / Retest: gross ₹24,449; costs ₹521,547; Trendline Continuation: gross ₹-67,398; costs ₹429,925; Bearish Breakdown / Rejection: gross ₹-144,492; costs ₹352,937; Combined: gross ₹-84,364; costs ₹412,822. These use different trades/allocations; do not sum them."
+  ],
+  "limitations": [
+    "Objective price-action approximations; not the channel’s verified scanner or verified fills.",
+    "Current F&O universe creates survivorship bias. Missing source bars remain missing.",
+    "Each setup/profile comparison has independent identical capital and capacity; combined results enforce shared limits."
+  ],
+  "data_fingerprint": "76f1a2d0b6538c26ceb541f86828ed8cff6621bb944e26b89402b350be59e09f",
+  "cohort_as_of": "2026-11-20",
+  "run_id": "df5826138e694113beda51b3544725f5",
+  "created_at": "2026-11-26T17:56:45.384076+05:30",
+  "version": "price-action-four-setups-v1",
+  "research_basis": "Directional cash-price control only; not option performance."
+}

@@ -1,0 +1,5248 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-11-05",
+  "sources": {
+    "annexure": {
+      "name": "The Annexure company reference",
+      "url": "https://theannexure.com/companies",
+      "as_of": "2026-11-05",
+      "note": "Public company classifications transcribed from the reference table. Provider classifications; not an exchange-verified per-stock feed."
+    },
+    "nifty_capital_markets": {
+      "name": "NSE Indices Nifty Capital Markets constituents",
+      "url": "https://www.nseindia.com/market-data/live-equity-market?symbol=NIFTY+CAPITAL+MKT",
+      "as_of": "2026-11-13",
+      "note": "Industry membership; basic-industry labels follow the NSE classification structure."
+    }
+  },
+  "records": {
+    "360ONE": {
+      "sector": "Financial Services",
+      "industry": "Capital Markets",
+      "basic_industry": "Stockbroking & Allied",
+      "isin": "INE466L01038",
+      "source": "annexure"
+    },
+    "3MINDIA": {
+      "sector": "Diversified",
+      "industry": "Diversified",
+      "basic_industry": "Diversified",
+      "isin": "INE470A01017",
+      "source": "annexure"
+    },
+    "AADHARHFC": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Housing Finance Company",
+      "isin": "INE883F01010",
+      "source": "annexure"
+    },
+    "AARTIDRUGS": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE767A01016",
+      "source": "annexure"
+    },
+    "AARTIIND": {
+      "sector": "Chemicals",
+      "industry": "Chemicals & Petrochemicals",
+      "basic_industry": "Specialty Chemicals",
+      "isin": "INE769A01020",
+      "source": "annexure"
+    },
+    "AARTIPHARM": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE0LRU01027",
+      "source": "annexure"
+    },
+    "AAVAS": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Housing Finance Company",
+      "isin": "INE216P01012",
+      "source": "annexure"
+    },
+    "ABB": {
+      "sector": "Capital Goods",
+      "industry": "Electrical Equipment",
+      "basic_industry": "Heavy Electrical Equipment",
+      "isin": "INE117A01022",
+      "source": "annexure"
+    },
+    "ABBOTINDIA": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE358A01014",
+      "source": "annexure"
+    },
+    "ABCAPITAL": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Investment Company",
+      "isin": "INE674K01013",
+      "source": "annexure"
+    },
+    "ABDL": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Beverages",
+      "basic_industry": "Breweries & Distilleries",
+      "isin": "INE552Z01027",
+      "source": "annexure"
+    },
+    "ABFRL": {
+      "sector": "Consumer Services",
+      "industry": "Retailing",
+      "basic_industry": "Speciality Retail",
+      "isin": "INE647O01011",
+      "source": "annexure"
+    },
+    "ABLBL": {
+      "sector": "Consumer Services",
+      "industry": "Retailing",
+      "basic_industry": "Speciality Retail",
+      "isin": "INE14LE01019",
+      "source": "annexure"
+    },
+    "ABREL": {
+      "sector": "Realty",
+      "industry": "Realty",
+      "basic_industry": "Residential, Commercial Projects",
+      "isin": "INE055A01016",
+      "source": "annexure"
+    },
+    "ABSLAMC": {
+      "sector": "Financial Services",
+      "industry": "Capital Markets",
+      "basic_industry": "Asset Management Company",
+      "isin": "INE404A01024",
+      "source": "annexure"
+    },
+    "ACC": {
+      "sector": "Construction Materials",
+      "industry": "Cement & Cement Products",
+      "basic_industry": "Cement & Cement Products",
+      "isin": "INE012A01025",
+      "source": "annexure"
+    },
+    "ACE": {
+      "sector": "Capital Goods",
+      "industry": "Agricultural, Commercial & Construction Vehicles",
+      "basic_industry": "Construction Vehicles",
+      "isin": "INE731H01025",
+      "source": "annexure"
+    },
+    "ACI": {
+      "sector": "Chemicals",
+      "industry": "Chemicals & Petrochemicals",
+      "basic_industry": "Specialty Chemicals",
+      "isin": "INE128X01021",
+      "source": "annexure"
+    },
+    "ACMESOLAR": {
+      "sector": "Power",
+      "industry": "Power",
+      "basic_industry": "Power Generation",
+      "isin": "INE622W01025",
+      "source": "annexure"
+    },
+    "ACUTAAS": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE00FF01025",
+      "source": "annexure"
+    },
+    "ADANIENSOL": {
+      "sector": "Power",
+      "industry": "Power",
+      "basic_industry": "Power Distribution",
+      "isin": "INE931S01010",
+      "source": "annexure"
+    },
+    "ADANIENT": {
+      "sector": "Metals & Mining",
+      "industry": "Metals & Minerals Trading",
+      "basic_industry": "Trading - Minerals",
+      "isin": "INE423A01024",
+      "source": "annexure"
+    },
+    "ADANIGREEN": {
+      "sector": "Power",
+      "industry": "Power",
+      "basic_industry": "Power Generation",
+      "isin": "INE364U01010",
+      "source": "annexure"
+    },
+    "ADANIPORTS": {
+      "sector": "Services",
+      "industry": "Transport Infrastructure",
+      "basic_industry": "Port & Port services",
+      "isin": "INE742F01042",
+      "source": "annexure"
+    },
+    "ADANIPOWER": {
+      "sector": "Power",
+      "industry": "Power",
+      "basic_industry": "Integrated Power Utilities",
+      "isin": "INE814H01029",
+      "source": "annexure"
+    },
+    "ADVENZYMES": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Biotechnology",
+      "isin": "INE837H01020",
+      "source": "annexure"
+    },
+    "AEGISLOG": {
+      "sector": "Oil Gas & Consumable Fuels",
+      "industry": "Gas",
+      "basic_industry": "Trading - Gas",
+      "isin": "INE208C01025",
+      "source": "annexure"
+    },
+    "AEGISVOPAK": {
+      "sector": "Oil Gas & Consumable Fuels",
+      "industry": "Oil",
+      "basic_industry": "Oil Storage & Transportation",
+      "isin": "INE0INX01018",
+      "source": "annexure"
+    },
+    "AEQUS": {
+      "sector": "Capital Goods",
+      "industry": "Aerospace & Defense",
+      "basic_industry": "Aerospace & Defense",
+      "isin": "INE947N01017",
+      "source": "annexure"
+    },
+    "AETHER": {
+      "sector": "Chemicals",
+      "industry": "Chemicals & Petrochemicals",
+      "basic_industry": "Specialty Chemicals",
+      "isin": "INE0BWX01014",
+      "source": "annexure"
+    },
+    "AFCONS": {
+      "sector": "Construction",
+      "industry": "Construction",
+      "basic_industry": "Civil Construction",
+      "isin": "INE101I01011",
+      "source": "annexure"
+    },
+    "AFFLE": {
+      "sector": "Information Technology",
+      "industry": "IT - Services",
+      "basic_industry": "IT Enabled Services",
+      "isin": "INE00WC01027",
+      "source": "annexure"
+    },
+    "AGARWALEYE": {
+      "sector": "Healthcare",
+      "industry": "Healthcare Services",
+      "basic_industry": "Hospital",
+      "isin": "INE943P01029",
+      "source": "annexure"
+    },
+    "AHLUCONT": {
+      "sector": "Construction",
+      "industry": "Construction",
+      "basic_industry": "Civil Construction",
+      "isin": "INE758C01029",
+      "source": "annexure"
+    },
+    "AIAENG": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Castings & Forgings",
+      "isin": "INE212H01026",
+      "source": "annexure"
+    },
+    "AIIL": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Non Banking Financial Company (NBFC)",
+      "isin": "INE206F01022",
+      "source": "annexure"
+    },
+    "AJANTPHARM": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE031B01049",
+      "source": "annexure"
+    },
+    "AKUMS": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE09XN01023",
+      "source": "annexure"
+    },
+    "ALIVUS": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE03Q201024",
+      "source": "annexure"
+    },
+    "ALKEM": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE540L01014",
+      "source": "annexure"
+    },
+    "ALKYLAMINE": {
+      "sector": "Chemicals",
+      "industry": "Chemicals & Petrochemicals",
+      "basic_industry": "Specialty Chemicals",
+      "isin": "INE150B01039",
+      "source": "annexure"
+    },
+    "ALOKINDS": {
+      "sector": "Textiles",
+      "industry": "Textiles & Apparels",
+      "basic_industry": "Other Textile Products",
+      "isin": "INE270A01029",
+      "source": "annexure"
+    },
+    "AMBER": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Household Appliances",
+      "isin": "INE371P01015",
+      "source": "annexure"
+    },
+    "AMBUJACEM": {
+      "sector": "Construction Materials",
+      "industry": "Cement & Cement Products",
+      "basic_industry": "Cement & Cement Products",
+      "isin": "INE079A01024",
+      "source": "annexure"
+    },
+    "ANANDRATHI": {
+      "sector": "Financial Services",
+      "industry": "Capital Markets",
+      "basic_industry": "Financial Products Distributor",
+      "isin": "INE463V01026",
+      "source": "annexure"
+    },
+    "ANANTRAJ": {
+      "sector": "Realty",
+      "industry": "Realty",
+      "basic_industry": "Residential, Commercial Projects",
+      "isin": "INE242C01024",
+      "source": "annexure"
+    },
+    "ANGELONE": {
+      "sector": "Financial Services",
+      "industry": "Capital Markets",
+      "basic_industry": "Stockbroking & Allied",
+      "isin": "INE732I01021",
+      "source": "annexure"
+    },
+    "ANTHEM": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Biotechnology",
+      "isin": "INE0CZ201020",
+      "source": "annexure"
+    },
+    "ANUP": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Manufacturing",
+      "basic_industry": "Industrial Products",
+      "isin": "INE294Z01018",
+      "source": "annexure"
+    },
+    "ANURAS": {
+      "sector": "Chemicals",
+      "industry": "Chemicals & Petrochemicals",
+      "basic_industry": "Specialty Chemicals",
+      "isin": "INE930P01018",
+      "source": "annexure"
+    },
+    "APARINDS": {
+      "sector": "Capital Goods",
+      "industry": "Electrical Equipment",
+      "basic_industry": "Other Electrical Equipment",
+      "isin": "INE372A01015",
+      "source": "annexure"
+    },
+    "APLAPOLLO": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Iron & Steel Products",
+      "isin": "INE702C01027",
+      "source": "annexure"
+    },
+    "APLLTD": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE901L01018",
+      "source": "annexure"
+    },
+    "APOLLO": {
+      "sector": "Capital Goods",
+      "industry": "Aerospace & Defense",
+      "basic_industry": "Aerospace & Defense",
+      "isin": "INE713T01028",
+      "source": "annexure"
+    },
+    "APOLLOHOSP": {
+      "sector": "Healthcare",
+      "industry": "Healthcare Services",
+      "basic_industry": "Hospital",
+      "isin": "INE437A01024",
+      "source": "annexure"
+    },
+    "APOLLOTYRE": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Auto Components",
+      "basic_industry": "Tyres & Rubber Products",
+      "isin": "INE438A01022",
+      "source": "annexure"
+    },
+    "APTUS": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Housing Finance Company",
+      "isin": "INE852O01025",
+      "source": "annexure"
+    },
+    "ARE&M": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Auto Components",
+      "basic_industry": "Auto Components & Equipments",
+      "isin": "INE885A01032",
+      "source": "annexure"
+    },
+    "ARVIND": {
+      "sector": "Textiles",
+      "industry": "Textiles & Apparels",
+      "basic_industry": "Garments & Apparels",
+      "isin": "INE034A01011",
+      "source": "annexure"
+    },
+    "ARVINDFASN": {
+      "sector": "Consumer Services",
+      "industry": "Retailing",
+      "basic_industry": "Speciality Retail",
+      "isin": "INE955V01021",
+      "source": "annexure"
+    },
+    "ASAHIINDIA": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Auto Components",
+      "basic_industry": "Auto Components & Equipments",
+      "isin": "INE439A01020",
+      "source": "annexure"
+    },
+    "ASHAPURMIN": {
+      "sector": "Metals & Mining",
+      "industry": "Minerals & Mining",
+      "basic_industry": "Industrial Minerals",
+      "isin": "INE348A01023",
+      "source": "annexure"
+    },
+    "ASHOKA": {
+      "sector": "Construction",
+      "industry": "Construction",
+      "basic_industry": "Civil Construction",
+      "isin": "INE442H01029",
+      "source": "annexure"
+    },
+    "ASHOKLEY": {
+      "sector": "Capital Goods",
+      "industry": "Agricultural, Commercial & Construction Vehicles",
+      "basic_industry": "Commercial Vehicles",
+      "isin": "INE208A01029",
+      "source": "annexure"
+    },
+    "ASIANPAINT": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Paints",
+      "isin": "INE021A01026",
+      "source": "annexure"
+    },
+    "ASKAUTOLTD": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Auto Components",
+      "basic_industry": "Auto Components & Equipments",
+      "isin": "INE491J01022",
+      "source": "annexure"
+    },
+    "ASTERDM": {
+      "sector": "Healthcare",
+      "industry": "Healthcare Services",
+      "basic_industry": "Hospital",
+      "isin": "INE914M01019",
+      "source": "annexure"
+    },
+    "ASTRAL": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Plastic Products - Industrial",
+      "isin": "INE006I01046",
+      "source": "annexure"
+    },
+    "ASTRAMICRO": {
+      "sector": "Capital Goods",
+      "industry": "Aerospace & Defense",
+      "basic_industry": "Aerospace & Defense",
+      "isin": "INE386C01029",
+      "source": "annexure"
+    },
+    "ATGL": {
+      "sector": "Oil Gas & Consumable Fuels",
+      "industry": "Gas",
+      "basic_industry": "LPG/CNG/PNG/LNG Supplier",
+      "isin": "INE399L01023",
+      "source": "annexure"
+    },
+    "ATHERENERG": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Automobiles",
+      "basic_industry": "2/3 Wheelers",
+      "isin": "INE0LEZ01016",
+      "source": "annexure"
+    },
+    "ATLANTAELE": {
+      "sector": "Capital Goods",
+      "industry": "Electrical Equipment",
+      "basic_industry": "Heavy Electrical Equipment",
+      "isin": "INE0Z4F01028",
+      "source": "annexure"
+    },
+    "ATUL": {
+      "sector": "Chemicals",
+      "industry": "Chemicals & Petrochemicals",
+      "basic_industry": "Specialty Chemicals",
+      "isin": "INE100A01010",
+      "source": "annexure"
+    },
+    "AUBANK": {
+      "sector": "Financial Services",
+      "industry": "Banks",
+      "basic_industry": "Other Bank",
+      "isin": "INE949L01017",
+      "source": "annexure"
+    },
+    "AURIONPRO": {
+      "sector": "Information Technology",
+      "industry": "IT - Software",
+      "basic_industry": "Computers - Software & Consulting",
+      "isin": "INE132H01018",
+      "source": "annexure"
+    },
+    "AUROPHARMA": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE406A01037",
+      "source": "annexure"
+    },
+    "AVALON": {
+      "sector": "Capital Goods",
+      "industry": "Electrical Equipment",
+      "basic_industry": "Other Electrical Equipment",
+      "isin": "INE0LCL01028",
+      "source": "annexure"
+    },
+    "AVANTIFEED": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Food Products",
+      "basic_industry": "Animal Feed",
+      "isin": "INE871C01038",
+      "source": "annexure"
+    },
+    "AVL": {
+      "sector": "Consumer Services",
+      "industry": "Retailing",
+      "basic_industry": "Speciality Retail",
+      "isin": "INE679V01027",
+      "source": "annexure"
+    },
+    "AWFIS": {
+      "sector": "Services",
+      "industry": "Commercial Services & Supplies",
+      "basic_industry": "Diversified Commercial Services",
+      "isin": "INE108V01019",
+      "source": "annexure"
+    },
+    "AWL": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Agricultural Food & other Products",
+      "basic_industry": "Edible Oil",
+      "isin": "INE699H01024",
+      "source": "annexure"
+    },
+    "AXISBANK": {
+      "sector": "Financial Services",
+      "industry": "Banks",
+      "basic_industry": "Private Sector Bank",
+      "isin": "INE238A01034",
+      "source": "annexure"
+    },
+    "AXISCADES": {
+      "sector": "Capital Goods",
+      "industry": "Aerospace & Defense",
+      "basic_industry": "Aerospace & Defense",
+      "isin": "INE555B01013",
+      "source": "annexure"
+    },
+    "AZAD": {
+      "sector": "Capital Goods",
+      "industry": "Electrical Equipment",
+      "basic_industry": "Heavy Electrical Equipment",
+      "isin": "INE02IJ01035",
+      "source": "annexure"
+    },
+    "BAJAJ-AUTO": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Automobiles",
+      "basic_industry": "2/3 Wheelers",
+      "isin": "INE917I01010",
+      "source": "annexure"
+    },
+    "BAJAJELEC": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Household Appliances",
+      "isin": "INE193E01025",
+      "source": "annexure"
+    },
+    "BAJAJFINSV": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Holding Company",
+      "isin": "INE918I01026",
+      "source": "annexure"
+    },
+    "BAJAJHFL": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Housing Finance Company",
+      "isin": "INE377Y01014",
+      "source": "annexure"
+    },
+    "BAJAJHLDNG": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Holding Company",
+      "isin": "INE118A01012",
+      "source": "annexure"
+    },
+    "BAJFINANCE": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Non Banking Financial Company (NBFC)",
+      "isin": "INE296A01032",
+      "source": "annexure"
+    },
+    "BALAMINES": {
+      "sector": "Chemicals",
+      "industry": "Chemicals & Petrochemicals",
+      "basic_industry": "Specialty Chemicals",
+      "isin": "INE050E01027",
+      "source": "annexure"
+    },
+    "BALKRISIND": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Auto Components",
+      "basic_industry": "Tyres & Rubber Products",
+      "isin": "INE787D01026",
+      "source": "annexure"
+    },
+    "BALRAMCHIN": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Agricultural Food & other Products",
+      "basic_industry": "Sugar",
+      "isin": "INE119A01028",
+      "source": "annexure"
+    },
+    "BALUFORGE": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Castings & Forgings",
+      "isin": "INE011E01029",
+      "source": "annexure"
+    },
+    "BANCOINDIA": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Auto Components",
+      "basic_industry": "Auto Components & Equipments",
+      "isin": "INE213C01025",
+      "source": "annexure"
+    },
+    "BANDHANBNK": {
+      "sector": "Financial Services",
+      "industry": "Banks",
+      "basic_industry": "Private Sector Bank",
+      "isin": "INE545U01014",
+      "source": "annexure"
+    },
+    "BANKBARODA": {
+      "sector": "Financial Services",
+      "industry": "Banks",
+      "basic_industry": "Public Sector Bank",
+      "isin": "INE028A01039",
+      "source": "annexure"
+    },
+    "BANKINDIA": {
+      "sector": "Financial Services",
+      "industry": "Banks",
+      "basic_industry": "Public Sector Bank",
+      "isin": "INE084A01016",
+      "source": "annexure"
+    },
+    "BATAINDIA": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Footwear",
+      "isin": "INE176A01028",
+      "source": "annexure"
+    },
+    "BAYERCROP": {
+      "sector": "Chemicals",
+      "industry": "Fertilizers & Agrochemicals",
+      "basic_industry": "Pesticides & Agrochemicals",
+      "isin": "INE462A01022",
+      "source": "annexure"
+    },
+    "BBOX": {
+      "sector": "Information Technology",
+      "industry": "IT - Services",
+      "basic_industry": "IT Enabled Services",
+      "isin": "INE676A01027",
+      "source": "annexure"
+    },
+    "BBTC": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Food Products",
+      "basic_industry": "Packaged Foods",
+      "isin": "INE050A01025",
+      "source": "annexure"
+    },
+    "BDL": {
+      "sector": "Capital Goods",
+      "industry": "Aerospace & Defense",
+      "basic_industry": "Aerospace & Defense",
+      "isin": "INE171Z01026",
+      "source": "annexure"
+    },
+    "BECTORFOOD": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Food Products",
+      "basic_industry": "Packaged Foods",
+      "isin": "INE495P01020",
+      "source": "annexure"
+    },
+    "BEL": {
+      "sector": "Capital Goods",
+      "industry": "Aerospace & Defense",
+      "basic_industry": "Aerospace & Defense",
+      "isin": "INE263A01024",
+      "source": "annexure"
+    },
+    "BELRISE": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Auto Components",
+      "basic_industry": "Auto Components & Equipments",
+      "isin": "INE894V01022",
+      "source": "annexure"
+    },
+    "BEML": {
+      "sector": "Capital Goods",
+      "industry": "Agricultural, Commercial & Construction Vehicles",
+      "basic_industry": "Construction Vehicles",
+      "isin": "INE258A01024",
+      "source": "annexure"
+    },
+    "BERGEPAINT": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Paints",
+      "isin": "INE463A01038",
+      "source": "annexure"
+    },
+    "BHARATFORG": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Auto Components",
+      "basic_industry": "Auto Components & Equipments",
+      "isin": "INE465A01025",
+      "source": "annexure"
+    },
+    "BHARTIARTL": {
+      "sector": "Telecommunication",
+      "industry": "Telecom - Services",
+      "basic_industry": "Telecom - Cellular & Fixed line services",
+      "isin": "INE397D01024",
+      "source": "annexure"
+    },
+    "BHARTIHEXA": {
+      "sector": "Telecommunication",
+      "industry": "Telecom - Services",
+      "basic_industry": "Telecom - Cellular & Fixed line services",
+      "isin": "INE343G01021",
+      "source": "annexure"
+    },
+    "BHEL": {
+      "sector": "Capital Goods",
+      "industry": "Electrical Equipment",
+      "basic_industry": "Heavy Electrical Equipment",
+      "isin": "INE257A01026",
+      "source": "annexure"
+    },
+    "BIKAJI": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Food Products",
+      "basic_industry": "Packaged Foods",
+      "isin": "INE00E101023",
+      "source": "annexure"
+    },
+    "BIOCON": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE376G01013",
+      "source": "annexure"
+    },
+    "BIRLACORPN": {
+      "sector": "Construction Materials",
+      "industry": "Cement & Cement Products",
+      "basic_industry": "Cement & Cement Products",
+      "isin": "INE340A01012",
+      "source": "annexure"
+    },
+    "BLACKBUCK": {
+      "sector": "Services",
+      "industry": "Transport Services",
+      "basic_industry": "Transport Related Services",
+      "isin": "INE0UIZ01018",
+      "source": "annexure"
+    },
+    "BLS": {
+      "sector": "Consumer Services",
+      "industry": "Leisure Services",
+      "basic_industry": "Tour, Travel Related Services",
+      "isin": "INE153T01027",
+      "source": "annexure"
+    },
+    "BLUEDART": {
+      "sector": "Services",
+      "industry": "Transport Services",
+      "basic_industry": "Logistics Solution Provider",
+      "isin": "INE233B01017",
+      "source": "annexure"
+    },
+    "BLUEJET": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE0KBH01020",
+      "source": "annexure"
+    },
+    "BLUESTARCO": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Household Appliances",
+      "isin": "INE472A01039",
+      "source": "annexure"
+    },
+    "BLUESTONE": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Gems, Jewellery And Watches",
+      "isin": "INE304W01038",
+      "source": "annexure"
+    },
+    "BORORENEW": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Glass - Industrial",
+      "isin": "INE666D01022",
+      "source": "annexure"
+    },
+    "BOSCHLTD": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Auto Components",
+      "basic_industry": "Auto Components & Equipments",
+      "isin": "INE323A01026",
+      "source": "annexure"
+    },
+    "BPCL": {
+      "sector": "Oil Gas & Consumable Fuels",
+      "industry": "Petroleum Products",
+      "basic_industry": "Refineries & Marketing",
+      "isin": "INE029A01011",
+      "source": "annexure"
+    },
+    "BRIGADE": {
+      "sector": "Realty",
+      "industry": "Realty",
+      "basic_industry": "Residential, Commercial Projects",
+      "isin": "INE791I01019",
+      "source": "annexure"
+    },
+    "BRITANNIA": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Food Products",
+      "basic_industry": "Packaged Foods",
+      "isin": "INE216A01030",
+      "source": "annexure"
+    },
+    "BSOFT": {
+      "sector": "Information Technology",
+      "industry": "IT - Software",
+      "basic_industry": "Computers - Software & Consulting",
+      "isin": "INE836A01035",
+      "source": "annexure"
+    },
+    "CAMPUS": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Footwear",
+      "isin": "INE278Y01022",
+      "source": "annexure"
+    },
+    "CAMS": {
+      "sector": "Financial Services",
+      "industry": "Capital Markets",
+      "basic_industry": "Depositories, Clearing Houses and Other Intermediaries",
+      "isin": "INE596I01020",
+      "source": "annexure"
+    },
+    "CANBK": {
+      "sector": "Financial Services",
+      "industry": "Banks",
+      "basic_industry": "Public Sector Bank",
+      "isin": "INE476A01022",
+      "source": "annexure"
+    },
+    "CANFINHOME": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Housing Finance Company",
+      "isin": "INE477A01020",
+      "source": "annexure"
+    },
+    "CANHLIFE": {
+      "sector": "Financial Services",
+      "industry": "Insurance",
+      "basic_industry": "Life Insurance",
+      "isin": "INE01TY01017",
+      "source": "annexure"
+    },
+    "CAPILLARY": {
+      "sector": "Information Technology",
+      "industry": "IT - Software",
+      "basic_industry": "Software Products",
+      "isin": "INE0ILV01024",
+      "source": "annexure"
+    },
+    "CAPLIPOINT": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE475E01026",
+      "source": "annexure"
+    },
+    "CARBORUNIV": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Abrasives & Bearings",
+      "isin": "INE120A01034",
+      "source": "annexure"
+    },
+    "CARTRADE": {
+      "sector": "Consumer Services",
+      "industry": "Retailing",
+      "basic_industry": "E-Retail/ E-Commerce",
+      "isin": "INE290S01011",
+      "source": "annexure"
+    },
+    "CASTROLIND": {
+      "sector": "Oil Gas & Consumable Fuels",
+      "industry": "Petroleum Products",
+      "basic_industry": "Lubricants",
+      "isin": "INE172A01027",
+      "source": "annexure"
+    },
+    "CCAVENUE": {
+      "sector": "Financial Services",
+      "industry": "Financial Technology (Fintech)",
+      "basic_industry": "Financial Technology (Fintech)",
+      "isin": "INE483S01020",
+      "source": "annexure"
+    },
+    "CCL": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Agricultural Food & other Products",
+      "basic_industry": "Tea & Coffee",
+      "isin": "INE421D01022",
+      "source": "annexure"
+    },
+    "CEATLTD": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Auto Components",
+      "basic_industry": "Tyres & Rubber Products",
+      "isin": "INE482A01020",
+      "source": "annexure"
+    },
+    "CELLO": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Houseware",
+      "isin": "INE0LMW01024",
+      "source": "annexure"
+    },
+    "CEMPRO": {
+      "sector": "Construction",
+      "industry": "Construction",
+      "basic_industry": "Civil Construction",
+      "isin": "INE686A01026",
+      "source": "annexure"
+    },
+    "CENTRALBK": {
+      "sector": "Financial Services",
+      "industry": "Banks",
+      "basic_industry": "Public Sector Bank",
+      "isin": "INE483A01010",
+      "source": "annexure"
+    },
+    "CENTURYPLY": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Plywood Boards/ Laminates",
+      "isin": "INE348B01021",
+      "source": "annexure"
+    },
+    "CERA": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Sanitary Ware",
+      "isin": "INE739E01017",
+      "source": "annexure"
+    },
+    "CESC": {
+      "sector": "Power",
+      "industry": "Power",
+      "basic_industry": "Integrated Power Utilities",
+      "isin": "INE486A01021",
+      "source": "annexure"
+    },
+    "CGCL": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Non Banking Financial Company (NBFC)",
+      "isin": "INE180C01042",
+      "source": "annexure"
+    },
+    "CGPOWER": {
+      "sector": "Capital Goods",
+      "industry": "Electrical Equipment",
+      "basic_industry": "Heavy Electrical Equipment",
+      "isin": "INE067A01029",
+      "source": "annexure"
+    },
+    "CHALET": {
+      "sector": "Consumer Services",
+      "industry": "Leisure Services",
+      "basic_industry": "Hotels & Resorts",
+      "isin": "INE427F01016",
+      "source": "annexure"
+    },
+    "CHAMBLFERT": {
+      "sector": "Chemicals",
+      "industry": "Fertilizers & Agrochemicals",
+      "basic_industry": "Fertilizers",
+      "isin": "INE085A01013",
+      "source": "annexure"
+    },
+    "CHENNPETRO": {
+      "sector": "Oil Gas & Consumable Fuels",
+      "industry": "Petroleum Products",
+      "basic_industry": "Refineries & Marketing",
+      "isin": "INE178A01016",
+      "source": "annexure"
+    },
+    "CHOICEIN": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Holding Company",
+      "isin": "INE102B01014",
+      "source": "annexure"
+    },
+    "CHOLAFIN": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Non Banking Financial Company (NBFC)",
+      "isin": "INE121A01024",
+      "source": "annexure"
+    },
+    "CHOLAHLDNG": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Investment Company",
+      "isin": "INE149A01033",
+      "source": "annexure"
+    },
+    "CIEINDIA": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Auto Components",
+      "basic_industry": "Auto Components & Equipments",
+      "isin": "INE536H01010",
+      "source": "annexure"
+    },
+    "CIPLA": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE059A01026",
+      "source": "annexure"
+    },
+    "CLEAN": {
+      "sector": "Chemicals",
+      "industry": "Chemicals & Petrochemicals",
+      "basic_industry": "Specialty Chemicals",
+      "isin": "INE227W01023",
+      "source": "annexure"
+    },
+    "CMSINFO": {
+      "sector": "Services",
+      "industry": "Commercial Services & Supplies",
+      "basic_industry": "Diversified Commercial Services",
+      "isin": "INE925R01014",
+      "source": "annexure"
+    },
+    "COALINDIA": {
+      "sector": "Oil Gas & Consumable Fuels",
+      "industry": "Consumable Fuels",
+      "basic_industry": "Coal",
+      "isin": "INE522F01014",
+      "source": "annexure"
+    },
+    "COCHINSHIP": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Manufacturing",
+      "basic_industry": "Ship Building & Allied Services",
+      "isin": "INE704P01025",
+      "source": "annexure"
+    },
+    "COFORGE": {
+      "sector": "Information Technology",
+      "industry": "IT - Software",
+      "basic_industry": "Computers - Software & Consulting",
+      "isin": "INE591G01025",
+      "source": "annexure"
+    },
+    "COHANCE": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE03QK01018",
+      "source": "annexure"
+    },
+    "COLPAL": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Personal Products",
+      "basic_industry": "Personal Care",
+      "isin": "INE259A01022",
+      "source": "annexure"
+    },
+    "CONCOR": {
+      "sector": "Services",
+      "industry": "Transport Services",
+      "basic_industry": "Logistics Solution Provider",
+      "isin": "INE111A01025",
+      "source": "annexure"
+    },
+    "CONCORDBIO": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE338H01029",
+      "source": "annexure"
+    },
+    "COROMANDEL": {
+      "sector": "Chemicals",
+      "industry": "Fertilizers & Agrochemicals",
+      "basic_industry": "Fertilizers",
+      "isin": "INE169A01031",
+      "source": "annexure"
+    },
+    "CORONA": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE02ZQ01018",
+      "source": "annexure"
+    },
+    "CPPLUS": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Manufacturing",
+      "basic_industry": "Industrial Products",
+      "isin": "INE819V01029",
+      "source": "annexure"
+    },
+    "CRAFTSMAN": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Auto Components",
+      "basic_industry": "Auto Components & Equipments",
+      "isin": "INE00LO01017",
+      "source": "annexure"
+    },
+    "CRAMC": {
+      "sector": "Financial Services",
+      "industry": "Capital Markets",
+      "basic_industry": "Asset Management Company",
+      "isin": "INE218I01013",
+      "source": "annexure"
+    },
+    "CREDITACC": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Microfinance Institutions",
+      "isin": "INE741K01010",
+      "source": "annexure"
+    },
+    "CRISIL": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Other Financial Services",
+      "isin": "INE007A01025",
+      "source": "annexure"
+    },
+    "CRIZAC": {
+      "sector": "Consumer Services",
+      "industry": "Retailing",
+      "basic_industry": "Internet & Catalogue Retail",
+      "isin": "INE0S4R01014",
+      "source": "annexure"
+    },
+    "CROMPTON": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Household Appliances",
+      "isin": "INE299U01018",
+      "source": "annexure"
+    },
+    "CSBBANK": {
+      "sector": "Financial Services",
+      "industry": "Banks",
+      "basic_industry": "Private Sector Bank",
+      "isin": "INE679A01013",
+      "source": "annexure"
+    },
+    "CUB": {
+      "sector": "Financial Services",
+      "industry": "Banks",
+      "basic_industry": "Private Sector Bank",
+      "isin": "INE491A01021",
+      "source": "annexure"
+    },
+    "CUMMINSIND": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Compressors, Pumps & Diesel Engines",
+      "isin": "INE298A01020",
+      "source": "annexure"
+    },
+    "CUPID": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Personal Products",
+      "basic_industry": "Personal Care",
+      "isin": "INE509F01029",
+      "source": "annexure"
+    },
+    "CYIENT": {
+      "sector": "Information Technology",
+      "industry": "IT - Services",
+      "basic_industry": "IT Enabled Services",
+      "isin": "INE136B01020",
+      "source": "annexure"
+    },
+    "DABUR": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Personal Products",
+      "basic_industry": "Personal Care",
+      "isin": "INE016A01026",
+      "source": "annexure"
+    },
+    "DALBHARAT": {
+      "sector": "Construction Materials",
+      "industry": "Cement & Cement Products",
+      "basic_industry": "Cement & Cement Products",
+      "isin": "INE00R701025",
+      "source": "annexure"
+    },
+    "DATAMATICS": {
+      "sector": "Information Technology",
+      "industry": "IT - Services",
+      "basic_industry": "IT Enabled Services",
+      "isin": "INE365B01017",
+      "source": "annexure"
+    },
+    "DATAPATTNS": {
+      "sector": "Capital Goods",
+      "industry": "Aerospace & Defense",
+      "basic_industry": "Aerospace & Defense",
+      "isin": "INE0IX101010",
+      "source": "annexure"
+    },
+    "DBL": {
+      "sector": "Construction",
+      "industry": "Construction",
+      "basic_industry": "Civil Construction",
+      "isin": "INE917M01012",
+      "source": "annexure"
+    },
+    "DBREALTY": {
+      "sector": "Realty",
+      "industry": "Realty",
+      "basic_industry": "Residential, Commercial Projects",
+      "isin": "INE879I01012",
+      "source": "annexure"
+    },
+    "DCBBANK": {
+      "sector": "Financial Services",
+      "industry": "Banks",
+      "basic_industry": "Private Sector Bank",
+      "isin": "INE503A01015",
+      "source": "annexure"
+    },
+    "DCMSHRIRAM": {
+      "sector": "Diversified",
+      "industry": "Diversified",
+      "basic_industry": "Diversified",
+      "isin": "INE499A01024",
+      "source": "annexure"
+    },
+    "DEEPAKFERT": {
+      "sector": "Chemicals",
+      "industry": "Chemicals & Petrochemicals",
+      "basic_industry": "Commodity Chemicals",
+      "isin": "INE501A01019",
+      "source": "annexure"
+    },
+    "DEEPAKNTR": {
+      "sector": "Chemicals",
+      "industry": "Chemicals & Petrochemicals",
+      "basic_industry": "Specialty Chemicals",
+      "isin": "INE288B01029",
+      "source": "annexure"
+    },
+    "DELHIVERY": {
+      "sector": "Services",
+      "industry": "Transport Services",
+      "basic_industry": "Logistics Solution Provider",
+      "isin": "INE148O01028",
+      "source": "annexure"
+    },
+    "DEVYANI": {
+      "sector": "Consumer Services",
+      "industry": "Leisure Services",
+      "basic_industry": "Restaurants",
+      "isin": "INE872J01023",
+      "source": "annexure"
+    },
+    "DIACABS": {
+      "sector": "Capital Goods",
+      "industry": "Electrical Equipment",
+      "basic_industry": "Other Electrical Equipment",
+      "isin": "INE989C01038",
+      "source": "annexure"
+    },
+    "DIVISLAB": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE361B01024",
+      "source": "annexure"
+    },
+    "DIXON": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Consumer Electronics",
+      "isin": "INE935N01020",
+      "source": "annexure"
+    },
+    "DLF": {
+      "sector": "Realty",
+      "industry": "Realty",
+      "basic_industry": "Residential, Commercial Projects",
+      "isin": "INE271C01023",
+      "source": "annexure"
+    },
+    "DMART": {
+      "sector": "Consumer Services",
+      "industry": "Retailing",
+      "basic_industry": "Diversified Retail",
+      "isin": "INE192R01011",
+      "source": "annexure"
+    },
+    "DOMS": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Household Products",
+      "basic_industry": "Stationary",
+      "isin": "INE321T01012",
+      "source": "annexure"
+    },
+    "DRREDDY": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE089A01031",
+      "source": "annexure"
+    },
+    "DYNAMATECH": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Manufacturing",
+      "basic_industry": "Industrial Products",
+      "isin": "INE221B01012",
+      "source": "annexure"
+    },
+    "ECLERX": {
+      "sector": "Services",
+      "industry": "Commercial Services & Supplies",
+      "basic_industry": "Business Process Outsourcing (BPO)/ Knowledge Process Outsourcing (KPO)",
+      "isin": "INE738I01010",
+      "source": "annexure"
+    },
+    "EDELWEISS": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Holding Company",
+      "isin": "INE532F01054",
+      "source": "annexure"
+    },
+    "EICHERMOT": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Automobiles",
+      "basic_industry": "2/3 Wheelers",
+      "isin": "INE066A01021",
+      "source": "annexure"
+    },
+    "EIDPARRY": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Food Products",
+      "basic_industry": "Other Food Products",
+      "isin": "INE126A01031",
+      "source": "annexure"
+    },
+    "EIEL": {
+      "sector": "Utilities",
+      "industry": "Other Utilities",
+      "basic_industry": "Water Supply & Management",
+      "isin": "INE0LLY01014",
+      "source": "annexure"
+    },
+    "EIHOTEL": {
+      "sector": "Consumer Services",
+      "industry": "Leisure Services",
+      "basic_industry": "Hotels & Resorts",
+      "isin": "INE230A01023",
+      "source": "annexure"
+    },
+    "ELECON": {
+      "sector": "Capital Goods",
+      "industry": "Electrical Equipment",
+      "basic_industry": "Heavy Electrical Equipment",
+      "isin": "INE205B01031",
+      "source": "annexure"
+    },
+    "ELECTCAST": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Iron & Steel Products",
+      "isin": "INE086A01029",
+      "source": "annexure"
+    },
+    "ELGIEQUIP": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Compressors, Pumps & Diesel Engines",
+      "isin": "INE285A01027",
+      "source": "annexure"
+    },
+    "ELLEN": {
+      "sector": "Chemicals",
+      "industry": "Chemicals & Petrochemicals",
+      "basic_industry": "Industrial Gases",
+      "isin": "INE236E01022",
+      "source": "annexure"
+    },
+    "EMAMILTD": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Personal Products",
+      "basic_industry": "Personal Care",
+      "isin": "INE548C01032",
+      "source": "annexure"
+    },
+    "EMBDL": {
+      "sector": "Realty",
+      "industry": "Realty",
+      "basic_industry": "Residential, Commercial Projects",
+      "isin": "INE069I01010",
+      "source": "annexure"
+    },
+    "EMCURE": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE168P01015",
+      "source": "annexure"
+    },
+    "EMIL": {
+      "sector": "Consumer Services",
+      "industry": "Retailing",
+      "basic_industry": "Diversified Retail",
+      "isin": "INE02YR01019",
+      "source": "annexure"
+    },
+    "EMMVEE": {
+      "sector": "Capital Goods",
+      "industry": "Electrical Equipment",
+      "basic_industry": "Other Electrical Equipment",
+      "isin": "INE1C6T01020",
+      "source": "annexure"
+    },
+    "ENDURANCE": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Auto Components",
+      "basic_industry": "Auto Components & Equipments",
+      "isin": "INE913H01037",
+      "source": "annexure"
+    },
+    "ENGINERSIN": {
+      "sector": "Construction",
+      "industry": "Construction",
+      "basic_industry": "Civil Construction",
+      "isin": "INE510A01028",
+      "source": "annexure"
+    },
+    "ENRIN": {
+      "sector": "Capital Goods",
+      "industry": "Electrical Equipment",
+      "basic_industry": "Heavy Electrical Equipment",
+      "isin": "INE1NPP01017",
+      "source": "annexure"
+    },
+    "ENTERO": {
+      "sector": "Consumer Services",
+      "industry": "Retailing",
+      "basic_industry": "Pharmacy Retail",
+      "isin": "INE010601016",
+      "source": "annexure"
+    },
+    "EPL": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Packaging",
+      "isin": "INE255A01020",
+      "source": "annexure"
+    },
+    "EQUITASBNK": {
+      "sector": "Financial Services",
+      "industry": "Banks",
+      "basic_industry": "Other Bank",
+      "isin": "INE063P01018",
+      "source": "annexure"
+    },
+    "ERIS": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE406M01024",
+      "source": "annexure"
+    },
+    "ESCORTS": {
+      "sector": "Capital Goods",
+      "industry": "Agricultural, Commercial & Construction Vehicles",
+      "basic_industry": "Tractors",
+      "isin": "INE042A01014",
+      "source": "annexure"
+    },
+    "ETERNAL": {
+      "sector": "Consumer Services",
+      "industry": "Retailing",
+      "basic_industry": "E-Retail/ E-Commerce",
+      "isin": "INE758T01015",
+      "source": "annexure"
+    },
+    "ETHOSLTD": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Gems, Jewellery And Watches",
+      "isin": "INE04TZ01018",
+      "source": "annexure"
+    },
+    "EUREKAFORB": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Household Appliances",
+      "isin": "INE0KCE01017",
+      "source": "annexure"
+    },
+    "EXIDEIND": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Auto Components",
+      "basic_industry": "Auto Components & Equipments",
+      "isin": "INE302A01020",
+      "source": "annexure"
+    },
+    "FEDERALBNK": {
+      "sector": "Financial Services",
+      "industry": "Banks",
+      "basic_industry": "Private Sector Bank",
+      "isin": "INE171A01029",
+      "source": "annexure"
+    },
+    "FEDFINA": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Non Banking Financial Company (NBFC)",
+      "isin": "INE007N01010",
+      "source": "annexure"
+    },
+    "FIEMIND": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Auto Components",
+      "basic_industry": "Auto Components & Equipments",
+      "isin": "INE737H01014",
+      "source": "annexure"
+    },
+    "FINCABLES": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Cables - Electricals",
+      "isin": "INE235A01022",
+      "source": "annexure"
+    },
+    "FINPIPE": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Plastic Products - Industrial",
+      "isin": "INE183A01024",
+      "source": "annexure"
+    },
+    "FIRSTCRY": {
+      "sector": "Consumer Services",
+      "industry": "Retailing",
+      "basic_industry": "E-Retail/ E-Commerce",
+      "isin": "INE02RE01045",
+      "source": "annexure"
+    },
+    "FIVESTAR": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Non Banking Financial Company (NBFC)",
+      "isin": "INE128S01021",
+      "source": "annexure"
+    },
+    "FLUOROCHEM": {
+      "sector": "Chemicals",
+      "industry": "Chemicals & Petrochemicals",
+      "basic_industry": "Specialty Chemicals",
+      "isin": "INE09N301011",
+      "source": "annexure"
+    },
+    "FORCEMOT": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Automobiles",
+      "basic_industry": "Passenger Cars & Utility Vehicles",
+      "isin": "INE451A01017",
+      "source": "annexure"
+    },
+    "FORTIS": {
+      "sector": "Healthcare",
+      "industry": "Healthcare Services",
+      "basic_industry": "Hospital",
+      "isin": "INE061F01013",
+      "source": "annexure"
+    },
+    "FSL": {
+      "sector": "Services",
+      "industry": "Commercial Services & Supplies",
+      "basic_industry": "Business Process Outsourcing (BPO)/ Knowledge Process Outsourcing (KPO)",
+      "isin": "INE684F01012",
+      "source": "annexure"
+    },
+    "GABRIEL": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Auto Components",
+      "basic_industry": "Auto Components & Equipments",
+      "isin": "INE524A01029",
+      "source": "annexure"
+    },
+    "GAEL": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Agricultural Food & other Products",
+      "basic_industry": "Other Agricultural Products",
+      "isin": "INE036B01030",
+      "source": "annexure"
+    },
+    "GAIL": {
+      "sector": "Oil Gas & Consumable Fuels",
+      "industry": "Gas",
+      "basic_industry": "Gas Transmission/Marketing",
+      "isin": "INE129A01019",
+      "source": "annexure"
+    },
+    "GALLANTT": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Iron & Steel Products",
+      "isin": "INE297H01019",
+      "source": "annexure"
+    },
+    "GESHIP": {
+      "sector": "Services",
+      "industry": "Transport Services",
+      "basic_industry": "Shipping",
+      "isin": "INE017A01032",
+      "source": "annexure"
+    },
+    "GHCL": {
+      "sector": "Chemicals",
+      "industry": "Chemicals & Petrochemicals",
+      "basic_industry": "Commodity Chemicals",
+      "isin": "INE539A01019",
+      "source": "annexure"
+    },
+    "GICRE": {
+      "sector": "Financial Services",
+      "industry": "Insurance",
+      "basic_industry": "General Insurance",
+      "isin": "INE481Y01014",
+      "source": "annexure"
+    },
+    "GILLETTE": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Personal Products",
+      "basic_industry": "Personal Care",
+      "isin": "INE322A01010",
+      "source": "annexure"
+    },
+    "GLAND": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE068V01023",
+      "source": "annexure"
+    },
+    "GLAXO": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE159A01016",
+      "source": "annexure"
+    },
+    "GLENMARK": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE935A01035",
+      "source": "annexure"
+    },
+    "GMDCLTD": {
+      "sector": "Metals & Mining",
+      "industry": "Minerals & Mining",
+      "basic_industry": "Industrial Minerals",
+      "isin": "INE131A01031",
+      "source": "annexure"
+    },
+    "GMMPFAUDLR": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Manufacturing",
+      "basic_industry": "Industrial Products",
+      "isin": "INE541A01023",
+      "source": "annexure"
+    },
+    "GMRAIRPORT": {
+      "sector": "Services",
+      "industry": "Transport Infrastructure",
+      "basic_industry": "Airport & Airport services",
+      "isin": "INE776C01039",
+      "source": "annexure"
+    },
+    "GMRP&UI": {
+      "sector": "Power",
+      "industry": "Power",
+      "basic_industry": "Power Generation",
+      "isin": "INE0CU601026",
+      "source": "annexure"
+    },
+    "GNFC": {
+      "sector": "Chemicals",
+      "industry": "Chemicals & Petrochemicals",
+      "basic_industry": "Commodity Chemicals",
+      "isin": "INE113A01013",
+      "source": "annexure"
+    },
+    "GODFRYPHLP": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Cigarettes & Tobacco Products",
+      "basic_industry": "Cigarettes & Tobacco Products",
+      "isin": "INE260B01028",
+      "source": "annexure"
+    },
+    "GODIGIT": {
+      "sector": "Financial Services",
+      "industry": "Insurance",
+      "basic_industry": "General Insurance",
+      "isin": "INE03JT01014",
+      "source": "annexure"
+    },
+    "GODREJAGRO": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Food Products",
+      "basic_industry": "Animal Feed",
+      "isin": "INE850D01014",
+      "source": "annexure"
+    },
+    "GODREJCP": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Personal Products",
+      "basic_industry": "Personal Care",
+      "isin": "INE102D01028",
+      "source": "annexure"
+    },
+    "GODREJIND": {
+      "sector": "Diversified",
+      "industry": "Diversified",
+      "basic_industry": "Diversified",
+      "isin": "INE233A01035",
+      "source": "annexure"
+    },
+    "GODREJPROP": {
+      "sector": "Realty",
+      "industry": "Realty",
+      "basic_industry": "Residential, Commercial Projects",
+      "isin": "INE484J01027",
+      "source": "annexure"
+    },
+    "GOKEX": {
+      "sector": "Textiles",
+      "industry": "Textiles & Apparels",
+      "basic_industry": "Garments & Apparels",
+      "isin": "INE887G01027",
+      "source": "annexure"
+    },
+    "GOKULAGRO": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Agricultural Food & other Products",
+      "basic_industry": "Edible Oil",
+      "isin": "INE314T01033",
+      "source": "annexure"
+    },
+    "GPIL": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Iron & Steel Products",
+      "isin": "INE177H01039",
+      "source": "annexure"
+    },
+    "GPPL": {
+      "sector": "Services",
+      "industry": "Transport Infrastructure",
+      "basic_industry": "Port & Port services",
+      "isin": "INE517F01014",
+      "source": "annexure"
+    },
+    "GRANULES": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE101D01020",
+      "source": "annexure"
+    },
+    "GRAPHITE": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Electrodes & Refractories",
+      "isin": "INE371A01025",
+      "source": "annexure"
+    },
+    "GRASIM": {
+      "sector": "Construction Materials",
+      "industry": "Cement & Cement Products",
+      "basic_industry": "Cement & Cement Products",
+      "isin": "INE047A01021",
+      "source": "annexure"
+    },
+    "GRAVITA": {
+      "sector": "Metals & Mining",
+      "industry": "Minerals & Mining",
+      "basic_industry": "Industrial Minerals",
+      "isin": "INE024L01027",
+      "source": "annexure"
+    },
+    "GREAVESCOT": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Compressors, Pumps & Diesel Engines",
+      "isin": "INE224A01026",
+      "source": "annexure"
+    },
+    "GRINDWELL": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Abrasives & Bearings",
+      "isin": "INE536A01023",
+      "source": "annexure"
+    },
+    "GROWW": {
+      "sector": "Financial Services",
+      "industry": "Capital Markets",
+      "basic_industry": "Stockbroking & Allied",
+      "isin": "INE0HOQ01053",
+      "source": "annexure"
+    },
+    "GRSE": {
+      "sector": "Capital Goods",
+      "industry": "Aerospace & Defense",
+      "basic_industry": "Aerospace & Defense",
+      "isin": "INE382Z01011",
+      "source": "annexure"
+    },
+    "GRWRHITECH": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Plastic Products - Industrial",
+      "isin": "INE291A01017",
+      "source": "annexure"
+    },
+    "GSFC": {
+      "sector": "Chemicals",
+      "industry": "Fertilizers & Agrochemicals",
+      "basic_industry": "Fertilizers",
+      "isin": "INE026A01025",
+      "source": "annexure"
+    },
+    "GVT&D": {
+      "sector": "Capital Goods",
+      "industry": "Electrical Equipment",
+      "basic_industry": "Heavy Electrical Equipment",
+      "isin": "INE200A01026",
+      "source": "annexure"
+    },
+    "HAL": {
+      "sector": "Capital Goods",
+      "industry": "Aerospace & Defense",
+      "basic_industry": "Aerospace & Defense",
+      "isin": "INE066F01020",
+      "source": "annexure"
+    },
+    "HAPPSTMNDS": {
+      "sector": "Information Technology",
+      "industry": "IT - Software",
+      "basic_industry": "Computers - Software & Consulting",
+      "isin": "INE419U01012",
+      "source": "annexure"
+    },
+    "HAVELLS": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Consumer Electronics",
+      "isin": "INE176B01034",
+      "source": "annexure"
+    },
+    "HBLENGINE": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Other Industrial Products",
+      "isin": "INE292B01021",
+      "source": "annexure"
+    },
+    "HCC": {
+      "sector": "Construction",
+      "industry": "Construction",
+      "basic_industry": "Civil Construction",
+      "isin": "INE549A01026",
+      "source": "annexure"
+    },
+    "HCG": {
+      "sector": "Healthcare",
+      "industry": "Healthcare Services",
+      "basic_industry": "Hospital",
+      "isin": "INE075I01017",
+      "source": "annexure"
+    },
+    "HCLTECH": {
+      "sector": "Information Technology",
+      "industry": "IT - Software",
+      "basic_industry": "Computers - Software & Consulting",
+      "isin": "INE860A01027",
+      "source": "annexure"
+    },
+    "HDBFS": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Non Banking Financial Company (NBFC)",
+      "isin": "INE756I01012",
+      "source": "annexure"
+    },
+    "HDFCAMC": {
+      "sector": "Financial Services",
+      "industry": "Capital Markets",
+      "basic_industry": "Asset Management Company",
+      "isin": "INE127D01025",
+      "source": "annexure"
+    },
+    "HDFCBANK": {
+      "sector": "Financial Services",
+      "industry": "Banks",
+      "basic_industry": "Private Sector Bank",
+      "isin": "INE040A01034",
+      "source": "annexure"
+    },
+    "HDFCLIFE": {
+      "sector": "Financial Services",
+      "industry": "Insurance",
+      "basic_industry": "Life Insurance",
+      "isin": "INE795G01014",
+      "source": "annexure"
+    },
+    "HEMIPROP": {
+      "sector": "Services",
+      "industry": "Commercial Services & Supplies",
+      "basic_industry": "Diversified Commercial Services",
+      "isin": "INE0AJG01018",
+      "source": "annexure"
+    },
+    "HERITGFOOD": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Food Products",
+      "basic_industry": "Dairy Products",
+      "isin": "INE978A01027",
+      "source": "annexure"
+    },
+    "HEROMOTOCO": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Automobiles",
+      "basic_industry": "2/3 Wheelers",
+      "isin": "INE158A01026",
+      "source": "annexure"
+    },
+    "HEXT": {
+      "sector": "Information Technology",
+      "industry": "IT - Software",
+      "basic_industry": "Computers - Software & Consulting",
+      "isin": "INE093A01041",
+      "source": "annexure"
+    },
+    "HFCL": {
+      "sector": "Telecommunication",
+      "industry": "Telecom - Services",
+      "basic_industry": "Telecom - Infrastructure",
+      "isin": "INE548A01028",
+      "source": "annexure"
+    },
+    "HGINFRA": {
+      "sector": "Construction",
+      "industry": "Construction",
+      "basic_industry": "Civil Construction",
+      "isin": "INE926X01010",
+      "source": "annexure"
+    },
+    "HINDALCO": {
+      "sector": "Metals & Mining",
+      "industry": "Non - Ferrous Metals",
+      "basic_industry": "Aluminium",
+      "isin": "INE038A01020",
+      "source": "annexure"
+    },
+    "HINDCOPPER": {
+      "sector": "Metals & Mining",
+      "industry": "Non - Ferrous Metals",
+      "basic_industry": "Copper",
+      "isin": "INE531E01026",
+      "source": "annexure"
+    },
+    "HINDPETRO": {
+      "sector": "Oil Gas & Consumable Fuels",
+      "industry": "Petroleum Products",
+      "basic_industry": "Refineries & Marketing",
+      "isin": "INE094A01015",
+      "source": "annexure"
+    },
+    "HINDUNILVR": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Diversified FMCG",
+      "basic_industry": "Diversified FMCG",
+      "isin": "INE030A01027",
+      "source": "annexure"
+    },
+    "HINDZINC": {
+      "sector": "Metals & Mining",
+      "industry": "Non - Ferrous Metals",
+      "basic_industry": "Zinc",
+      "isin": "INE267A01025",
+      "source": "annexure"
+    },
+    "HOMEFIRST": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Housing Finance Company",
+      "isin": "INE481N01025",
+      "source": "annexure"
+    },
+    "HONASA": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Personal Products",
+      "basic_industry": "Personal Care",
+      "isin": "INE0J5401028",
+      "source": "annexure"
+    },
+    "HONAUT": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Manufacturing",
+      "basic_industry": "Industrial Products",
+      "isin": "INE671A01010",
+      "source": "annexure"
+    },
+    "HSCL": {
+      "sector": "Chemicals",
+      "industry": "Chemicals & Petrochemicals",
+      "basic_industry": "Carbon Black",
+      "isin": "INE019C01026",
+      "source": "annexure"
+    },
+    "HUDCO": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Financial Institution",
+      "isin": "INE031A01017",
+      "source": "annexure"
+    },
+    "HYUNDAI": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Automobiles",
+      "basic_industry": "Passenger Cars & Utility Vehicles",
+      "isin": "INE0V6F01027",
+      "source": "annexure"
+    },
+    "ICICIAMC": {
+      "sector": "Financial Services",
+      "industry": "Capital Markets",
+      "basic_industry": "Asset Management Company",
+      "isin": "INE346A01027",
+      "source": "annexure"
+    },
+    "ICICIBANK": {
+      "sector": "Financial Services",
+      "industry": "Banks",
+      "basic_industry": "Private Sector Bank",
+      "isin": "INE090A01021",
+      "source": "annexure"
+    },
+    "ICICIGI": {
+      "sector": "Financial Services",
+      "industry": "Insurance",
+      "basic_industry": "General Insurance",
+      "isin": "INE765G01017",
+      "source": "annexure"
+    },
+    "ICICIPRULI": {
+      "sector": "Financial Services",
+      "industry": "Insurance",
+      "basic_industry": "Life Insurance",
+      "isin": "INE726G01019",
+      "source": "annexure"
+    },
+    "ICIL": {
+      "sector": "Textiles",
+      "industry": "Textiles & Apparels",
+      "basic_industry": "Other Textile Products",
+      "isin": "INE483B01026",
+      "source": "annexure"
+    },
+    "IDBI": {
+      "sector": "Financial Services",
+      "industry": "Banks",
+      "basic_industry": "Private Sector Bank",
+      "isin": "INE008A01015",
+      "source": "annexure"
+    },
+    "IDEA": {
+      "sector": "Telecommunication",
+      "industry": "Telecom - Services",
+      "basic_industry": "Telecom - Cellular & Fixed line services",
+      "isin": "INE669E01016",
+      "source": "annexure"
+    },
+    "IDFCFIRSTB": {
+      "sector": "Financial Services",
+      "industry": "Banks",
+      "basic_industry": "Private Sector Bank",
+      "isin": "INE092T01019",
+      "source": "annexure"
+    },
+    "IEX": {
+      "sector": "Financial Services",
+      "industry": "Capital Markets",
+      "basic_industry": "Exchange and Data Platform",
+      "isin": "INE022Q01020",
+      "source": "annexure"
+    },
+    "IFBIND": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Household Appliances",
+      "isin": "INE559A01017",
+      "source": "annexure"
+    },
+    "IFCI": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Financial Institution",
+      "isin": "INE039A01010",
+      "source": "annexure"
+    },
+    "IGIL": {
+      "sector": "Services",
+      "industry": "Commercial Services & Supplies",
+      "basic_industry": "Diversified Commercial Services",
+      "isin": "INE0Q9301021",
+      "source": "annexure"
+    },
+    "IGL": {
+      "sector": "Oil Gas & Consumable Fuels",
+      "industry": "Gas",
+      "basic_industry": "LPG/CNG/PNG/LNG Supplier",
+      "isin": "INE203G01027",
+      "source": "annexure"
+    },
+    "IIFL": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Non Banking Financial Company (NBFC)",
+      "isin": "INE530B01024",
+      "source": "annexure"
+    },
+    "IIFLCAPS": {
+      "sector": "Financial Services",
+      "industry": "Capital Markets",
+      "basic_industry": "Stockbroking & Allied",
+      "isin": "INE489L01022",
+      "source": "annexure"
+    },
+    "IKS": {
+      "sector": "Information Technology",
+      "industry": "IT - Services",
+      "basic_industry": "IT Enabled Services",
+      "isin": "INE115Q01022",
+      "source": "annexure"
+    },
+    "IMFA": {
+      "sector": "Metals & Mining",
+      "industry": "Ferrous Metals",
+      "basic_industry": "Ferro & Silica Manganese",
+      "isin": "INE919H01018",
+      "source": "annexure"
+    },
+    "INDGN": {
+      "sector": "Healthcare",
+      "industry": "Healthcare Services",
+      "basic_industry": "Healthcare Research, Analytics & Technology",
+      "isin": "INE065X01017",
+      "source": "annexure"
+    },
+    "INDHOTEL": {
+      "sector": "Consumer Services",
+      "industry": "Leisure Services",
+      "basic_industry": "Hotels & Resorts",
+      "isin": "INE053A01029",
+      "source": "annexure"
+    },
+    "INDIACEM": {
+      "sector": "Construction Materials",
+      "industry": "Cement & Cement Products",
+      "basic_industry": "Cement & Cement Products",
+      "isin": "INE383A01012",
+      "source": "annexure"
+    },
+    "INDIAGLYCO": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Beverages",
+      "basic_industry": "Breweries & Distilleries",
+      "isin": "INE560A01023",
+      "source": "annexure"
+    },
+    "INDIAMART": {
+      "sector": "Consumer Services",
+      "industry": "Retailing",
+      "basic_industry": "Internet & Catalogue Retail",
+      "isin": "INE933S01016",
+      "source": "annexure"
+    },
+    "INDIANB": {
+      "sector": "Financial Services",
+      "industry": "Banks",
+      "basic_industry": "Public Sector Bank",
+      "isin": "INE562A01011",
+      "source": "annexure"
+    },
+    "INDIASHLTR": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Housing Finance Company",
+      "isin": "INE922K01024",
+      "source": "annexure"
+    },
+    "INDIGO": {
+      "sector": "Services",
+      "industry": "Transport Services",
+      "basic_industry": "Airline",
+      "isin": "INE646L01027",
+      "source": "annexure"
+    },
+    "INDIGOPNTS": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Paints",
+      "isin": "INE09VQ01012",
+      "source": "annexure"
+    },
+    "INDUSINDBK": {
+      "sector": "Financial Services",
+      "industry": "Banks",
+      "basic_industry": "Private Sector Bank",
+      "isin": "INE095A01012",
+      "source": "annexure"
+    },
+    "INDUSTOWER": {
+      "sector": "Telecommunication",
+      "industry": "Telecom - Services",
+      "basic_industry": "Telecom - Infrastructure",
+      "isin": "INE121J01017",
+      "source": "annexure"
+    },
+    "INFY": {
+      "sector": "Information Technology",
+      "industry": "IT - Software",
+      "basic_industry": "Computers - Software & Consulting",
+      "isin": "INE009A01021",
+      "source": "annexure"
+    },
+    "INOXGREEN": {
+      "sector": "Services",
+      "industry": "Commercial Services & Supplies",
+      "basic_industry": "Diversified Commercial Services",
+      "isin": "INE510W01014",
+      "source": "annexure"
+    },
+    "INOXINDIA": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Other Industrial Products",
+      "isin": "INE616N01034",
+      "source": "annexure"
+    },
+    "INOXWIND": {
+      "sector": "Capital Goods",
+      "industry": "Electrical Equipment",
+      "basic_industry": "Heavy Electrical Equipment",
+      "isin": "INE066P01011",
+      "source": "annexure"
+    },
+    "INTELLECT": {
+      "sector": "Information Technology",
+      "industry": "IT - Software",
+      "basic_industry": "Computers - Software & Consulting",
+      "isin": "INE306R01017",
+      "source": "annexure"
+    },
+    "IOB": {
+      "sector": "Financial Services",
+      "industry": "Banks",
+      "basic_industry": "Public Sector Bank",
+      "isin": "INE565A01014",
+      "source": "annexure"
+    },
+    "IOC": {
+      "sector": "Oil Gas & Consumable Fuels",
+      "industry": "Petroleum Products",
+      "basic_industry": "Refineries & Marketing",
+      "isin": "INE242A01010",
+      "source": "annexure"
+    },
+    "IONEXCHANG": {
+      "sector": "Utilities",
+      "industry": "Other Utilities",
+      "basic_industry": "Water Supply & Management",
+      "isin": "INE570A01022",
+      "source": "annexure"
+    },
+    "IPCALAB": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE571A01038",
+      "source": "annexure"
+    },
+    "IRB": {
+      "sector": "Construction",
+      "industry": "Construction",
+      "basic_industry": "Civil Construction",
+      "isin": "INE821I01022",
+      "source": "annexure"
+    },
+    "IRCON": {
+      "sector": "Construction",
+      "industry": "Construction",
+      "basic_industry": "Civil Construction",
+      "isin": "INE962Y01021",
+      "source": "annexure"
+    },
+    "IRCTC": {
+      "sector": "Consumer Services",
+      "industry": "Leisure Services",
+      "basic_industry": "Tour, Travel Related Services",
+      "isin": "INE335Y01020",
+      "source": "annexure"
+    },
+    "IREDA": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Financial Institution",
+      "isin": "INE202E01016",
+      "source": "annexure"
+    },
+    "IRFC": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Financial Institution",
+      "isin": "INE053F01010",
+      "source": "annexure"
+    },
+    "ITC": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Diversified FMCG",
+      "basic_industry": "Diversified FMCG",
+      "isin": "INE154A01025",
+      "source": "annexure"
+    },
+    "ITCHOTELS": {
+      "sector": "Consumer Services",
+      "industry": "Leisure Services",
+      "basic_industry": "Hotels & Resorts",
+      "isin": "INE379A01028",
+      "source": "annexure"
+    },
+    "ITI": {
+      "sector": "Telecommunication",
+      "industry": "Telecom -  Equipment & Accessories",
+      "basic_industry": "Telecom -  Equipment & Accessories",
+      "isin": "INE248A01017",
+      "source": "annexure"
+    },
+    "IXIGO": {
+      "sector": "Consumer Services",
+      "industry": "Leisure Services",
+      "basic_industry": "Tour, Travel Related Services",
+      "isin": "INE0HV901016",
+      "source": "annexure"
+    },
+    "J&KBANK": {
+      "sector": "Financial Services",
+      "industry": "Banks",
+      "basic_industry": "Private Sector Bank",
+      "isin": "INE168A01041",
+      "source": "annexure"
+    },
+    "JAIBALAJI": {
+      "sector": "Metals & Mining",
+      "industry": "Ferrous Metals",
+      "basic_industry": "Iron & Steel",
+      "isin": "INE091G01026",
+      "source": "annexure"
+    },
+    "JAINREC": {
+      "sector": "Metals & Mining",
+      "industry": "Diversified Metals",
+      "basic_industry": "Diversified Metals",
+      "isin": "INE0YD401026",
+      "source": "annexure"
+    },
+    "JAMNAAUTO": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Auto Components",
+      "basic_industry": "Auto Components & Equipments",
+      "isin": "INE039C01032",
+      "source": "annexure"
+    },
+    "JAYNECOIND": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Iron & Steel Products",
+      "isin": "INE854B01010",
+      "source": "annexure"
+    },
+    "JBMA": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Auto Components",
+      "basic_industry": "Auto Components & Equipments",
+      "isin": "INE927D01051",
+      "source": "annexure"
+    },
+    "JINDALSAW": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Iron & Steel Products",
+      "isin": "INE324A01032",
+      "source": "annexure"
+    },
+    "JINDALSTEL": {
+      "sector": "Metals & Mining",
+      "industry": "Ferrous Metals",
+      "basic_industry": "Iron & Steel",
+      "isin": "INE749A01030",
+      "source": "annexure"
+    },
+    "JIOFIN": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Investment Company",
+      "isin": "INE758E01017",
+      "source": "annexure"
+    },
+    "JKCEMENT": {
+      "sector": "Construction Materials",
+      "industry": "Cement & Cement Products",
+      "basic_industry": "Cement & Cement Products",
+      "isin": "INE823G01014",
+      "source": "annexure"
+    },
+    "JKLAKSHMI": {
+      "sector": "Construction Materials",
+      "industry": "Cement & Cement Products",
+      "basic_industry": "Cement & Cement Products",
+      "isin": "INE786A01032",
+      "source": "annexure"
+    },
+    "JKPAPER": {
+      "sector": "Forest Materials",
+      "industry": "Paper, Forest & Jute Products",
+      "basic_industry": "Paper & Paper Products",
+      "isin": "INE789E01012",
+      "source": "annexure"
+    },
+    "JKTYRE": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Auto Components",
+      "basic_industry": "Tyres & Rubber Products",
+      "isin": "INE573A01042",
+      "source": "annexure"
+    },
+    "JLHL": {
+      "sector": "Healthcare",
+      "industry": "Healthcare Services",
+      "basic_industry": "Hospital",
+      "isin": "INE682M01020",
+      "source": "annexure"
+    },
+    "JMFINANCIL": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Holding Company",
+      "isin": "INE780C01023",
+      "source": "annexure"
+    },
+    "JPPOWER": {
+      "sector": "Power",
+      "industry": "Power",
+      "basic_industry": "Power Generation",
+      "isin": "INE351F01018",
+      "source": "annexure"
+    },
+    "JSFB": {
+      "sector": "Financial Services",
+      "industry": "Banks",
+      "basic_industry": "Other Bank",
+      "isin": "INE953L01027",
+      "source": "annexure"
+    },
+    "JSL": {
+      "sector": "Metals & Mining",
+      "industry": "Ferrous Metals",
+      "basic_industry": "Iron & Steel",
+      "isin": "INE220G01021",
+      "source": "annexure"
+    },
+    "JSLL": {
+      "sector": "Consumer Services",
+      "industry": "Leisure Services",
+      "basic_industry": "Wellness",
+      "isin": "INE0J5801029",
+      "source": "annexure"
+    },
+    "JSWCEMENT": {
+      "sector": "Construction Materials",
+      "industry": "Cement & Cement Products",
+      "basic_industry": "Cement & Cement Products",
+      "isin": "INE718I01012",
+      "source": "annexure"
+    },
+    "JSWDULUX": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Paints",
+      "isin": "INE133A01011",
+      "source": "annexure"
+    },
+    "JSWENERGY": {
+      "sector": "Power",
+      "industry": "Power",
+      "basic_industry": "Power Generation",
+      "isin": "INE121E01018",
+      "source": "annexure"
+    },
+    "JSWINFRA": {
+      "sector": "Services",
+      "industry": "Transport Infrastructure",
+      "basic_industry": "Port & Port services",
+      "isin": "INE880J01026",
+      "source": "annexure"
+    },
+    "JSWSTEEL": {
+      "sector": "Metals & Mining",
+      "industry": "Ferrous Metals",
+      "basic_industry": "Iron & Steel",
+      "isin": "INE019A01038",
+      "source": "annexure"
+    },
+    "JUBLFOOD": {
+      "sector": "Consumer Services",
+      "industry": "Leisure Services",
+      "basic_industry": "Restaurants",
+      "isin": "INE797F01020",
+      "source": "annexure"
+    },
+    "JUBLINGREA": {
+      "sector": "Chemicals",
+      "industry": "Chemicals & Petrochemicals",
+      "basic_industry": "Specialty Chemicals",
+      "isin": "INE0BY001018",
+      "source": "annexure"
+    },
+    "JUBLPHARMA": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE700A01033",
+      "source": "annexure"
+    },
+    "JUSTDIAL": {
+      "sector": "Consumer Services",
+      "industry": "Retailing",
+      "basic_industry": "Internet & Catalogue Retail",
+      "isin": "INE599M01018",
+      "source": "annexure"
+    },
+    "JWL": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Manufacturing",
+      "basic_industry": "Railway Wagons",
+      "isin": "INE209L01016",
+      "source": "annexure"
+    },
+    "JYOTHYLAB": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Household Products",
+      "basic_industry": "Household Products",
+      "isin": "INE668F01031",
+      "source": "annexure"
+    },
+    "JYOTICNC": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Manufacturing",
+      "basic_industry": "Industrial Products",
+      "isin": "INE980O01024",
+      "source": "annexure"
+    },
+    "KAJARIACER": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Ceramics",
+      "isin": "INE217B01036",
+      "source": "annexure"
+    },
+    "KALYANKJIL": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Gems, Jewellery And Watches",
+      "isin": "INE303R01014",
+      "source": "annexure"
+    },
+    "KANSAINER": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Paints",
+      "isin": "INE531A01024",
+      "source": "annexure"
+    },
+    "KARURVYSYA": {
+      "sector": "Financial Services",
+      "industry": "Banks",
+      "basic_industry": "Private Sector Bank",
+      "isin": "INE036D01028",
+      "source": "annexure"
+    },
+    "KAYNES": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Manufacturing",
+      "basic_industry": "Industrial Products",
+      "isin": "INE918Z01012",
+      "source": "annexure"
+    },
+    "KEC": {
+      "sector": "Construction",
+      "industry": "Construction",
+      "basic_industry": "Civil Construction",
+      "isin": "INE389H01022",
+      "source": "annexure"
+    },
+    "KEI": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Cables - Electricals",
+      "isin": "INE878B01027",
+      "source": "annexure"
+    },
+    "KFINTECH": {
+      "sector": "Financial Services",
+      "industry": "Capital Markets",
+      "basic_industry": "Depositories, Clearing Houses and Other Intermediaries",
+      "isin": "INE138Y01010",
+      "source": "annexure"
+    },
+    "KIMS": {
+      "sector": "Healthcare",
+      "industry": "Healthcare Services",
+      "basic_industry": "Hospital",
+      "isin": "INE967H01025",
+      "source": "annexure"
+    },
+    "KIRLOSBROS": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Compressors, Pumps & Diesel Engines",
+      "isin": "INE732A01036",
+      "source": "annexure"
+    },
+    "KIRLOSENG": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Compressors, Pumps & Diesel Engines",
+      "isin": "INE146L01010",
+      "source": "annexure"
+    },
+    "KIRLPNU": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Compressors, Pumps & Diesel Engines",
+      "isin": "INE811A01038",
+      "source": "annexure"
+    },
+    "KITEX": {
+      "sector": "Textiles",
+      "industry": "Textiles & Apparels",
+      "basic_industry": "Garments & Apparels",
+      "isin": "INE602G01020",
+      "source": "annexure"
+    },
+    "KNRCON": {
+      "sector": "Construction",
+      "industry": "Construction",
+      "basic_industry": "Civil Construction",
+      "isin": "INE634I01029",
+      "source": "annexure"
+    },
+    "KOTAKBANK": {
+      "sector": "Financial Services",
+      "industry": "Banks",
+      "basic_industry": "Private Sector Bank",
+      "isin": "INE237A01036",
+      "source": "annexure"
+    },
+    "KPIGREEN": {
+      "sector": "Power",
+      "industry": "Power",
+      "basic_industry": "Power Generation",
+      "isin": "INE542W01025",
+      "source": "annexure"
+    },
+    "KPIL": {
+      "sector": "Construction",
+      "industry": "Construction",
+      "basic_industry": "Civil Construction",
+      "isin": "INE220B01022",
+      "source": "annexure"
+    },
+    "KPITTECH": {
+      "sector": "Information Technology",
+      "industry": "IT - Software",
+      "basic_industry": "Computers - Software & Consulting",
+      "isin": "INE04I401011",
+      "source": "annexure"
+    },
+    "KPRMILL": {
+      "sector": "Textiles",
+      "industry": "Textiles & Apparels",
+      "basic_industry": "Other Textile Products",
+      "isin": "INE930H01031",
+      "source": "annexure"
+    },
+    "KRBL": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Agricultural Food & other Products",
+      "basic_industry": "Other Agricultural Products",
+      "isin": "INE001B01026",
+      "source": "annexure"
+    },
+    "KRN": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Other Industrial Products",
+      "isin": "INE0Q3J01015",
+      "source": "annexure"
+    },
+    "KSB": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Compressors, Pumps & Diesel Engines",
+      "isin": "INE999A01023",
+      "source": "annexure"
+    },
+    "KSCL": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Agricultural Food & other Products",
+      "basic_industry": "Other Agricultural Products",
+      "isin": "INE455I01029",
+      "source": "annexure"
+    },
+    "KTKBANK": {
+      "sector": "Financial Services",
+      "industry": "Banks",
+      "basic_industry": "Private Sector Bank",
+      "isin": "INE614B01018",
+      "source": "annexure"
+    },
+    "LALPATHLAB": {
+      "sector": "Healthcare",
+      "industry": "Healthcare Services",
+      "basic_industry": "Healthcare Service Provider",
+      "isin": "INE600L01024",
+      "source": "annexure"
+    },
+    "LATENTVIEW": {
+      "sector": "Information Technology",
+      "industry": "IT - Software",
+      "basic_industry": "Computers - Software & Consulting",
+      "isin": "INE0I7C01011",
+      "source": "annexure"
+    },
+    "LAURUSLABS": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE947Q01028",
+      "source": "annexure"
+    },
+    "LEMONTREE": {
+      "sector": "Consumer Services",
+      "industry": "Leisure Services",
+      "basic_industry": "Hotels & Resorts",
+      "isin": "INE970X01018",
+      "source": "annexure"
+    },
+    "LENSKART": {
+      "sector": "Consumer Services",
+      "industry": "Retailing",
+      "basic_industry": "Speciality Retail",
+      "isin": "INE956O01016",
+      "source": "annexure"
+    },
+    "LGEINDIA": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Household Appliances",
+      "isin": "INE324D01010",
+      "source": "annexure"
+    },
+    "LICHSGFIN": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Housing Finance Company",
+      "isin": "INE115A01026",
+      "source": "annexure"
+    },
+    "LICI": {
+      "sector": "Financial Services",
+      "industry": "Insurance",
+      "basic_industry": "Life Insurance",
+      "isin": "INE0J1Y01017",
+      "source": "annexure"
+    },
+    "LINDEINDIA": {
+      "sector": "Chemicals",
+      "industry": "Chemicals & Petrochemicals",
+      "basic_industry": "Industrial Gases",
+      "isin": "INE473A01011",
+      "source": "annexure"
+    },
+    "LLOYDSENGG": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Manufacturing",
+      "basic_industry": "Industrial Products",
+      "isin": "INE093R01011",
+      "source": "annexure"
+    },
+    "LLOYDSENT": {
+      "sector": "Metals & Mining",
+      "industry": "Metals & Minerals Trading",
+      "basic_industry": "Trading - Metals",
+      "isin": "INE080I01025",
+      "source": "annexure"
+    },
+    "LLOYDSME": {
+      "sector": "Metals & Mining",
+      "industry": "Minerals & Mining",
+      "basic_industry": "Industrial Minerals",
+      "isin": "INE281B01032",
+      "source": "annexure"
+    },
+    "LODHA": {
+      "sector": "Realty",
+      "industry": "Realty",
+      "basic_industry": "Residential, Commercial Projects",
+      "isin": "INE670K01029",
+      "source": "annexure"
+    },
+    "LOTUSDEV": {
+      "sector": "Realty",
+      "industry": "Realty",
+      "basic_industry": "Residential, Commercial Projects",
+      "isin": "INE0V9Q01010",
+      "source": "annexure"
+    },
+    "LT": {
+      "sector": "Construction",
+      "industry": "Construction",
+      "basic_industry": "Civil Construction",
+      "isin": "INE018A01030",
+      "source": "annexure"
+    },
+    "LTF": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Non Banking Financial Company (NBFC)",
+      "isin": "INE498L01015",
+      "source": "annexure"
+    },
+    "LTFOODS": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Agricultural Food & other Products",
+      "basic_industry": "Other Agricultural Products",
+      "isin": "INE818H01020",
+      "source": "annexure"
+    },
+    "LTM": {
+      "sector": "Information Technology",
+      "industry": "IT - Software",
+      "basic_industry": "Computers - Software & Consulting",
+      "isin": "INE214T01019",
+      "source": "annexure"
+    },
+    "LTTS": {
+      "sector": "Information Technology",
+      "industry": "IT - Services",
+      "basic_industry": "IT Enabled Services",
+      "isin": "INE010V01017",
+      "source": "annexure"
+    },
+    "LUMAXTECH": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Auto Components",
+      "basic_industry": "Auto Components & Equipments",
+      "isin": "INE872H01027",
+      "source": "annexure"
+    },
+    "LUPIN": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE326A01037",
+      "source": "annexure"
+    },
+    "LXCHEM": {
+      "sector": "Chemicals",
+      "industry": "Chemicals & Petrochemicals",
+      "basic_industry": "Specialty Chemicals",
+      "isin": "INE576O01020",
+      "source": "annexure"
+    },
+    "M&M": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Automobiles",
+      "basic_industry": "Passenger Cars & Utility Vehicles",
+      "isin": "INE101A01026",
+      "source": "annexure"
+    },
+    "M&MFIN": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Non Banking Financial Company (NBFC)",
+      "isin": "INE774D01024",
+      "source": "annexure"
+    },
+    "MAHABANK": {
+      "sector": "Financial Services",
+      "industry": "Banks",
+      "basic_industry": "Public Sector Bank",
+      "isin": "INE457A01014",
+      "source": "annexure"
+    },
+    "MAHSCOOTER": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Investment Company",
+      "isin": "INE288A01013",
+      "source": "annexure"
+    },
+    "MAHSEAMLES": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Iron & Steel Products",
+      "isin": "INE271B01025",
+      "source": "annexure"
+    },
+    "MANAPPURAM": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Non Banking Financial Company (NBFC)",
+      "isin": "INE522D01027",
+      "source": "annexure"
+    },
+    "MANKIND": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE634S01028",
+      "source": "annexure"
+    },
+    "MANORAMA": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Food Products",
+      "basic_industry": "Other Food Products",
+      "isin": "INE00VM01036",
+      "source": "annexure"
+    },
+    "MANYAVAR": {
+      "sector": "Consumer Services",
+      "industry": "Retailing",
+      "basic_industry": "Speciality Retail",
+      "isin": "INE825V01034",
+      "source": "annexure"
+    },
+    "MAPMYINDIA": {
+      "sector": "Information Technology",
+      "industry": "IT - Software",
+      "basic_industry": "Software Products",
+      "isin": "INE0BV301023",
+      "source": "annexure"
+    },
+    "MARICO": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Agricultural Food & other Products",
+      "basic_industry": "Edible Oil",
+      "isin": "INE196A01026",
+      "source": "annexure"
+    },
+    "MARKSANS": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE750C01026",
+      "source": "annexure"
+    },
+    "MARUTI": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Automobiles",
+      "basic_industry": "Passenger Cars & Utility Vehicles",
+      "isin": "INE585B01010",
+      "source": "annexure"
+    },
+    "MASTEK": {
+      "sector": "Information Technology",
+      "industry": "IT - Software",
+      "basic_industry": "Computers - Software & Consulting",
+      "isin": "INE759A01021",
+      "source": "annexure"
+    },
+    "MAXHEALTH": {
+      "sector": "Healthcare",
+      "industry": "Healthcare Services",
+      "basic_industry": "Hospital",
+      "isin": "INE027H01010",
+      "source": "annexure"
+    },
+    "MAZDOCK": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Manufacturing",
+      "basic_industry": "Ship Building & Allied Services",
+      "isin": "INE249Z01020",
+      "source": "annexure"
+    },
+    "MCX": {
+      "sector": "Financial Services",
+      "industry": "Capital Markets",
+      "basic_industry": "Exchange and Data Platform",
+      "isin": "INE745G01043",
+      "source": "annexure"
+    },
+    "MEDANTA": {
+      "sector": "Healthcare",
+      "industry": "Healthcare Services",
+      "basic_industry": "Hospital",
+      "isin": "INE474Q01031",
+      "source": "annexure"
+    },
+    "MEDPLUS": {
+      "sector": "Consumer Services",
+      "industry": "Retailing",
+      "basic_industry": "Pharmacy Retail",
+      "isin": "INE804L01022",
+      "source": "annexure"
+    },
+    "MEESHO": {
+      "sector": "Consumer Services",
+      "industry": "Retailing",
+      "basic_industry": "E-Retail/ E-Commerce",
+      "isin": "INE0VDM01015",
+      "source": "annexure"
+    },
+    "METROPOLIS": {
+      "sector": "Healthcare",
+      "industry": "Healthcare Services",
+      "basic_industry": "Healthcare Service Provider",
+      "isin": "INE112L01020",
+      "source": "annexure"
+    },
+    "MFSL": {
+      "sector": "Financial Services",
+      "industry": "Insurance",
+      "basic_industry": "Life Insurance",
+      "isin": "INE180A01020",
+      "source": "annexure"
+    },
+    "MGL": {
+      "sector": "Oil Gas & Consumable Fuels",
+      "industry": "Gas",
+      "basic_industry": "LPG/CNG/PNG/LNG Supplier",
+      "isin": "INE002S01010",
+      "source": "annexure"
+    },
+    "MIDHANI": {
+      "sector": "Capital Goods",
+      "industry": "Aerospace & Defense",
+      "basic_industry": "Aerospace & Defense",
+      "isin": "INE099Z01011",
+      "source": "annexure"
+    },
+    "MINDACORP": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Auto Components",
+      "basic_industry": "Auto Components & Equipments",
+      "isin": "INE842C01021",
+      "source": "annexure"
+    },
+    "MMTC": {
+      "sector": "Services",
+      "industry": "Commercial Services & Supplies",
+      "basic_industry": "Trading & Distributors",
+      "isin": "INE123F01029",
+      "source": "annexure"
+    },
+    "MOIL": {
+      "sector": "Metals & Mining",
+      "industry": "Minerals & Mining",
+      "basic_industry": "Industrial Minerals",
+      "isin": "INE490G01020",
+      "source": "annexure"
+    },
+    "MOTHERSON": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Auto Components",
+      "basic_industry": "Auto Components & Equipments",
+      "isin": "INE775A01035",
+      "source": "annexure"
+    },
+    "MOTILALOFS": {
+      "sector": "Financial Services",
+      "industry": "Capital Markets",
+      "basic_industry": "Stockbroking & Allied",
+      "isin": "INE338I01027",
+      "source": "annexure"
+    },
+    "MPHASIS": {
+      "sector": "Information Technology",
+      "industry": "IT - Software",
+      "basic_industry": "Computers - Software & Consulting",
+      "isin": "INE356A01018",
+      "source": "annexure"
+    },
+    "MRF": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Auto Components",
+      "basic_industry": "Tyres & Rubber Products",
+      "isin": "INE883A01011",
+      "source": "annexure"
+    },
+    "MRPL": {
+      "sector": "Oil Gas & Consumable Fuels",
+      "industry": "Petroleum Products",
+      "basic_industry": "Refineries & Marketing",
+      "isin": "INE103A01014",
+      "source": "annexure"
+    },
+    "MSTCLTD": {
+      "sector": "Services",
+      "industry": "Commercial Services & Supplies",
+      "basic_industry": "Trading & Distributors",
+      "isin": "INE255X01014",
+      "source": "annexure"
+    },
+    "MSUMI": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Auto Components",
+      "basic_industry": "Auto Components & Equipments",
+      "isin": "INE0FS801015",
+      "source": "annexure"
+    },
+    "MTARTECH": {
+      "sector": "Capital Goods",
+      "industry": "Electrical Equipment",
+      "basic_industry": "Other Electrical Equipment",
+      "isin": "INE864I01014",
+      "source": "annexure"
+    },
+    "MUTHOOTFIN": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Non Banking Financial Company (NBFC)",
+      "isin": "INE414G01012",
+      "source": "annexure"
+    },
+    "NAM-INDIA": {
+      "sector": "Financial Services",
+      "industry": "Capital Markets",
+      "basic_industry": "Asset Management Company",
+      "isin": "INE298J01013",
+      "source": "annexure"
+    },
+    "NATCOPHARM": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE987B01026",
+      "source": "annexure"
+    },
+    "NATIONALUM": {
+      "sector": "Metals & Mining",
+      "industry": "Non - Ferrous Metals",
+      "basic_industry": "Aluminium",
+      "isin": "INE139A01034",
+      "source": "annexure"
+    },
+    "NAUKRI": {
+      "sector": "Consumer Services",
+      "industry": "Retailing",
+      "basic_industry": "Internet & Catalogue Retail",
+      "isin": "INE663F01032",
+      "source": "annexure"
+    },
+    "NAVA": {
+      "sector": "Power",
+      "industry": "Power",
+      "basic_industry": "Power Generation",
+      "isin": "INE725A01030",
+      "source": "annexure"
+    },
+    "NAVINFLUOR": {
+      "sector": "Chemicals",
+      "industry": "Chemicals & Petrochemicals",
+      "basic_industry": "Specialty Chemicals",
+      "isin": "INE048G01026",
+      "source": "annexure"
+    },
+    "NAZARA": {
+      "sector": "Media Entertainment & Publication",
+      "industry": "Entertainment",
+      "basic_industry": "Digital Entertainment",
+      "isin": "INE418L01047",
+      "source": "annexure"
+    },
+    "NBCC": {
+      "sector": "Construction",
+      "industry": "Construction",
+      "basic_industry": "Civil Construction",
+      "isin": "INE095N01031",
+      "source": "annexure"
+    },
+    "NCC": {
+      "sector": "Construction",
+      "industry": "Construction",
+      "basic_industry": "Civil Construction",
+      "isin": "INE868B01028",
+      "source": "annexure"
+    },
+    "NEOGEN": {
+      "sector": "Chemicals",
+      "industry": "Chemicals & Petrochemicals",
+      "basic_industry": "Specialty Chemicals",
+      "isin": "INE136S01016",
+      "source": "annexure"
+    },
+    "NESCO": {
+      "sector": "Services",
+      "industry": "Commercial Services & Supplies",
+      "basic_industry": "Diversified Commercial Services",
+      "isin": "INE317F01035",
+      "source": "annexure"
+    },
+    "NESTLEIND": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Food Products",
+      "basic_industry": "Packaged Foods",
+      "isin": "INE239A01024",
+      "source": "annexure"
+    },
+    "NETWEB": {
+      "sector": "Information Technology",
+      "industry": "IT - Services",
+      "basic_industry": "IT Enabled Services",
+      "isin": "INE0NT901020",
+      "source": "annexure"
+    },
+    "NETWORK18": {
+      "sector": "Media Entertainment & Publication",
+      "industry": "Entertainment",
+      "basic_industry": "Media & Entertainment",
+      "isin": "INE870H01013",
+      "source": "annexure"
+    },
+    "NEULANDLAB": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE794A01010",
+      "source": "annexure"
+    },
+    "NEWGEN": {
+      "sector": "Information Technology",
+      "industry": "IT - Software",
+      "basic_industry": "Computers - Software & Consulting",
+      "isin": "INE619B01017",
+      "source": "annexure"
+    },
+    "NFL": {
+      "sector": "Chemicals",
+      "industry": "Fertilizers & Agrochemicals",
+      "basic_industry": "Fertilizers",
+      "isin": "INE870D01012",
+      "source": "annexure"
+    },
+    "NH": {
+      "sector": "Healthcare",
+      "industry": "Healthcare Services",
+      "basic_industry": "Hospital",
+      "isin": "INE410P01011",
+      "source": "annexure"
+    },
+    "NHPC": {
+      "sector": "Power",
+      "industry": "Power",
+      "basic_industry": "Power Generation",
+      "isin": "INE848E01016",
+      "source": "annexure"
+    },
+    "NIACL": {
+      "sector": "Financial Services",
+      "industry": "Insurance",
+      "basic_industry": "General Insurance",
+      "isin": "INE470Y01017",
+      "source": "annexure"
+    },
+    "NIVABUPA": {
+      "sector": "Financial Services",
+      "industry": "Insurance",
+      "basic_industry": "General Insurance",
+      "isin": "INE995S01015",
+      "source": "annexure"
+    },
+    "NLCINDIA": {
+      "sector": "Power",
+      "industry": "Power",
+      "basic_industry": "Power Generation",
+      "isin": "INE589A01014",
+      "source": "annexure"
+    },
+    "NMDC": {
+      "sector": "Metals & Mining",
+      "industry": "Minerals & Mining",
+      "basic_industry": "Industrial Minerals",
+      "isin": "INE584A01023",
+      "source": "annexure"
+    },
+    "NSLNISP": {
+      "sector": "Metals & Mining",
+      "industry": "Ferrous Metals",
+      "basic_industry": "Iron & Steel",
+      "isin": "INE0NNS01018",
+      "source": "annexure"
+    },
+    "NTPC": {
+      "sector": "Power",
+      "industry": "Power",
+      "basic_industry": "Power Generation",
+      "isin": "INE733E01010",
+      "source": "annexure"
+    },
+    "NTPCGREEN": {
+      "sector": "Power",
+      "industry": "Power",
+      "basic_industry": "Power Generation",
+      "isin": "INE0ONG01011",
+      "source": "annexure"
+    },
+    "NUVAMA": {
+      "sector": "Financial Services",
+      "industry": "Capital Markets",
+      "basic_industry": "Stockbroking & Allied",
+      "isin": "INE531F01023",
+      "source": "annexure"
+    },
+    "NUVOCO": {
+      "sector": "Construction Materials",
+      "industry": "Cement & Cement Products",
+      "basic_industry": "Cement & Cement Products",
+      "isin": "INE118D01016",
+      "source": "annexure"
+    },
+    "NYKAA": {
+      "sector": "Consumer Services",
+      "industry": "Retailing",
+      "basic_industry": "E-Retail/ E-Commerce",
+      "isin": "INE388Y01029",
+      "source": "annexure"
+    },
+    "OBEROIRLTY": {
+      "sector": "Realty",
+      "industry": "Realty",
+      "basic_industry": "Residential, Commercial Projects",
+      "isin": "INE093I01010",
+      "source": "annexure"
+    },
+    "OFSS": {
+      "sector": "Information Technology",
+      "industry": "IT - Software",
+      "basic_industry": "Software Products",
+      "isin": "INE881D01027",
+      "source": "annexure"
+    },
+    "OIL": {
+      "sector": "Oil Gas & Consumable Fuels",
+      "industry": "Oil",
+      "basic_industry": "Oil Exploration & Production",
+      "isin": "INE274J01014",
+      "source": "annexure"
+    },
+    "OLAELEC": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Automobiles",
+      "basic_industry": "2/3 Wheelers",
+      "isin": "INE0LXG01040",
+      "source": "annexure"
+    },
+    "OLECTRA": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Automobiles",
+      "basic_industry": "Passenger Cars & Utility Vehicles",
+      "isin": "INE260D01016",
+      "source": "annexure"
+    },
+    "ONESOURCE": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE013P01021",
+      "source": "annexure"
+    },
+    "ONGC": {
+      "sector": "Oil Gas & Consumable Fuels",
+      "industry": "Oil",
+      "basic_industry": "Oil Exploration & Production",
+      "isin": "INE213A01029",
+      "source": "annexure"
+    },
+    "OPTIEMUS": {
+      "sector": "Telecommunication",
+      "industry": "Telecom -  Equipment & Accessories",
+      "basic_industry": "Telecom -  Equipment & Accessories",
+      "isin": "INE350C01017",
+      "source": "annexure"
+    },
+    "ORIENTCEM": {
+      "sector": "Construction Materials",
+      "industry": "Cement & Cement Products",
+      "basic_industry": "Cement & Cement Products",
+      "isin": "INE876N01018",
+      "source": "annexure"
+    },
+    "ORKLAINDIA": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Food Products",
+      "basic_industry": "Other Food Products",
+      "isin": "INE16NZ01023",
+      "source": "annexure"
+    },
+    "OSWALPUMPS": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Compressors, Pumps & Diesel Engines",
+      "isin": "INE0BYP01024",
+      "source": "annexure"
+    },
+    "PAGEIND": {
+      "sector": "Textiles",
+      "industry": "Textiles & Apparels",
+      "basic_industry": "Garments & Apparels",
+      "isin": "INE761H01022",
+      "source": "annexure"
+    },
+    "PARADEEP": {
+      "sector": "Chemicals",
+      "industry": "Fertilizers & Agrochemicals",
+      "basic_industry": "Fertilizers",
+      "isin": "INE088F01024",
+      "source": "annexure"
+    },
+    "PARAS": {
+      "sector": "Capital Goods",
+      "industry": "Aerospace & Defense",
+      "basic_industry": "Aerospace & Defense",
+      "isin": "INE045601023",
+      "source": "annexure"
+    },
+    "PARKHOSPS": {
+      "sector": "Healthcare",
+      "industry": "Healthcare Services",
+      "basic_industry": "Hospital",
+      "isin": "INE119201023",
+      "source": "annexure"
+    },
+    "PATANJALI": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Agricultural Food & other Products",
+      "basic_industry": "Edible Oil",
+      "isin": "INE619A01035",
+      "source": "annexure"
+    },
+    "PAYTM": {
+      "sector": "Financial Services",
+      "industry": "Financial Technology (Fintech)",
+      "basic_industry": "Financial Technology (Fintech)",
+      "isin": "INE982J01020",
+      "source": "annexure"
+    },
+    "PCBL": {
+      "sector": "Chemicals",
+      "industry": "Chemicals & Petrochemicals",
+      "basic_industry": "Carbon Black",
+      "isin": "INE602A01031",
+      "source": "annexure"
+    },
+    "PCJEWELLER": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Gems, Jewellery And Watches",
+      "isin": "INE785M01021",
+      "source": "annexure"
+    },
+    "PERSISTENT": {
+      "sector": "Information Technology",
+      "industry": "IT - Software",
+      "basic_industry": "Computers - Software & Consulting",
+      "isin": "INE262H01021",
+      "source": "annexure"
+    },
+    "PETRONET": {
+      "sector": "Oil Gas & Consumable Fuels",
+      "industry": "Gas",
+      "basic_industry": "LPG/CNG/PNG/LNG Supplier",
+      "isin": "INE347G01014",
+      "source": "annexure"
+    },
+    "PFC": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Financial Institution",
+      "isin": "INE134E01011",
+      "source": "annexure"
+    },
+    "PFIZER": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE182A01018",
+      "source": "annexure"
+    },
+    "PFOCUS": {
+      "sector": "Media Entertainment & Publication",
+      "industry": "Entertainment",
+      "basic_industry": "Media & Entertainment",
+      "isin": "INE367G01038",
+      "source": "annexure"
+    },
+    "PGEL": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Consumer Electronics",
+      "isin": "INE457L01029",
+      "source": "annexure"
+    },
+    "PGIL": {
+      "sector": "Textiles",
+      "industry": "Textiles & Apparels",
+      "basic_industry": "Garments & Apparels",
+      "isin": "INE940H01022",
+      "source": "annexure"
+    },
+    "PHOENIXLTD": {
+      "sector": "Realty",
+      "industry": "Realty",
+      "basic_industry": "Residential, Commercial Projects",
+      "isin": "INE211B01039",
+      "source": "annexure"
+    },
+    "PICCADIL": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Beverages",
+      "basic_industry": "Breweries & Distilleries",
+      "isin": "INE546C01010",
+      "source": "annexure"
+    },
+    "PIDILITIND": {
+      "sector": "Chemicals",
+      "industry": "Chemicals & Petrochemicals",
+      "basic_industry": "Specialty Chemicals",
+      "isin": "INE318A01026",
+      "source": "annexure"
+    },
+    "PIIND": {
+      "sector": "Chemicals",
+      "industry": "Fertilizers & Agrochemicals",
+      "basic_industry": "Pesticides & Agrochemicals",
+      "isin": "INE603J01030",
+      "source": "annexure"
+    },
+    "PINELABS": {
+      "sector": "Financial Services",
+      "industry": "Financial Technology (Fintech)",
+      "basic_industry": "Financial Technology (Fintech)",
+      "isin": "INE15B701018",
+      "source": "annexure"
+    },
+    "PIRAMALFIN": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Non Banking Financial Company (NBFC)",
+      "isin": "INE202B01038",
+      "source": "annexure"
+    },
+    "PNB": {
+      "sector": "Financial Services",
+      "industry": "Banks",
+      "basic_industry": "Public Sector Bank",
+      "isin": "INE160A01022",
+      "source": "annexure"
+    },
+    "PNBHOUSING": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Housing Finance Company",
+      "isin": "INE572E01012",
+      "source": "annexure"
+    },
+    "PNCINFRA": {
+      "sector": "Construction",
+      "industry": "Construction",
+      "basic_industry": "Civil Construction",
+      "isin": "INE195J01029",
+      "source": "annexure"
+    },
+    "PNGJL": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Gems, Jewellery And Watches",
+      "isin": "INE953R01016",
+      "source": "annexure"
+    },
+    "POLICYBZR": {
+      "sector": "Financial Services",
+      "industry": "Financial Technology (Fintech)",
+      "basic_industry": "Financial Technology (Fintech)",
+      "isin": "INE417T01026",
+      "source": "annexure"
+    },
+    "POLYCAB": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Cables - Electricals",
+      "isin": "INE455K01017",
+      "source": "annexure"
+    },
+    "POLYMED": {
+      "sector": "Healthcare",
+      "industry": "Healthcare Equipment & Supplies",
+      "basic_industry": "Medical Equipment & Supplies",
+      "isin": "INE205C01021",
+      "source": "annexure"
+    },
+    "POONAWALLA": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Non Banking Financial Company (NBFC)",
+      "isin": "INE511C01022",
+      "source": "annexure"
+    },
+    "POWERGRID": {
+      "sector": "Power",
+      "industry": "Power",
+      "basic_industry": "Power - Transmission",
+      "isin": "INE752E01010",
+      "source": "annexure"
+    },
+    "POWERINDIA": {
+      "sector": "Capital Goods",
+      "industry": "Electrical Equipment",
+      "basic_industry": "Heavy Electrical Equipment",
+      "isin": "INE07Y701011",
+      "source": "annexure"
+    },
+    "POWERMECH": {
+      "sector": "Construction",
+      "industry": "Construction",
+      "basic_industry": "Civil Construction",
+      "isin": "INE211R01019",
+      "source": "annexure"
+    },
+    "PPLPHARMA": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE0DK501011",
+      "source": "annexure"
+    },
+    "PRAJIND": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Manufacturing",
+      "basic_industry": "Industrial Products",
+      "isin": "INE074A01025",
+      "source": "annexure"
+    },
+    "PREMIERENE": {
+      "sector": "Capital Goods",
+      "industry": "Electrical Equipment",
+      "basic_industry": "Other Electrical Equipment",
+      "isin": "INE0BS701011",
+      "source": "annexure"
+    },
+    "PRESTIGE": {
+      "sector": "Realty",
+      "industry": "Realty",
+      "basic_industry": "Residential, Commercial Projects",
+      "isin": "INE811K01011",
+      "source": "annexure"
+    },
+    "PRICOLLTD": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Auto Components",
+      "basic_industry": "Auto Components & Equipments",
+      "isin": "INE726V01018",
+      "source": "annexure"
+    },
+    "PRIVISCL": {
+      "sector": "Chemicals",
+      "industry": "Chemicals & Petrochemicals",
+      "basic_industry": "Specialty Chemicals",
+      "isin": "INE959A01019",
+      "source": "annexure"
+    },
+    "PRSMJOHNSN": {
+      "sector": "Construction Materials",
+      "industry": "Cement & Cement Products",
+      "basic_industry": "Cement & Cement Products",
+      "isin": "INE010A01011",
+      "source": "annexure"
+    },
+    "PRUDENT": {
+      "sector": "Financial Services",
+      "industry": "Capital Markets",
+      "basic_industry": "Financial Products Distributor",
+      "isin": "INE00F201020",
+      "source": "annexure"
+    },
+    "PTC": {
+      "sector": "Power",
+      "industry": "Power",
+      "basic_industry": "Power Trading",
+      "isin": "INE877F01012",
+      "source": "annexure"
+    },
+    "PTCIL": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Castings & Forgings",
+      "isin": "INE596F01018",
+      "source": "annexure"
+    },
+    "PURVA": {
+      "sector": "Realty",
+      "industry": "Realty",
+      "basic_industry": "Residential, Commercial Projects",
+      "isin": "INE323I01011",
+      "source": "annexure"
+    },
+    "PVRINOX": {
+      "sector": "Media Entertainment & Publication",
+      "industry": "Entertainment",
+      "basic_industry": "Film Production, Distribution & Exhibition",
+      "isin": "INE191H01014",
+      "source": "annexure"
+    },
+    "PWL": {
+      "sector": "Consumer Services",
+      "industry": "Other Consumer Services",
+      "basic_industry": "E-Learning",
+      "isin": "INE0LP301011",
+      "source": "annexure"
+    },
+    "QPOWER": {
+      "sector": "Capital Goods",
+      "industry": "Electrical Equipment",
+      "basic_industry": "Heavy Electrical Equipment",
+      "isin": "INE0SII01026",
+      "source": "annexure"
+    },
+    "QUESS": {
+      "sector": "Services",
+      "industry": "Commercial Services & Supplies",
+      "basic_industry": "Diversified Commercial Services",
+      "isin": "INE615P01015",
+      "source": "annexure"
+    },
+    "RADICO": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Beverages",
+      "basic_industry": "Breweries & Distilleries",
+      "isin": "INE944F01028",
+      "source": "annexure"
+    },
+    "RAILTEL": {
+      "sector": "Telecommunication",
+      "industry": "Telecom - Services",
+      "basic_industry": "Other Telecom Services",
+      "isin": "INE0DD101019",
+      "source": "annexure"
+    },
+    "RAIN": {
+      "sector": "Chemicals",
+      "industry": "Chemicals & Petrochemicals",
+      "basic_industry": "Petrochemicals",
+      "isin": "INE855B01025",
+      "source": "annexure"
+    },
+    "RAINBOW": {
+      "sector": "Healthcare",
+      "industry": "Healthcare Services",
+      "basic_industry": "Hospital",
+      "isin": "INE961O01016",
+      "source": "annexure"
+    },
+    "RALLIS": {
+      "sector": "Chemicals",
+      "industry": "Fertilizers & Agrochemicals",
+      "basic_industry": "Pesticides & Agrochemicals",
+      "isin": "INE613A01020",
+      "source": "annexure"
+    },
+    "RAMCOCEM": {
+      "sector": "Construction Materials",
+      "industry": "Cement & Cement Products",
+      "basic_industry": "Cement & Cement Products",
+      "isin": "INE331A01037",
+      "source": "annexure"
+    },
+    "RATEGAIN": {
+      "sector": "Information Technology",
+      "industry": "IT - Software",
+      "basic_industry": "Computers - Software & Consulting",
+      "isin": "INE0CLI01024",
+      "source": "annexure"
+    },
+    "RATNAMANI": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Iron & Steel Products",
+      "isin": "INE703B01027",
+      "source": "annexure"
+    },
+    "RAYMONDLSL": {
+      "sector": "Textiles",
+      "industry": "Textiles & Apparels",
+      "basic_industry": "Other Textile Products",
+      "isin": "INE02ID01020",
+      "source": "annexure"
+    },
+    "RBA": {
+      "sector": "Consumer Services",
+      "industry": "Leisure Services",
+      "basic_industry": "Restaurants",
+      "isin": "INE07T201019",
+      "source": "annexure"
+    },
+    "RBLBANK": {
+      "sector": "Financial Services",
+      "industry": "Banks",
+      "basic_industry": "Private Sector Bank",
+      "isin": "INE976G01028",
+      "source": "annexure"
+    },
+    "RCF": {
+      "sector": "Chemicals",
+      "industry": "Fertilizers & Agrochemicals",
+      "basic_industry": "Fertilizers",
+      "isin": "INE027A01015",
+      "source": "annexure"
+    },
+    "RECLTD": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Financial Institution",
+      "isin": "INE020B01018",
+      "source": "annexure"
+    },
+    "REDINGTON": {
+      "sector": "Services",
+      "industry": "Commercial Services & Supplies",
+      "basic_industry": "Trading & Distributors",
+      "isin": "INE891D01026",
+      "source": "annexure"
+    },
+    "REDTAPE": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Footwear",
+      "isin": "INE0LXT01019",
+      "source": "annexure"
+    },
+    "REFEX": {
+      "sector": "Utilities",
+      "industry": "Other Utilities",
+      "basic_industry": "Waste Management",
+      "isin": "INE056I01025",
+      "source": "annexure"
+    },
+    "RELAXO": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Footwear",
+      "isin": "INE131B01039",
+      "source": "annexure"
+    },
+    "RELIANCE": {
+      "sector": "Oil Gas & Consumable Fuels",
+      "industry": "Petroleum Products",
+      "basic_industry": "Refineries & Marketing",
+      "isin": "INE002A01018",
+      "source": "annexure"
+    },
+    "RELIGARE": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Investment Company",
+      "isin": "INE621H01010",
+      "source": "annexure"
+    },
+    "RENUKA": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Agricultural Food & other Products",
+      "basic_industry": "Sugar",
+      "isin": "INE087H01022",
+      "source": "annexure"
+    },
+    "RHIM": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Electrodes & Refractories",
+      "isin": "INE743M01012",
+      "source": "annexure"
+    },
+    "RITES": {
+      "sector": "Construction",
+      "industry": "Construction",
+      "basic_industry": "Civil Construction",
+      "isin": "INE320J01015",
+      "source": "annexure"
+    },
+    "RKFORGE": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Auto Components",
+      "basic_industry": "Auto Components & Equipments",
+      "isin": "INE399G01023",
+      "source": "annexure"
+    },
+    "ROUTE": {
+      "sector": "Telecommunication",
+      "industry": "Telecom - Services",
+      "basic_industry": "Other Telecom Services",
+      "isin": "INE450U01017",
+      "source": "annexure"
+    },
+    "RPOWER": {
+      "sector": "Power",
+      "industry": "Power",
+      "basic_industry": "Power Generation",
+      "isin": "INE614G01033",
+      "source": "annexure"
+    },
+    "RRKABEL": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Cables - Electricals",
+      "isin": "INE777K01022",
+      "source": "annexure"
+    },
+    "RTNINDIA": {
+      "sector": "Consumer Services",
+      "industry": "Retailing",
+      "basic_industry": "E-Retail/ E-Commerce",
+      "isin": "INE834M01019",
+      "source": "annexure"
+    },
+    "RTNPOWER": {
+      "sector": "Power",
+      "industry": "Power",
+      "basic_industry": "Power Generation",
+      "isin": "INE399K01017",
+      "source": "annexure"
+    },
+    "RUBICON": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE506V01022",
+      "source": "annexure"
+    },
+    "RVNL": {
+      "sector": "Construction",
+      "industry": "Construction",
+      "basic_industry": "Civil Construction",
+      "isin": "INE415G01027",
+      "source": "annexure"
+    },
+    "SAATVIKGL": {
+      "sector": "Capital Goods",
+      "industry": "Electrical Equipment",
+      "basic_industry": "Other Electrical Equipment",
+      "isin": "INE13B501022",
+      "source": "annexure"
+    },
+    "SAFARI": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Plastic Products - Consumer",
+      "isin": "INE429E01023",
+      "source": "annexure"
+    },
+    "SAGILITY": {
+      "sector": "Information Technology",
+      "industry": "IT - Services",
+      "basic_industry": "IT Enabled Services",
+      "isin": "INE0W2G01015",
+      "source": "annexure"
+    },
+    "SAIL": {
+      "sector": "Metals & Mining",
+      "industry": "Ferrous Metals",
+      "basic_industry": "Iron & Steel",
+      "isin": "INE114A01011",
+      "source": "annexure"
+    },
+    "SAILIFE": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE570L01029",
+      "source": "annexure"
+    },
+    "SAMHI": {
+      "sector": "Consumer Services",
+      "industry": "Leisure Services",
+      "basic_industry": "Hotels & Resorts",
+      "isin": "INE08U801020",
+      "source": "annexure"
+    },
+    "SAMMAANCAP": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Housing Finance Company",
+      "isin": "INE148I01020",
+      "source": "annexure"
+    },
+    "SANDUMA": {
+      "sector": "Metals & Mining",
+      "industry": "Ferrous Metals",
+      "basic_industry": "Iron & Steel",
+      "isin": "INE149K01016",
+      "source": "annexure"
+    },
+    "SANOFICONR": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE0UOS01011",
+      "source": "annexure"
+    },
+    "SANSERA": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Auto Components",
+      "basic_industry": "Auto Components & Equipments",
+      "isin": "INE953O01021",
+      "source": "annexure"
+    },
+    "SAPPHIRE": {
+      "sector": "Consumer Services",
+      "industry": "Leisure Services",
+      "basic_industry": "Restaurants",
+      "isin": "INE806T01020",
+      "source": "annexure"
+    },
+    "SARDAEN": {
+      "sector": "Metals & Mining",
+      "industry": "Ferrous Metals",
+      "basic_industry": "Iron & Steel",
+      "isin": "INE385C01021",
+      "source": "annexure"
+    },
+    "SAREGAMA": {
+      "sector": "Media Entertainment & Publication",
+      "industry": "Entertainment",
+      "basic_industry": "Media & Entertainment",
+      "isin": "INE979A01025",
+      "source": "annexure"
+    },
+    "SBFC": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Non Banking Financial Company (NBFC)",
+      "isin": "INE423Y01016",
+      "source": "annexure"
+    },
+    "SBICARD": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Non Banking Financial Company (NBFC)",
+      "isin": "INE018E01016",
+      "source": "annexure"
+    },
+    "SBILIFE": {
+      "sector": "Financial Services",
+      "industry": "Insurance",
+      "basic_industry": "Life Insurance",
+      "isin": "INE123W01016",
+      "source": "annexure"
+    },
+    "SBIN": {
+      "sector": "Financial Services",
+      "industry": "Banks",
+      "basic_industry": "Public Sector Bank",
+      "isin": "INE062A01020",
+      "source": "annexure"
+    },
+    "SCHAEFFLER": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Auto Components",
+      "basic_industry": "Auto Components & Equipments",
+      "isin": "INE513A01022",
+      "source": "annexure"
+    },
+    "SCHNEIDER": {
+      "sector": "Capital Goods",
+      "industry": "Electrical Equipment",
+      "basic_industry": "Heavy Electrical Equipment",
+      "isin": "INE839M01018",
+      "source": "annexure"
+    },
+    "SCI": {
+      "sector": "Services",
+      "industry": "Transport Services",
+      "basic_industry": "Shipping",
+      "isin": "INE109A01011",
+      "source": "annexure"
+    },
+    "SENCO": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Gems, Jewellery And Watches",
+      "isin": "INE602W01027",
+      "source": "annexure"
+    },
+    "SFL": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Furniture, Home Furnishing",
+      "isin": "INE916U01025",
+      "source": "annexure"
+    },
+    "SHAILY": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Plastic Products - Consumer",
+      "isin": "INE151G01028",
+      "source": "annexure"
+    },
+    "SHAKTIPUMP": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Compressors, Pumps & Diesel Engines",
+      "isin": "INE908D01010",
+      "source": "annexure"
+    },
+    "SHARDACROP": {
+      "sector": "Chemicals",
+      "industry": "Fertilizers & Agrochemicals",
+      "basic_industry": "Pesticides & Agrochemicals",
+      "isin": "INE221J01015",
+      "source": "annexure"
+    },
+    "SHAREINDIA": {
+      "sector": "Financial Services",
+      "industry": "Capital Markets",
+      "basic_industry": "Stockbroking & Allied",
+      "isin": "INE932X01026",
+      "source": "annexure"
+    },
+    "SHILPAMED": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE790G01031",
+      "source": "annexure"
+    },
+    "SHREECEM": {
+      "sector": "Construction Materials",
+      "industry": "Cement & Cement Products",
+      "basic_industry": "Cement & Cement Products",
+      "isin": "INE070A01015",
+      "source": "annexure"
+    },
+    "SHRIPISTON": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Auto Components",
+      "basic_industry": "Auto Components & Equipments",
+      "isin": "INE526E01018",
+      "source": "annexure"
+    },
+    "SHRIRAMFIN": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Non Banking Financial Company (NBFC)",
+      "isin": "INE721A01047",
+      "source": "annexure"
+    },
+    "SHYAMMETL": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Iron & Steel Products",
+      "isin": "INE810G01011",
+      "source": "annexure"
+    },
+    "SIEMENS": {
+      "sector": "Capital Goods",
+      "industry": "Electrical Equipment",
+      "basic_industry": "Heavy Electrical Equipment",
+      "isin": "INE003A01024",
+      "source": "annexure"
+    },
+    "SIGNATURE": {
+      "sector": "Realty",
+      "industry": "Realty",
+      "basic_industry": "Residential, Commercial Projects",
+      "isin": "INE903U01023",
+      "source": "annexure"
+    },
+    "SJVN": {
+      "sector": "Power",
+      "industry": "Power",
+      "basic_industry": "Power Generation",
+      "isin": "INE002L01015",
+      "source": "annexure"
+    },
+    "SKFINDIA": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Auto Components",
+      "basic_industry": "Auto Components & Equipments",
+      "isin": "INE640A01023",
+      "source": "annexure"
+    },
+    "SKFINDUS": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Abrasives & Bearings",
+      "isin": "INE2J8701016",
+      "source": "annexure"
+    },
+    "SKIPPER": {
+      "sector": "Capital Goods",
+      "industry": "Electrical Equipment",
+      "basic_industry": "Heavy Electrical Equipment",
+      "isin": "INE439E01022",
+      "source": "annexure"
+    },
+    "SKYGOLD": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Gems, Jewellery And Watches",
+      "isin": "INE01IU01018",
+      "source": "annexure"
+    },
+    "SMARTWORKS": {
+      "sector": "Services",
+      "industry": "Commercial Services & Supplies",
+      "basic_industry": "Diversified Commercial Services",
+      "isin": "INE0NAZ01010",
+      "source": "annexure"
+    },
+    "SMLMAH": {
+      "sector": "Capital Goods",
+      "industry": "Agricultural, Commercial & Construction Vehicles",
+      "basic_industry": "Commercial Vehicles",
+      "isin": "INE294B01019",
+      "source": "annexure"
+    },
+    "SOBHA": {
+      "sector": "Realty",
+      "industry": "Realty",
+      "basic_industry": "Residential, Commercial Projects",
+      "isin": "INE671H01015",
+      "source": "annexure"
+    },
+    "SOLARINDS": {
+      "sector": "Chemicals",
+      "industry": "Chemicals & Petrochemicals",
+      "basic_industry": "Explosives",
+      "isin": "INE343H01029",
+      "source": "annexure"
+    },
+    "SONACOMS": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Auto Components",
+      "basic_industry": "Auto Components & Equipments",
+      "isin": "INE073K01018",
+      "source": "annexure"
+    },
+    "SONATSOFTW": {
+      "sector": "Information Technology",
+      "industry": "IT - Software",
+      "basic_industry": "Computers - Software & Consulting",
+      "isin": "INE269A01021",
+      "source": "annexure"
+    },
+    "SOUTHBANK": {
+      "sector": "Financial Services",
+      "industry": "Banks",
+      "basic_industry": "Private Sector Bank",
+      "isin": "INE683A01023",
+      "source": "annexure"
+    },
+    "SPARC": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE232I01014",
+      "source": "annexure"
+    },
+    "SPLPETRO": {
+      "sector": "Chemicals",
+      "industry": "Chemicals & Petrochemicals",
+      "basic_industry": "Petrochemicals",
+      "isin": "INE663A01033",
+      "source": "annexure"
+    },
+    "SRF": {
+      "sector": "Chemicals",
+      "industry": "Chemicals & Petrochemicals",
+      "basic_industry": "Commodity Chemicals",
+      "isin": "INE647A01010",
+      "source": "annexure"
+    },
+    "STAR": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE939A01011",
+      "source": "annexure"
+    },
+    "STARCEMENT": {
+      "sector": "Construction Materials",
+      "industry": "Cement & Cement Products",
+      "basic_industry": "Cement & Cement Products",
+      "isin": "INE460H01021",
+      "source": "annexure"
+    },
+    "STARHEALTH": {
+      "sector": "Financial Services",
+      "industry": "Insurance",
+      "basic_industry": "General Insurance",
+      "isin": "INE575P01011",
+      "source": "annexure"
+    },
+    "STLTECH": {
+      "sector": "Telecommunication",
+      "industry": "Telecom -  Equipment & Accessories",
+      "basic_industry": "Telecom -  Equipment & Accessories",
+      "isin": "INE089C01029",
+      "source": "annexure"
+    },
+    "STYL": {
+      "sector": "Financial Services",
+      "industry": "Financial Technology (Fintech)",
+      "basic_industry": "Financial Technology (Fintech)",
+      "isin": "INE04VU01023",
+      "source": "annexure"
+    },
+    "STYRENIX": {
+      "sector": "Chemicals",
+      "industry": "Chemicals & Petrochemicals",
+      "basic_industry": "Specialty Chemicals",
+      "isin": "INE189B01011",
+      "source": "annexure"
+    },
+    "SUBROS": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Other Industrial Products",
+      "isin": "INE287B01021",
+      "source": "annexure"
+    },
+    "SUDARSCHEM": {
+      "sector": "Chemicals",
+      "industry": "Chemicals & Petrochemicals",
+      "basic_industry": "Dyes And Pigments",
+      "isin": "INE659A01023",
+      "source": "annexure"
+    },
+    "SUDEEPPHRM": {
+      "sector": "Chemicals",
+      "industry": "Chemicals & Petrochemicals",
+      "basic_industry": "Specialty Chemicals",
+      "isin": "INE0QPI01025",
+      "source": "annexure"
+    },
+    "SUMICHEM": {
+      "sector": "Chemicals",
+      "industry": "Fertilizers & Agrochemicals",
+      "basic_industry": "Pesticides & Agrochemicals",
+      "isin": "INE258G01013",
+      "source": "annexure"
+    },
+    "SUNDARMFIN": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Non Banking Financial Company (NBFC)",
+      "isin": "INE660A01013",
+      "source": "annexure"
+    },
+    "SUNPHARMA": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE044A01036",
+      "source": "annexure"
+    },
+    "SUNTECK": {
+      "sector": "Realty",
+      "industry": "Realty",
+      "basic_industry": "Residential, Commercial Projects",
+      "isin": "INE805D01034",
+      "source": "annexure"
+    },
+    "SUNTV": {
+      "sector": "Media Entertainment & Publication",
+      "industry": "Entertainment",
+      "basic_industry": "TV Broadcasting & Software Production",
+      "isin": "INE424H01027",
+      "source": "annexure"
+    },
+    "SUPREMEIND": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Plastic Products - Industrial",
+      "isin": "INE195A01028",
+      "source": "annexure"
+    },
+    "SUPRIYA": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE07RO01027",
+      "source": "annexure"
+    },
+    "SURYAROSNI": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Iron & Steel Products",
+      "isin": "INE335A01020",
+      "source": "annexure"
+    },
+    "SUZLON": {
+      "sector": "Capital Goods",
+      "industry": "Electrical Equipment",
+      "basic_industry": "Heavy Electrical Equipment",
+      "isin": "INE040H01021",
+      "source": "annexure"
+    },
+    "SWANCORP": {
+      "sector": "Chemicals",
+      "industry": "Chemicals & Petrochemicals",
+      "basic_industry": "Petrochemicals",
+      "isin": "INE665A01038",
+      "source": "annexure"
+    },
+    "SWIGGY": {
+      "sector": "Consumer Services",
+      "industry": "Retailing",
+      "basic_industry": "E-Retail/ E-Commerce",
+      "isin": "INE00H001014",
+      "source": "annexure"
+    },
+    "SWSOLAR": {
+      "sector": "Construction",
+      "industry": "Construction",
+      "basic_industry": "Civil Construction",
+      "isin": "INE00M201021",
+      "source": "annexure"
+    },
+    "SYNGENE": {
+      "sector": "Healthcare",
+      "industry": "Healthcare Services",
+      "basic_industry": "Healthcare Research, Analytics & Technology",
+      "isin": "INE398R01022",
+      "source": "annexure"
+    },
+    "SYRMA": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Manufacturing",
+      "basic_industry": "Industrial Products",
+      "isin": "INE0DYJ01015",
+      "source": "annexure"
+    },
+    "TANLA": {
+      "sector": "Information Technology",
+      "industry": "IT - Software",
+      "basic_industry": "Software Products",
+      "isin": "INE483C01032",
+      "source": "annexure"
+    },
+    "TARC": {
+      "sector": "Realty",
+      "industry": "Realty",
+      "basic_industry": "Residential, Commercial Projects",
+      "isin": "INE0EK901012",
+      "source": "annexure"
+    },
+    "TARIL": {
+      "sector": "Capital Goods",
+      "industry": "Electrical Equipment",
+      "basic_industry": "Heavy Electrical Equipment",
+      "isin": "INE763I01026",
+      "source": "annexure"
+    },
+    "TATACAP": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Non Banking Financial Company (NBFC)",
+      "isin": "INE976I01016",
+      "source": "annexure"
+    },
+    "TATACHEM": {
+      "sector": "Chemicals",
+      "industry": "Chemicals & Petrochemicals",
+      "basic_industry": "Commodity Chemicals",
+      "isin": "INE092A01019",
+      "source": "annexure"
+    },
+    "TATACOMM": {
+      "sector": "Telecommunication",
+      "industry": "Telecom - Services",
+      "basic_industry": "Telecom - Cellular & Fixed line services",
+      "isin": "INE151A01013",
+      "source": "annexure"
+    },
+    "TATACONSUM": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Agricultural Food & other Products",
+      "basic_industry": "Tea & Coffee",
+      "isin": "INE192A01025",
+      "source": "annexure"
+    },
+    "TATAELXSI": {
+      "sector": "Information Technology",
+      "industry": "IT - Software",
+      "basic_industry": "Computers - Software & Consulting",
+      "isin": "INE670A01012",
+      "source": "annexure"
+    },
+    "TATAINVEST": {
+      "sector": "Financial Services",
+      "industry": "Finance",
+      "basic_industry": "Investment Company",
+      "isin": "INE672A01026",
+      "source": "annexure"
+    },
+    "TATAPOWER": {
+      "sector": "Power",
+      "industry": "Power",
+      "basic_industry": "Integrated Power Utilities",
+      "isin": "INE245A01021",
+      "source": "annexure"
+    },
+    "TATASTEEL": {
+      "sector": "Metals & Mining",
+      "industry": "Ferrous Metals",
+      "basic_industry": "Iron & Steel",
+      "isin": "INE081A01020",
+      "source": "annexure"
+    },
+    "TATATECH": {
+      "sector": "Information Technology",
+      "industry": "IT - Services",
+      "basic_industry": "IT Enabled Services",
+      "isin": "INE142M01025",
+      "source": "annexure"
+    },
+    "TBOTEK": {
+      "sector": "Consumer Services",
+      "industry": "Leisure Services",
+      "basic_industry": "Tour, Travel Related Services",
+      "isin": "INE673O01025",
+      "source": "annexure"
+    },
+    "TCS": {
+      "sector": "Information Technology",
+      "industry": "IT - Software",
+      "basic_industry": "Computers - Software & Consulting",
+      "isin": "INE467B01029",
+      "source": "annexure"
+    },
+    "TDPOWERSYS": {
+      "sector": "Capital Goods",
+      "industry": "Electrical Equipment",
+      "basic_industry": "Heavy Electrical Equipment",
+      "isin": "INE419M01035",
+      "source": "annexure"
+    },
+    "TECHM": {
+      "sector": "Information Technology",
+      "industry": "IT - Software",
+      "basic_industry": "Computers - Software & Consulting",
+      "isin": "INE669C01036",
+      "source": "annexure"
+    },
+    "TECHNOE": {
+      "sector": "Construction",
+      "industry": "Construction",
+      "basic_industry": "Civil Construction",
+      "isin": "INE285K01026",
+      "source": "annexure"
+    },
+    "TEGA": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Manufacturing",
+      "basic_industry": "Industrial Products",
+      "isin": "INE011K01018",
+      "source": "annexure"
+    },
+    "TEJASNET": {
+      "sector": "Telecommunication",
+      "industry": "Telecom -  Equipment & Accessories",
+      "basic_industry": "Telecom -  Equipment & Accessories",
+      "isin": "INE010J01012",
+      "source": "annexure"
+    },
+    "TENNIND": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Auto Components",
+      "basic_industry": "Auto Components & Equipments",
+      "isin": "INE19RI01016",
+      "source": "annexure"
+    },
+    "TEXRAIL": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Manufacturing",
+      "basic_industry": "Railway Wagons",
+      "isin": "INE621L01012",
+      "source": "annexure"
+    },
+    "THANGAMAYL": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Gems, Jewellery And Watches",
+      "isin": "INE085J01014",
+      "source": "annexure"
+    },
+    "THELEELA": {
+      "sector": "Consumer Services",
+      "industry": "Leisure Services",
+      "basic_industry": "Hotels & Resorts",
+      "isin": "INE0AQ201015",
+      "source": "annexure"
+    },
+    "THERMAX": {
+      "sector": "Capital Goods",
+      "industry": "Electrical Equipment",
+      "basic_industry": "Heavy Electrical Equipment",
+      "isin": "INE152A01029",
+      "source": "annexure"
+    },
+    "THOMASCOOK": {
+      "sector": "Consumer Services",
+      "industry": "Leisure Services",
+      "basic_industry": "Tour, Travel Related Services",
+      "isin": "INE332A01027",
+      "source": "annexure"
+    },
+    "THYROCARE": {
+      "sector": "Healthcare",
+      "industry": "Healthcare Services",
+      "basic_industry": "Healthcare Service Provider",
+      "isin": "INE594H01019",
+      "source": "annexure"
+    },
+    "TI": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Beverages",
+      "basic_industry": "Breweries & Distilleries",
+      "isin": "INE133E01013",
+      "source": "annexure"
+    },
+    "TIINDIA": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Auto Components",
+      "basic_industry": "Auto Components & Equipments",
+      "isin": "INE974X01010",
+      "source": "annexure"
+    },
+    "TIMETECHNO": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Plastic Products - Industrial",
+      "isin": "INE508G01029",
+      "source": "annexure"
+    },
+    "TIMKEN": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Abrasives & Bearings",
+      "isin": "INE325A01013",
+      "source": "annexure"
+    },
+    "TIPSMUSIC": {
+      "sector": "Media Entertainment & Publication",
+      "industry": "Entertainment",
+      "basic_industry": "Media & Entertainment",
+      "isin": "INE716B01029",
+      "source": "annexure"
+    },
+    "TITAGARH": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Manufacturing",
+      "basic_industry": "Railway Wagons",
+      "isin": "INE615H01020",
+      "source": "annexure"
+    },
+    "TITAN": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Gems, Jewellery And Watches",
+      "isin": "INE280A01028",
+      "source": "annexure"
+    },
+    "TMB": {
+      "sector": "Financial Services",
+      "industry": "Banks",
+      "basic_industry": "Private Sector Bank",
+      "isin": "INE668A01016",
+      "source": "annexure"
+    },
+    "TMCV": {
+      "sector": "Capital Goods",
+      "industry": "Agricultural, Commercial & Construction Vehicles",
+      "basic_industry": "Commercial Vehicles",
+      "isin": "INE1TAE01010",
+      "source": "annexure"
+    },
+    "TMPV": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Automobiles",
+      "basic_industry": "Passenger Cars & Utility Vehicles",
+      "isin": "INE155A01022",
+      "source": "annexure"
+    },
+    "TORNTPHARM": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE685A01028",
+      "source": "annexure"
+    },
+    "TORNTPOWER": {
+      "sector": "Power",
+      "industry": "Power",
+      "basic_industry": "Integrated Power Utilities",
+      "isin": "INE813H01021",
+      "source": "annexure"
+    },
+    "TRANSRAILL": {
+      "sector": "Capital Goods",
+      "industry": "Electrical Equipment",
+      "basic_industry": "Heavy Electrical Equipment",
+      "isin": "INE454P01035",
+      "source": "annexure"
+    },
+    "TRAVELFOOD": {
+      "sector": "Consumer Services",
+      "industry": "Leisure Services",
+      "basic_industry": "Restaurants",
+      "isin": "INE103V01028",
+      "source": "annexure"
+    },
+    "TRENT": {
+      "sector": "Consumer Services",
+      "industry": "Retailing",
+      "basic_industry": "Speciality Retail",
+      "isin": "INE849A01020",
+      "source": "annexure"
+    },
+    "TRIDENT": {
+      "sector": "Textiles",
+      "industry": "Textiles & Apparels",
+      "basic_industry": "Other Textile Products",
+      "isin": "INE064C01022",
+      "source": "annexure"
+    },
+    "TRITURBINE": {
+      "sector": "Capital Goods",
+      "industry": "Electrical Equipment",
+      "basic_industry": "Heavy Electrical Equipment",
+      "isin": "INE152M01016",
+      "source": "annexure"
+    },
+    "TRIVENI": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Agricultural Food & other Products",
+      "basic_industry": "Sugar",
+      "isin": "INE256C01024",
+      "source": "annexure"
+    },
+    "TTML": {
+      "sector": "Telecommunication",
+      "industry": "Telecom - Services",
+      "basic_industry": "Telecom - Cellular & Fixed line services",
+      "isin": "INE517B01013",
+      "source": "annexure"
+    },
+    "TVSMOTOR": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Automobiles",
+      "basic_industry": "2/3 Wheelers",
+      "isin": "INE494B01023",
+      "source": "annexure"
+    },
+    "TVSSCS": {
+      "sector": "Services",
+      "industry": "Transport Services",
+      "basic_industry": "Logistics Solution Provider",
+      "isin": "INE395N01027",
+      "source": "annexure"
+    },
+    "UBL": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Beverages",
+      "basic_industry": "Breweries & Distilleries",
+      "isin": "INE686F01025",
+      "source": "annexure"
+    },
+    "UCOBANK": {
+      "sector": "Financial Services",
+      "industry": "Banks",
+      "basic_industry": "Public Sector Bank",
+      "isin": "INE691A01018",
+      "source": "annexure"
+    },
+    "UJJIVANSFB": {
+      "sector": "Financial Services",
+      "industry": "Banks",
+      "basic_industry": "Other Bank",
+      "isin": "INE551W01018",
+      "source": "annexure"
+    },
+    "ULTRACEMCO": {
+      "sector": "Construction Materials",
+      "industry": "Cement & Cement Products",
+      "basic_industry": "Cement & Cement Products",
+      "isin": "INE481G01011",
+      "source": "annexure"
+    },
+    "UNIONBANK": {
+      "sector": "Financial Services",
+      "industry": "Banks",
+      "basic_industry": "Public Sector Bank",
+      "isin": "INE692A01016",
+      "source": "annexure"
+    },
+    "UNITDSPR": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Beverages",
+      "basic_industry": "Breweries & Distilleries",
+      "isin": "INE854D01024",
+      "source": "annexure"
+    },
+    "UNOMINDA": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Auto Components",
+      "basic_industry": "Auto Components & Equipments",
+      "isin": "INE405E01023",
+      "source": "annexure"
+    },
+    "UPL": {
+      "sector": "Chemicals",
+      "industry": "Fertilizers & Agrochemicals",
+      "basic_industry": "Pesticides & Agrochemicals",
+      "isin": "INE628A01036",
+      "source": "annexure"
+    },
+    "URBANCO": {
+      "sector": "Consumer Services",
+      "industry": "Retailing",
+      "basic_industry": "E-Retail/ E-Commerce",
+      "isin": "INE0CAZ01013",
+      "source": "annexure"
+    },
+    "USHAMART": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Iron & Steel Products",
+      "isin": "INE228A01035",
+      "source": "annexure"
+    },
+    "UTIAMC": {
+      "sector": "Financial Services",
+      "industry": "Capital Markets",
+      "basic_industry": "Asset Management Company",
+      "isin": "INE094J01016",
+      "source": "annexure"
+    },
+    "UTLSOLAR": {
+      "sector": "Capital Goods",
+      "industry": "Electrical Equipment",
+      "basic_industry": "Other Electrical Equipment",
+      "isin": "INE12UR01024",
+      "source": "annexure"
+    },
+    "V2RETAIL": {
+      "sector": "Consumer Services",
+      "industry": "Retailing",
+      "basic_industry": "Speciality Retail",
+      "isin": "INE945H01021",
+      "source": "annexure"
+    },
+    "VAIBHAVGBL": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Gems, Jewellery And Watches",
+      "isin": "INE884A01027",
+      "source": "annexure"
+    },
+    "VARROC": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Auto Components",
+      "basic_industry": "Auto Components & Equipments",
+      "isin": "INE665L01035",
+      "source": "annexure"
+    },
+    "VBL": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Beverages",
+      "basic_industry": "Other Beverages",
+      "isin": "INE200M01039",
+      "source": "annexure"
+    },
+    "VEDL": {
+      "sector": "Metals & Mining",
+      "industry": "Diversified Metals",
+      "basic_industry": "Diversified Metals",
+      "isin": "INE205A01025",
+      "source": "annexure"
+    },
+    "VGUARD": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Household Appliances",
+      "isin": "INE951I01027",
+      "source": "annexure"
+    },
+    "VIJAYA": {
+      "sector": "Healthcare",
+      "industry": "Healthcare Services",
+      "basic_industry": "Healthcare Service Provider",
+      "isin": "INE043W01024",
+      "source": "annexure"
+    },
+    "VIKRAMSOLR": {
+      "sector": "Capital Goods",
+      "industry": "Electrical Equipment",
+      "basic_industry": "Other Electrical Equipment",
+      "isin": "INE078V01014",
+      "source": "annexure"
+    },
+    "VIPIND": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Plastic Products - Consumer",
+      "isin": "INE054A01027",
+      "source": "annexure"
+    },
+    "VIYASH": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE807F01027",
+      "source": "annexure"
+    },
+    "VMART": {
+      "sector": "Consumer Services",
+      "industry": "Retailing",
+      "basic_industry": "Diversified Retail",
+      "isin": "INE665J01013",
+      "source": "annexure"
+    },
+    "VMM": {
+      "sector": "Consumer Services",
+      "industry": "Retailing",
+      "basic_industry": "Diversified Retail",
+      "isin": "INE01EA01019",
+      "source": "annexure"
+    },
+    "VOLTAMP": {
+      "sector": "Capital Goods",
+      "industry": "Electrical Equipment",
+      "basic_industry": "Heavy Electrical Equipment",
+      "isin": "INE540H01012",
+      "source": "annexure"
+    },
+    "VOLTAS": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Household Appliances",
+      "isin": "INE226A01021",
+      "source": "annexure"
+    },
+    "VTL": {
+      "sector": "Textiles",
+      "industry": "Textiles & Apparels",
+      "basic_industry": "Other Textile Products",
+      "isin": "INE825A01020",
+      "source": "annexure"
+    },
+    "WAAREEENER": {
+      "sector": "Capital Goods",
+      "industry": "Electrical Equipment",
+      "basic_industry": "Other Electrical Equipment",
+      "isin": "INE377N01017",
+      "source": "annexure"
+    },
+    "WAAREERTL": {
+      "sector": "Capital Goods",
+      "industry": "Electrical Equipment",
+      "basic_industry": "Other Electrical Equipment",
+      "isin": "INE299N01021",
+      "source": "annexure"
+    },
+    "WABAG": {
+      "sector": "Utilities",
+      "industry": "Other Utilities",
+      "basic_industry": "Water Supply & Management",
+      "isin": "INE956G01038",
+      "source": "annexure"
+    },
+    "WAKEFIT": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Furniture, Home Furnishing",
+      "isin": "INE0E7301029",
+      "source": "annexure"
+    },
+    "WEBELSOLAR": {
+      "sector": "Capital Goods",
+      "industry": "Electrical Equipment",
+      "basic_industry": "Other Electrical Equipment",
+      "isin": "INE855C01023",
+      "source": "annexure"
+    },
+    "WELCORP": {
+      "sector": "Capital Goods",
+      "industry": "Industrial Products",
+      "basic_industry": "Iron & Steel Products",
+      "isin": "INE191B01025",
+      "source": "annexure"
+    },
+    "WELENT": {
+      "sector": "Construction",
+      "industry": "Construction",
+      "basic_industry": "Civil Construction",
+      "isin": "INE625G01013",
+      "source": "annexure"
+    },
+    "WELSPUNLIV": {
+      "sector": "Textiles",
+      "industry": "Textiles & Apparels",
+      "basic_industry": "Other Textile Products",
+      "isin": "INE192B01031",
+      "source": "annexure"
+    },
+    "WESTLIFE": {
+      "sector": "Consumer Services",
+      "industry": "Leisure Services",
+      "basic_industry": "Restaurants",
+      "isin": "INE274F01020",
+      "source": "annexure"
+    },
+    "WEWORK": {
+      "sector": "Services",
+      "industry": "Commercial Services & Supplies",
+      "basic_industry": "Diversified Commercial Services",
+      "isin": "INE085001019",
+      "source": "annexure"
+    },
+    "WHIRLPOOL": {
+      "sector": "Consumer Durables",
+      "industry": "Consumer Durables",
+      "basic_industry": "Household Appliances",
+      "isin": "INE716A01013",
+      "source": "annexure"
+    },
+    "WIPRO": {
+      "sector": "Information Technology",
+      "industry": "IT - Software",
+      "basic_industry": "Computers - Software & Consulting",
+      "isin": "INE075A01022",
+      "source": "annexure"
+    },
+    "WOCKPHARMA": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE049B01025",
+      "source": "annexure"
+    },
+    "YATHARTH": {
+      "sector": "Healthcare",
+      "industry": "Healthcare Services",
+      "basic_industry": "Hospital",
+      "isin": "INE0JO301016",
+      "source": "annexure"
+    },
+    "YESBANK": {
+      "sector": "Financial Services",
+      "industry": "Banks",
+      "basic_industry": "Private Sector Bank",
+      "isin": "INE528G01035",
+      "source": "annexure"
+    },
+    "ZAGGLE": {
+      "sector": "Information Technology",
+      "industry": "IT - Services",
+      "basic_industry": "IT Enabled Services",
+      "isin": "INE07K301024",
+      "source": "annexure"
+    },
+    "ZEEL": {
+      "sector": "Media Entertainment & Publication",
+      "industry": "Entertainment",
+      "basic_industry": "TV Broadcasting & Software Production",
+      "isin": "INE256A01028",
+      "source": "annexure"
+    },
+    "ZENSARTECH": {
+      "sector": "Information Technology",
+      "industry": "IT - Software",
+      "basic_industry": "Computers - Software & Consulting",
+      "isin": "INE520A01027",
+      "source": "annexure"
+    },
+    "ZENTEC": {
+      "sector": "Capital Goods",
+      "industry": "Aerospace & Defense",
+      "basic_industry": "Aerospace & Defense",
+      "isin": "INE251B01027",
+      "source": "annexure"
+    },
+    "ZFCVINDIA": {
+      "sector": "Automobile and Auto Components",
+      "industry": "Auto Components",
+      "basic_industry": "Auto Components & Equipments",
+      "isin": "INE342J01019",
+      "source": "annexure"
+    },
+    "ZYDUSLIFE": {
+      "sector": "Healthcare",
+      "industry": "Pharmaceuticals & Biotechnology",
+      "basic_industry": "Pharmaceuticals",
+      "isin": "INE010B01027",
+      "source": "annexure"
+    },
+    "ZYDUSWELL": {
+      "sector": "Fast Moving Consumer Goods",
+      "industry": "Food Products",
+      "basic_industry": "Packaged Foods",
+      "isin": "INE768C01028",
+      "source": "annexure"
+    },
+    "BSE": {
+      "sector": "Financial Services",
+      "industry": "Capital Markets",
+      "basic_industry": "Exchange and Data Platform",
+      "isin": "INE118H01025",
+      "source": "nifty_capital_markets"
+    },
+    "CDSL": {
+      "sector": "Financial Services",
+      "industry": "Capital Markets",
+      "isin": "INE736A01011",
+      "source": "nifty_capital_markets"
+    }
+  }
+}

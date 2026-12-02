@@ -1,0 +1,13 @@
+.chartStudyMenu{width:min(390px,calc(100vw - 24px));max-height:min(620px,75dvh);overflow:auto;z-index:150;box-sizing:border-box;}
+.chartStudyMenu>label,.studyCatalogue>label{display:grid;gap:6px;margin-bottom:8px;}
+.chartStudyMenu input[type=search]{width:100%;min-width:0;box-sizing:border-box;}
+.studyCatalogue{display:grid;gap:10px;border-top:1px solid var(--border,#273449);padding-top:12px;margin-top:10px;}
+.studyCatalogue section{display:grid;gap:4px;}
+.studyCatalogue .studyAdd{text-align:left;background:transparent;}
+.studySetting{padding:8px;border:1px solid var(--border,#273449);border-radius:8px;}
+.studySettingHead{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.studySettingHead label{display:flex;align-items:center;gap:8px;}
+.studyParameters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-top:8px;}
+.studyParameters label{display:grid;gap:4px;}.studyParameters input{width:100%;min-width:0;box-sizing:border-box;}
+.studyPresetSave{display:flex;gap:6px;}.studyPresetSave input{min-width:0;flex:1;}.studyAvailability{max-width:320px;}
+@media(max-width:767px){.chartStudyMenu{position:fixed;left:12px;right:12px;top:12dvh;width:auto;max-height:76dvh;}.chartStudyMenu input{font-size:16px;}}

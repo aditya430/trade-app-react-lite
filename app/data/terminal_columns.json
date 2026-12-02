@@ -1,0 +1,586 @@
+{
+  "version": 1,
+  "fields": {
+    "rs_rating": {
+      "key": "rs_rating",
+      "label": "RS",
+      "numeric": true,
+      "decimals": 0,
+      "help": "Saved 1\u201399 RS rating. The index filter changes membership, not the reference scale. Missing ratings remain unavailable."
+    },
+    "price": {
+      "key": "price",
+      "label": "Cash close",
+      "numeric": true,
+      "help": "Latest saved completed Cash close; its date can differ from the pattern snapshot."
+    },
+    "change_pct": {
+      "key": "change_pct",
+      "label": "Day %",
+      "numeric": true,
+      "percent": true,
+      "signed": true
+    },
+    "volume_10d_vs_avg_pct": {
+      "key": "volume_10d_vs_avg_pct",
+      "label": "10-day vol vs avg",
+      "numeric": true,
+      "percent": true,
+      "help": "Average volume of the last 10 completed cash sessions \u00f7 the preceding 50-session average \u00d7 100. 100% means average volume."
+    },
+    "momentum_3m_pct": {
+      "key": "momentum_3m_pct",
+      "label": "Momentum \u00b7 3M %",
+      "numeric": true,
+      "percent": true,
+      "signed": true,
+      "help": "Price return over 63 completed cash sessions, not a 0\u2013100 score."
+    },
+    "range_10w_pct": {
+      "key": "range_10w_pct",
+      "label": "10-wk range",
+      "numeric": true,
+      "percent": true,
+      "help": "High \u00f7 low \u2212 1 over the last 50 completed cash sessions."
+    }
+  },
+  "scanners": {
+    "momentumLeaders": {
+      "description": "Top 25 from the merged momentum pool, with return, participation and range metrics.",
+      "columns": [
+        "rs_rating",
+        "price",
+        "change_pct",
+        "momentum_3m_pct",
+        "volume_10d_vs_avg_pct",
+        "range_10w_pct"
+      ]
+    },
+    "vcp": {
+      "description": "Saved contraction, pivot, relative volume and daily/weekly trend evidence.",
+      "columns": [
+        "rs_rating",
+        {
+          "key": "watchlist:VCP score",
+          "label": "VCP score",
+          "numeric": true,
+          "decimals": 0,
+          "help": "Saved score from the existing VCP scanner. Terminal does not calculate or change it."
+        },
+        "price",
+        {
+          "key": "watchlist:Status",
+          "label": "Pattern state"
+        },
+        {
+          "key": "watchlist:Pivot",
+          "label": "Pivot",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:Distance to pivot %",
+          "label": "To pivot %",
+          "numeric": true,
+          "percent": true,
+          "signed": true
+        },
+        {
+          "key": "watchlist:RVOL",
+          "label": "RVOL",
+          "numeric": true,
+          "suffix": "\u00d7"
+        },
+        {
+          "key": "watchlist:5d range %",
+          "label": "5-day range",
+          "numeric": true,
+          "percent": true
+        },
+        {
+          "key": "watchlist:10d range %",
+          "label": "10-day range",
+          "numeric": true,
+          "percent": true
+        },
+        {
+          "key": "watchlist:20d range %",
+          "label": "20-day range",
+          "numeric": true,
+          "percent": true
+        },
+        {
+          "key": "watchlist:ATR %",
+          "label": "ATR %",
+          "numeric": true,
+          "percent": true
+        },
+        {
+          "key": "watchlist:EMA trend",
+          "label": "EMA trend"
+        },
+        {
+          "key": "watchlist:Weekly trend",
+          "label": "Weekly trend"
+        },
+        {
+          "key": "watchlist:Weekly SMA-40 rising",
+          "label": "Weekly SMA 40 rising"
+        },
+        {
+          "key": "watchlist:50-week range position %",
+          "label": "50-week range position",
+          "numeric": true,
+          "percent": true
+        },
+        {
+          "key": "watchlist:Volume",
+          "label": "Volume",
+          "numeric": true,
+          "decimals": 0
+        }
+      ],
+      "details": [
+        {
+          "key": "watchlist:Entry reference",
+          "label": "Cash entry reference",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:Set",
+          "label": "DMA period"
+        },
+        {
+          "key": "watchlist:DMA value",
+          "label": "DMA value",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:DMA exit rule",
+          "label": "DMA exit rule"
+        },
+        {
+          "key": "watchlist:Data through",
+          "label": "Pattern through"
+        }
+      ]
+    },
+    "tightBaseBreakout": {
+      "description": "Only saved candidates passing every recorded strategy criterion, with base boundaries, breakout volume and trend averages.",
+      "columns": [
+        "rs_rating",
+        {
+          "key": "watchlist:signal_date",
+          "label": "Signal date"
+        },
+        {
+          "key": "watchlist:signal_close",
+          "label": "Signal close",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:base_high",
+          "label": "Base high",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:base_low",
+          "label": "Base low",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:base_range_pct",
+          "label": "Base range",
+          "numeric": true,
+          "percent": true
+        },
+        {
+          "key": "watchlist:volume_ratio",
+          "label": "Breakout volume",
+          "numeric": true,
+          "suffix": "\u00d7"
+        },
+        {
+          "key": "watchlist:signal_gain_pct",
+          "label": "Signal-day gain",
+          "numeric": true,
+          "percent": true,
+          "signed": true
+        },
+        {
+          "key": "watchlist:from_high_pct",
+          "label": "From 52-week high",
+          "numeric": true,
+          "percent": true,
+          "signed": true
+        },
+        {
+          "key": "watchlist:high_52w",
+          "label": "52-week high",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:sma50",
+          "label": "SMA 50",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:sma200",
+          "label": "SMA 200",
+          "numeric": true
+        }
+      ]
+    },
+    "ibrScanner": {
+      "description": "Saved mother/child high and low, setup basis, direction, RSI and relative volume. Full candle evidence stays in the stock popup.",
+      "columns": [
+        "rs_rating",
+        "price",
+        "change_pct",
+        {
+          "key": "watchlist:mother_high",
+          "label": "Mother high",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:mother_low",
+          "label": "Mother low",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:child_high",
+          "label": "Child high",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:child_low",
+          "label": "Child low",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:setup_basis",
+          "label": "Setup basis"
+        },
+        {
+          "key": "watchlist:side",
+          "label": "Direction"
+        },
+        {
+          "key": "watchlist:rsi_at_entry",
+          "label": "RSI",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:rvol_at_entry",
+          "label": "RVOL",
+          "numeric": true,
+          "suffix": "\u00d7"
+        },
+        {
+          "key": "watchlist:rvol_tod_at_entry",
+          "label": "Time-of-day RVOL",
+          "numeric": true,
+          "suffix": "\u00d7"
+        }
+      ],
+      "details": [
+        {
+          "key": "watchlist:mother_date",
+          "label": "Mother date"
+        },
+        {
+          "key": "watchlist:mother_open",
+          "label": "Mother open",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:mother_close",
+          "label": "Mother close",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:child_date",
+          "label": "Child date"
+        },
+        {
+          "key": "watchlist:child_open",
+          "label": "Child open",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:child_close",
+          "label": "Child close",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:nested_count",
+          "label": "Inside candles",
+          "numeric": true,
+          "decimals": 0
+        },
+        {
+          "key": "watchlist:inside_dates",
+          "label": "Inside dates"
+        },
+        {
+          "key": "watchlist:data_through",
+          "label": "Data through"
+        },
+        {
+          "key": "watchlist:futures_contract",
+          "label": "Reference future"
+        },
+        {
+          "key": "watchlist:entry_trigger_long",
+          "label": "Long trigger",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:entry_trigger_short",
+          "label": "Short trigger",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:entry_trigger",
+          "label": "Trigger"
+        },
+        {
+          "key": "watchlist:stop_price",
+          "label": "Recorded stop",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:stop_long",
+          "label": "Long stop",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:stop_short",
+          "label": "Short stop",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:risk_pct",
+          "label": "Risk %",
+          "numeric": true,
+          "percent": true
+        },
+        {
+          "key": "watchlist:lots_per_trade",
+          "label": "Reference lots",
+          "numeric": true,
+          "decimals": 0
+        },
+        {
+          "key": "watchlist:lot_size",
+          "label": "Lot size",
+          "numeric": true,
+          "decimals": 0
+        }
+      ]
+    },
+    "breakoutScanner": {
+      "description": "Saved PnF breakout type, momentum trend, RSI direction, zone, crossovers and divergence, plus PnF levels and trend evidence.",
+      "columns": [
+        "rs_rating",
+        "price",
+        {
+          "key": "watchlist:side",
+          "label": "Direction"
+        },
+        {
+          "key": "watchlist:pnf_breakout_type",
+          "label": "PnF breakout type",
+          "help": "Recorded triple-top, double-top or double-bottom evidence. Watching means a candidate level, not a confirmed breakout."
+        },
+        {
+          "key": "watchlist:pnf_column",
+          "label": "PnF column"
+        },
+        {
+          "key": "watchlist:pnf_trend_column",
+          "label": "Trend column"
+        },
+        {
+          "key": "watchlist:momentum_trend",
+          "label": "Momentum trend",
+          "help": "Display of the saved bullish/bearish momentum flags; strategy rules are unchanged."
+        },
+        {
+          "key": "watchlist:rsi_14",
+          "label": "RSI 14",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:rsi_14_previous",
+          "label": "Previous RSI",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:rsi_trend",
+          "label": "RSI trend",
+          "help": "Saved rising/falling RSI flags; missing evidence remains unavailable."
+        },
+        {
+          "key": "watchlist:rsi_zone",
+          "label": "RSI zone",
+          "help": "Saved overbought/oversold flags using the strategy thresholds. Neither flagged is not a new threshold calculation."
+        },
+        {
+          "key": "watchlist:rsi_crossover",
+          "label": "RSI crossover",
+          "help": "Saved positive/negative RSI crossover flags."
+        },
+        {
+          "key": "watchlist:rsi_divergence_label",
+          "label": "RSI divergence",
+          "help": "Recorded scanner label. Neutral means no divergence recorded and may include insufficient pivot history; it is not confirmation of absence."
+        },
+        {
+          "key": "watchlist:rsi_divergence_rsi_delta",
+          "label": "Divergence \u00b7 RSI \u0394",
+          "numeric": true,
+          "signed": true
+        },
+        {
+          "key": "watchlist:rsi_divergence_price_delta_pct",
+          "label": "Divergence \u00b7 price \u0394",
+          "numeric": true,
+          "percent": true,
+          "signed": true
+        },
+        {
+          "key": "watchlist:dtb_level",
+          "label": "DTB level",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:dtb_distance_pct",
+          "label": "DTB distance",
+          "numeric": true,
+          "percent": true,
+          "signed": true
+        },
+        {
+          "key": "watchlist:dbs_level",
+          "label": "DBS level",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:dbs_distance_pct",
+          "label": "DBS distance",
+          "numeric": true,
+          "percent": true,
+          "signed": true
+        },
+        {
+          "key": "watchlist:rvol",
+          "label": "RVOL",
+          "numeric": true,
+          "suffix": "\u00d7"
+        },
+        {
+          "key": "watchlist:adx_14",
+          "label": "ADX 14",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:dmi_plus_14",
+          "label": "DMI +",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:dmi_minus_14",
+          "label": "DMI \u2212",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:roc_10d_pct",
+          "label": "10-day ROC",
+          "numeric": true,
+          "percent": true,
+          "signed": true
+        },
+        {
+          "key": "watchlist:rs_ratio",
+          "label": "RS ratio",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:supertrend_direction",
+          "label": "Supertrend direction"
+        },
+        {
+          "key": "watchlist:sector_strength",
+          "label": "Sector strength"
+        }
+      ],
+      "details": [
+        {
+          "key": "watchlist:ttb_breakout",
+          "label": "Triple-top buy recorded"
+        },
+        {
+          "key": "watchlist:ttb_level",
+          "label": "Triple-top level",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:above_dtb",
+          "label": "Above double-top level"
+        },
+        {
+          "key": "watchlist:breakout_below_dbs",
+          "label": "Below double-bottom level"
+        },
+        {
+          "key": "watchlist:dtb_status",
+          "label": "Double-top proximity"
+        },
+        {
+          "key": "watchlist:dbs_status",
+          "label": "Double-bottom proximity"
+        },
+        {
+          "key": "watchlist:momentum_ok",
+          "label": "Bullish momentum flag"
+        },
+        {
+          "key": "watchlist:momentum_bear",
+          "label": "Bearish momentum flag"
+        },
+        {
+          "key": "watchlist:rsi_rising",
+          "label": "RSI rising"
+        },
+        {
+          "key": "watchlist:rsi_falling",
+          "label": "RSI falling"
+        },
+        {
+          "key": "watchlist:rsi_positive_crossover",
+          "label": "RSI positive crossover"
+        },
+        {
+          "key": "watchlist:rsi_negative_crossover",
+          "label": "RSI negative crossover"
+        },
+        {
+          "key": "watchlist:rsi_overbought",
+          "label": "RSI overbought"
+        },
+        {
+          "key": "watchlist:rsi_oversold",
+          "label": "RSI oversold"
+        },
+        {
+          "key": "watchlist:rsi_bullish_divergence",
+          "label": "Bullish RSI divergence"
+        },
+        {
+          "key": "watchlist:rsi_bearish_divergence",
+          "label": "Bearish RSI divergence"
+        }
+      ]
+    }
+  }
+}

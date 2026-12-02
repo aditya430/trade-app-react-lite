@@ -1,0 +1,330 @@
+{
+  "version": 2,
+  "strategies": [
+    {
+      "id": "momentum15",
+      "workspace": "cash",
+      "name": "Monthly 15",
+      "api_path": "growth-momentum-15",
+      "admin_only": false,
+      "signal_instrument": "cash",
+      "execution_instrument": "cash",
+      "chart_instrument": "cash",
+      "chart_timeframe": "1W",
+      "cadence": "daily",
+      "max_data_age_seconds": 86400,
+      "positions": true,
+      "capabilities": [
+        "watchlist",
+        "positions",
+        "closed",
+        "ledger"
+      ],
+      "load_snapshot": true
+    },
+    {
+      "id": "cashv2",
+      "workspace": "cash",
+      "name": "Weekly Cash 2.0",
+      "api_path": "cash-v2",
+      "admin_only": false,
+      "signal_instrument": "cash",
+      "execution_instrument": "cash",
+      "chart_instrument": "cash",
+      "chart_timeframe": "1W",
+      "cadence": "weekly",
+      "max_data_age_seconds": 604800,
+      "positions": true,
+      "capabilities": [
+        "watchlist",
+        "positions",
+        "closed",
+        "ledger"
+      ],
+      "load_snapshot": true
+    },
+    {
+      "id": "cash",
+      "workspace": "cash",
+      "name": "Weekly Cash",
+      "api_path": "cash",
+      "admin_only": false,
+      "signal_instrument": "cash",
+      "execution_instrument": "cash",
+      "chart_instrument": "cash",
+      "chart_timeframe": "1W",
+      "cadence": "weekly",
+      "max_data_age_seconds": 604800,
+      "positions": true,
+      "capabilities": [
+        "watchlist",
+        "positions",
+        "closed",
+        "ledger"
+      ],
+      "load_snapshot": true
+    },
+    {
+      "id": "vcp",
+      "workspace": "cash",
+      "name": "VCP",
+      "api_path": "vcp",
+      "admin_only": false,
+      "signal_instrument": "cash",
+      "execution_instrument": "cash",
+      "chart_instrument": "cash",
+      "chart_timeframe": "1D",
+      "cadence": "daily",
+      "max_data_age_seconds": 86400,
+      "positions": true,
+      "capabilities": [
+        "watchlist",
+        "positions",
+        "closed",
+        "ledger"
+      ],
+      "load_snapshot": true
+    },
+    {
+      "id": "leaderPullback21",
+      "workspace": "futures",
+      "name": "Leader Pullback to 21 EMA",
+      "api_path": "leader-pullback-21",
+      "admin_only": false,
+      "signal_instrument": "cash",
+      "execution_instrument": "futures",
+      "chart_instrument": "futures",
+      "chart_timeframe": "1D",
+      "cadence": "daily",
+      "max_data_age_seconds": 86400,
+      "positions": true,
+      "capabilities": [
+        "watchlist",
+        "positions",
+        "closed",
+        "ledger"
+      ],
+      "load_snapshot": true
+    },
+    {
+      "id": "futuresMomentum",
+      "workspace": "futures",
+      "name": "Monthly Momentum",
+      "api_path": "futures-momentum",
+      "admin_only": false,
+      "signal_instrument": "cash",
+      "execution_instrument": "futures",
+      "chart_instrument": "futures",
+      "chart_timeframe": "1D",
+      "cadence": "daily",
+      "max_data_age_seconds": 86400,
+      "positions": true,
+      "capabilities": [
+        "watchlist",
+        "positions",
+        "closed",
+        "ledger"
+      ],
+      "load_snapshot": true
+    },
+    {
+      "id": "weeklyMomentum12m",
+      "workspace": "futures",
+      "name": "Weekly Momentum 12M",
+      "api_path": "weekly-momentum-12m",
+      "admin_only": false,
+      "signal_instrument": "cash",
+      "execution_instrument": "futures",
+      "chart_instrument": "futures",
+      "chart_timeframe": "1D",
+      "cadence": "intraday",
+      "max_data_age_seconds": 180,
+      "positions": true,
+      "capabilities": [
+        "watchlist",
+        "positions",
+        "closed",
+        "ledger"
+      ],
+      "load_snapshot": true
+    },
+    {
+      "id": "indexAnalysis",
+      "workspace": "otherAnalysis",
+      "name": "Index Details",
+      "api_path": null,
+      "admin_only": false,
+      "signal_instrument": "cash",
+      "execution_instrument": "analysis",
+      "chart_instrument": "cash",
+      "chart_timeframe": "1D",
+      "cadence": "daily",
+      "max_data_age_seconds": 129600,
+      "positions": false,
+      "capabilities": [
+        "analysis"
+      ],
+      "load_snapshot": false
+    },
+    {
+      "id": "researchTerminal",
+      "workspace": "otherAnalysis",
+      "name": "Terminal",
+      "api_path": null,
+      "admin_only": false,
+      "signal_instrument": "cash",
+      "execution_instrument": null,
+      "chart_instrument": "cash",
+      "chart_timeframe": "1D",
+      "cadence": "on_demand",
+      "max_data_age_seconds": 86400,
+      "positions": false,
+      "capabilities": [
+        "analysis",
+        "charts"
+      ],
+      "load_snapshot": false
+    },
+    {
+      "id": "relativeStrength",
+      "workspace": "otherAnalysis",
+      "name": "Relative Strength",
+      "api_path": "relative-strength",
+      "admin_only": false,
+      "signal_instrument": "cash",
+      "execution_instrument": "analysis",
+      "chart_instrument": "cash",
+      "chart_timeframe": "1D",
+      "cadence": "daily",
+      "max_data_age_seconds": 129600,
+      "positions": false,
+      "capabilities": [
+        "analysis"
+      ],
+      "load_snapshot": false
+    },
+    {
+      "id": "divergenceScanner",
+      "workspace": "otherAnalysis",
+      "name": "Divergence",
+      "api_path": "divergence",
+      "admin_only": false,
+      "signal_instrument": "cash",
+      "execution_instrument": "analysis",
+      "chart_instrument": "cash",
+      "chart_timeframe": "1D",
+      "cadence": "daily",
+      "max_data_age_seconds": 86400,
+      "positions": false,
+      "capabilities": [
+        "analysis"
+      ],
+      "load_snapshot": true
+    },
+    {
+      "id": "priceActionOptions",
+      "workspace": "options",
+      "name": "Price Action Options",
+      "api_path": "price-action-options",
+      "admin_only": false,
+      "signal_instrument": "cash",
+      "execution_instrument": "option",
+      "chart_instrument": "futures",
+      "chart_timeframe": "5m",
+      "cadence": "intraday",
+      "max_data_age_seconds": 180,
+      "positions": true,
+      "capabilities": [
+        "watchlist",
+        "positions",
+        "closed",
+        "ledger"
+      ],
+      "load_snapshot": true
+    },
+    {
+      "id": "niftySupertrend",
+      "workspace": "options",
+      "name": "NIFTY Supertrend",
+      "api_path": "nifty-supertrend",
+      "admin_only": false,
+      "signal_instrument": "cash",
+      "execution_instrument": "option",
+      "chart_instrument": "futures",
+      "chart_timeframe": "5m",
+      "cadence": "intraday",
+      "max_data_age_seconds": 90,
+      "positions": true,
+      "capabilities": [
+        "watchlist",
+        "positions",
+        "closed",
+        "ledger"
+      ],
+      "load_snapshot": true
+    },
+    {
+      "id": "monthlyOptionBuying",
+      "workspace": "options",
+      "name": "Monthly Option Buying",
+      "api_path": "monthly-option-buying",
+      "admin_only": false,
+      "signal_instrument": "cash",
+      "execution_instrument": "option",
+      "chart_instrument": "futures",
+      "chart_timeframe": "5m",
+      "cadence": "intraday",
+      "max_data_age_seconds": 1200,
+      "positions": true,
+      "capabilities": [
+        "watchlist",
+        "positions",
+        "closed",
+        "ledger"
+      ],
+      "load_snapshot": true
+    },
+    {
+      "id": "weeklyOptionBuying",
+      "workspace": "options",
+      "name": "Weekly Leadership Option Buying",
+      "api_path": "weekly-leadership-option-buying",
+      "admin_only": false,
+      "signal_instrument": "cash",
+      "execution_instrument": "option",
+      "chart_instrument": "futures",
+      "chart_timeframe": "5m",
+      "cadence": "daily",
+      "max_data_age_seconds": 129600,
+      "positions": true,
+      "capabilities": [
+        "watchlist",
+        "positions",
+        "closed",
+        "ledger"
+      ],
+      "load_snapshot": true
+    },
+    {
+      "id": "niftyEmaOtm",
+      "workspace": "options",
+      "name": "NIFTY 9/21 EMA OTM",
+      "api_path": "nifty-ema-otm",
+      "admin_only": false,
+      "signal_instrument": "cash",
+      "execution_instrument": "option",
+      "chart_instrument": "futures",
+      "chart_timeframe": "5m",
+      "cadence": "daily",
+      "max_data_age_seconds": 129600,
+      "positions": true,
+      "capabilities": [
+        "watchlist",
+        "positions",
+        "closed",
+        "ledger"
+      ],
+      "load_snapshot": true
+    }
+  ]
+}

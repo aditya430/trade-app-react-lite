@@ -1,0 +1,1 @@
+export const RS_VIEW_TABS=[['overview','Overview'],['groups','Group Performance'],['rotation','Rotation Monitor'],['stocks','Stocks & Strength'],['sector','Sector RS'],['industry','Industry RS'],['vs_sector','Stock vs Sector'],['vs_industry','Stock vs Industry']];

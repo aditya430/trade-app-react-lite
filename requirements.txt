@@ -1,0 +1,13 @@
+fastapi==0.141.1
+uvicorn==0.52.4
+sqlalchemy==2.0.51
+psycopg[binary]==3.2.13
+python-dotenv==1.2.1
+pandas==2.3.3
+openpyxl==3.1.5
+requests==2.32.5
+websocket-client==1.9.0
+protobuf>=6.31,<7
+cryptography==48.0.1
+reportlab==4.5.1
+matplotlib==3.9.4

@@ -1,0 +1,41 @@
+name: trade-app-lite
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: lite
+      POSTGRES_PASSWORD: ${LITE_POSTGRES_PASSWORD:?Set LITE_POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: trade_app_lite
+    command: [postgres, -c, shared_buffers=128MB, -c, work_mem=2MB, -c, max_connections=32]
+    volumes:
+      - lite_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U lite -d trade_app_lite]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+  app:
+    build:
+      context: .
+      args:
+        INSTALL_DEMO: ${INSTALL_DEMO:-0}
+    environment:
+      DATABASE_URL: postgresql+psycopg://lite:${LITE_POSTGRES_PASSWORD}@db:5432/trade_app_lite
+      APP_AUTH_SECRET: ${APP_AUTH_SECRET:?Set APP_AUTH_SECRET in .env}
+      LITE_CREDENTIAL_KEY: ${LITE_CREDENTIAL_KEY:-}
+      LITE_STATE_DIR: /app/state
+      LITE_EGRESS_ROUTES_JSON: ${LITE_EGRESS_ROUTES_JSON:-}
+      LITE_WORKERS_ENABLED: "1"
+    ports:
+      - "127.0.0.1:${LITE_PORT:-8001}:8001"
+    volumes:
+      - lite_state:/app/state
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    stop_grace_period: 45s
+volumes:
+  lite_postgres:
+  lite_state:

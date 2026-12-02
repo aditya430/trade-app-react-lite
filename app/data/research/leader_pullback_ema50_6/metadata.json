@@ -1,0 +1,79 @@
+{
+  "title": "EMA50 gate + two-close EMA21 exit + 6% stop",
+  "case": "E50__EMA21_2_S6",
+  "research_run": "086ab1f21f50",
+  "period": {
+    "start": "2016-11-21",
+    "end": "2026-11-19"
+  },
+  "metrics": {
+    "case": "E50__EMA21_2_S6",
+    "gate_id": "E50",
+    "exit_id": "EMA21_2_S6",
+    "gate_label": "Nifty500 > EMA50; entry only",
+    "exit_label": "EMA21: 2 closes; 6% stop",
+    "start": "2016-11-21",
+    "capital_base_date": "2016-11-18",
+    "end": "2026-11-19",
+    "years": 10.001368925393566,
+    "initial_capital": 2500000,
+    "ending_equity": 6573905.346887547,
+    "net_pnl": 4073905.3468875466,
+    "total_return_pct": 162.95621387550185,
+    "cagr_pct": 10.149516889712618,
+    "max_drawdown_pct": -17.96128571365585,
+    "trades": 471,
+    "win_rate_pct": 34.81953290870488,
+    "profit_factor": 1.7336903291175914,
+    "charges": 709510.9531124444,
+    "slippage_cost": 394259.8000000002,
+    "rolls": 391,
+    "average_positions": 3.5949979830576844,
+    "max_positions": 5,
+    "terminal_liquidations": 5,
+    "exit_reasons": {
+      "ema21_2_close_exit": 326,
+      "protective_stop": 126,
+      "stop_gap": 14,
+      "research_end_liquidation": 5
+    },
+    "calmar": 0.5650774143632716,
+    "blocked": {
+      "already_open": 685,
+      "capacity": 2561,
+      "entry_close_market_gate": 237
+    },
+    "beats_baseline_both": true,
+    "cagr_change_pp": 4.449056188325496,
+    "drawdown_reduction_pp": 13.137055453591383,
+    "early_cagr_pct": 6.963644042010442,
+    "early_drawdown_pct": -17.96128571365585,
+    "later_cagr_pct": 17.538593455642083,
+    "later_drawdown_pct": -16.987752165394287
+  },
+  "parameters": {
+    "capital": 2500000,
+    "max_positions": 5,
+    "lots": 1,
+    "market_ema": 50,
+    "ema_exit_closes": 2,
+    "hard_stop_pct": 6,
+    "minimum_held_sessions": 3,
+    "market_forced_exit": false
+  },
+  "basis": "Historical cash-price futures proxy; next-session closing-price entry, daily stop approximations, current F&O membership and lot sizes, frozen fees, 0.05% per-side slippage, monthly roll friction.",
+  "live_difference": "Paper entries use observed asks in the next session\u2019s final minute and a provisional live Nifty 500 EMA50 gate. Completed daily exit signals fill at the next available tradable bid; stops use live bids. These live fills differ from the historical closing-price approximation.",
+  "limitations": [
+    "Exploratory selection from 72 combinations; not untouched out-of-sample validation.",
+    "Current membership/lots cause survivor bias; actual futures basis, carry, historical margins and executable depth are not reconstructed.",
+    "Provider corporate-action adjustments are not fully independently verified; this selected variant crosses no audited >=25% price discontinuity.",
+    "Historical research stays separate from the live paper ledger."
+  ],
+  "files": {
+    "executions.csv": "6607b80074baddced70735b4b122f9ed79765178e05a3c9c94fd9b1f77837560",
+    "trades.csv": "518914d3e0fed4124300647f459c384a3b178742273d798447d9914ad3c64fec",
+    "annual.csv": "4122005573106947ea45ca9a5c25f4ccf0a242e46ba7bcc8b5074427065c3c04",
+    "equity.csv": "6295f109c6bdea85545d80d42d7d9d3fa136d55881b9de595463bc70f6eb2b43"
+  },
+  "file_normalization": "CSV line endings normalized to LF for Git; numeric values and all records are unchanged."
+}

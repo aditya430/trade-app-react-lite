@@ -1,0 +1,112 @@
+{
+  "routes": [
+    {
+      "path": "/api/screeners/terminal/sources",
+      "code": 200,
+      "seconds": 0.011
+    },
+    {
+      "path": "/api/screeners/terminal/board?group=cash",
+      "code": 200,
+      "seconds": 0.015
+    },
+    {
+      "path": "/api/admin/trading-accounts",
+      "code": 200,
+      "seconds": 0.015
+    },
+    {
+      "path": "/api/index-detail/NIFTY",
+      "code": 200,
+      "seconds": 0.015
+    },
+    {
+      "path": "/api/scanners/relative-strength/strength-ranking",
+      "code": 503,
+      "seconds": 0.007
+    },
+    {
+      "path": "/api/scanners/relative-strength/overview",
+      "code": 503,
+      "seconds": 0.006
+    },
+    {
+      "path": "/api/scanners/relative-strength/group-performance",
+      "code": 503,
+      "seconds": 0.004
+    },
+    {
+      "path": "/api/scanners/relative-strength/rotation",
+      "code": 503,
+      "seconds": 0.003
+    },
+    {
+      "path": "/api/scanners/relative-strength/today",
+      "code": 200,
+      "seconds": 0.035
+    },
+    {
+      "path": "/api/scanners/growth-momentum-15",
+      "code": 200,
+      "seconds": 0.006
+    },
+    {
+      "path": "/api/scanners/cash-v2",
+      "code": 200,
+      "seconds": 0.003
+    },
+    {
+      "path": "/api/scanners/cash",
+      "code": 200,
+      "seconds": 0.003
+    },
+    {
+      "path": "/api/scanners/vcp",
+      "code": 200,
+      "seconds": 0.003
+    },
+    {
+      "path": "/api/scanners/leader-pullback-21",
+      "code": 200,
+      "seconds": 0.008
+    },
+    {
+      "path": "/api/scanners/futures-momentum",
+      "code": 200,
+      "seconds": 0.005
+    },
+    {
+      "path": "/api/scanners/weekly-momentum-12m",
+      "code": 200,
+      "seconds": 0.014
+    },
+    {
+      "path": "/api/scanners/price-action-options",
+      "code": 200,
+      "seconds": 0.013
+    },
+    {
+      "path": "/api/scanners/nifty-supertrend",
+      "code": 200,
+      "seconds": 0.006
+    },
+    {
+      "path": "/api/scanners/monthly-option-buying",
+      "code": 200,
+      "seconds": 0.003
+    },
+    {
+      "path": "/api/scanners/weekly-leadership-option-buying",
+      "code": 200,
+      "seconds": 0.005
+    },
+    {
+      "path": "/api/scanners/nifty-ema-otm",
+      "code": 200,
+      "seconds": 0.003
+    }
+  ],
+  "tables": 48,
+  "first_admin_created": true,
+  "account_books_empty": true
+}

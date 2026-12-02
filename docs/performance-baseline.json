@@ -1,0 +1,93 @@
+{
+  "full": {
+    "runs": [
+      {
+        "startup_seconds": 4.463746041059494,
+        "cpu_seconds_100_reads": 0.4296639999999998,
+        "median_latency_ms": 3.0877289827913046,
+        "p95_latency_ms": 8.869125042110682,
+        "peak_rss_mib": 264.125,
+        "routes": 274,
+        "codes": [
+          200
+        ]
+      },
+      {
+        "startup_seconds": 2.670483416877687,
+        "cpu_seconds_100_reads": 0.4244760000000003,
+        "median_latency_ms": 3.0386665603145957,
+        "p95_latency_ms": 8.80283280275762,
+        "peak_rss_mib": 265.234375,
+        "routes": 274,
+        "codes": [
+          200
+        ]
+      },
+      {
+        "startup_seconds": 2.4898918750695884,
+        "cpu_seconds_100_reads": 0.421945,
+        "median_latency_ms": 2.798896050080657,
+        "p95_latency_ms": 9.094625012949109,
+        "peak_rss_mib": 281.09375,
+        "routes": 274,
+        "codes": [
+          200
+        ]
+      }
+    ],
+    "median": {
+      "startup_seconds": 2.670483416877687,
+      "cpu_seconds_100_reads": 0.4244760000000003,
+      "median_latency_ms": 3.0386665603145957,
+      "p95_latency_ms": 8.869125042110682,
+      "peak_rss_mib": 265.234375,
+      "routes": 274
+    }
+  },
+  "lite": {
+    "runs": [
+      {
+        "startup_seconds": 1.3957122499123216,
+        "cpu_seconds_100_reads": 0.26815100000000003,
+        "median_latency_ms": 2.5361875304952264,
+        "p95_latency_ms": 7.170917000621557,
+        "peak_rss_mib": 195.34375,
+        "routes": 94,
+        "codes": [
+          200
+        ]
+      },
+      {
+        "startup_seconds": 1.4211714169941843,
+        "cpu_seconds_100_reads": 0.2846540000000002,
+        "median_latency_ms": 2.808812540024519,
+        "p95_latency_ms": 7.515833014622331,
+        "peak_rss_mib": 186.609375,
+        "routes": 94,
+        "codes": [
+          200
+        ]
+      },
+      {
+        "startup_seconds": 1.4258864158764482,
+        "cpu_seconds_100_reads": 0.2773600000000003,
+        "median_latency_ms": 2.610415918752551,
+        "p95_latency_ms": 7.479707943275571,
+        "peak_rss_mib": 188.40625,
+        "routes": 94,
+        "codes": [
+          200
+        ]
+      }
+    ],
+    "median": {
+      "startup_seconds": 1.4211714169941843,
+      "cpu_seconds_100_reads": 0.2773600000000003,
+      "median_latency_ms": 2.610415918752551,
+      "p95_latency_ms": 7.479707943275571,
+      "peak_rss_mib": 188.40625,
+      "routes": 94
+    }
+  },
+  "scope": "Offline, warm read workload, 100 identical requests in one API process. No strategy evaluation, broker traffic or production workload. macOS Python 3.14 / PostgreSQL 18. Three isolated runs each. Fresh Lite test data; only common endpoints."
+}
