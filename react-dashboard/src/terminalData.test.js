@@ -37,3 +37,21 @@ test('signal focus uses the containing bar, including date-only and weekly signa
  const intraday=[{time:'2026-11-30T09:15:00+05:30'},{time:'2026-11-30T09:20:00+05:30'}];
  assert.equal(terminalSignalIndex(intraday,'2026-11-30T09:18:00+05:30','5m'),0);
 });
+
+
+test('Terminal automatic reads wait for the scheduled update and stop while hidden',async()=>{
+ const {terminalRefreshDue}=await import('./terminalData.js');
+ const data={refresh:{next_update_at:'2026-12-03T18:00:00+05:30'}};
+ assert.equal(terminalRefreshDue(data,{hidden:false},Date.parse('2026-12-03T17:59:00+05:30')),false);
+ assert.equal(terminalRefreshDue(data,{hidden:false},Date.parse('2026-12-03T18:00:00+05:30')),true);
+ assert.equal(terminalRefreshDue(data,{hidden:true},Date.parse('2026-12-03T18:01:00+05:30')),false);
+ assert.equal(terminalRefreshDue({}, {hidden:false},Date.now()),false);
+});
+
+test('stock-type filters isolate requests and comparisons while preserving the default baseline',async()=>{
+ const {terminalBoardPath,terminalMembershipContext}=await import('./terminalData.js');
+ const read=market=>new URLSearchParams(terminalBoardPath({market}).split('?')[1]);
+ assert.equal(read(undefined).get('market'),'all');assert.equal(read('fno').get('market'),'fno');
+ assert.deepEqual(terminalMembershipContext('nifty500','','','all'),['nifty500','','']);
+ assert.notDeepEqual(terminalMembershipContext('nifty500','','','fno'),terminalMembershipContext('nifty500','','','all'));
+});

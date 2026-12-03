@@ -1,9 +1,11 @@
 // At most three bounded chart datasets per mounted Terminal/account.
 export function createTerminalCache(max=3,maxBars=6000){const values=new Map();return {get(key){const data=values.get(key);if(data){values.delete(key);values.set(key,data);}return data;},set(key,data){values.delete(key);values.set(key,{...data,candles:(data.candles||[]).slice(-maxBars)});while(values.size>max)values.delete(values.keys().next().value);},clear(){values.clear();},get size(){return values.size;}};}
-export function terminalBoardPath({universe='nifty500',rsAbove='',focused='',search='',offsets={},pageSizes={},version='',force=false}={}){
- const params=new URLSearchParams({group:'cash',universe,...(rsAbove!==''?{rs_above:rsAbove}:{}),query:search,limit:20,offsets:JSON.stringify(offsets),sizes:JSON.stringify(pageSizes),...(focused?{source:focused}:{}),...(version?{version}:{}),...(force?{refresh:true}:{})});
+export function terminalBoardPath({universe='nifty500',market='all',rsAbove='',focused='',search='',offsets={},pageSizes={},version='',force=false}={}){
+ const params=new URLSearchParams({group:'cash',universe,market,...(rsAbove!==''?{rs_above:rsAbove}:{}),query:search,limit:20,offsets:JSON.stringify(offsets),sizes:JSON.stringify(pageSizes),...(focused?{source:focused}:{}),...(version?{version}:{}),...(force?{refresh:true}:{})});
  return '/screeners/terminal/board?'+params;
 }
+export const terminalMembershipContext=(universe,rs,search,market='all')=>market==='all'?[universe,rs,search]:[universe,rs,search,market];
+export function terminalRefreshDue(data,documentObject=document,now=Date.now()){const due=Date.parse(data?.refresh?.next_update_at);return !documentObject.hidden&&Number.isFinite(due)&&now>=due;}
 export function mergeTerminalBars(old=[],next=[]){const rows=new Map(old.map(r=>[r.time,r]));for(const r of next)rows.set(r.time,r);return [...rows.values()].sort((a,b)=>a.time.localeCompare(b.time));}
 export const terminalSelection=(rows,selected)=>rows.find(r=>r.id===selected)||rows[0]||null;
 export const terminalSourceKey=(source,query,rs,offset)=>JSON.stringify([source,query,rs,offset]);

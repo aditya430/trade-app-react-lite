@@ -48,7 +48,7 @@ def test_flag_pole_rejects_nonqualifying_or_unsupported_inputs(change):
     if change=='fresh_high':rows[-2]['high']=126.
     if change=='duplicate_day':rows[-2]['date']=rows[-1]['date']
     if change=='missing_close':rows[-1]['close']=None
-    if change=='insufficient_history':rows=rows[-44:]
+    if change=='insufficient_history':rows=rows[-24:]
     assert pattern(rows,rating) is None
 
 
@@ -57,14 +57,14 @@ def test_intraday_breakout_and_deep_recovery_are_not_tight_flags():
     assert pattern(rows,90) is None
 
 
-def test_pole_uses_exactly_40_sessions_before_the_high():
-    rows=candles(age=20,count=62)
+def test_pole_uses_exactly_20_sessions_before_the_high():
+    rows=candles(age=20,count=42)
     at=len(rows)-21
     for row in rows[:at]:row.update(high=115.,low=110.,close=112.)
-    rows[at-41].update(low=80.)  # Older low cannot manufacture a 25% pole.
+    rows[at-21].update(low=80.)  # Older low cannot manufacture a 25% pole.
     assert pattern(rows,70) is None
-    rows[at-40].update(low=100.)
-    assert pattern(rows[-61:],70)['Pole gain %']==25
+    rows[at-20].update(low=100.)
+    assert pattern(rows[-41:],70)['Pole gain %']==25
 
 
 def test_missing_saved_history_is_throttled(client,monkeypatch):
@@ -308,7 +308,7 @@ def test_flag_breakout_needs_qualifying_previous_pattern_and_invalid_bars_fail()
 @pytest.mark.parametrize("prior_age",[4,20])
 def test_breakout_keeps_the_full_previous_flag_age_window(prior_age):
     from app.services.flag_pole import screen
-    rows=candles(age=prior_age,count=61)
+    rows=candles(age=prior_age,count=41)
     rows.append({"date":"2026-12-03","high":128.,"low":119.,"close":126.})
     value=screen(rows,70)
     assert value["Flag status"]=="Flag breakout"
@@ -331,3 +331,31 @@ def test_prepared_breakout_badge_survives_public_card_projection(flag_inputs):
     assert card["status"]=="ok"
     states={r["symbol"]:r["watchlist"]["Flag status"] for r in card["rows"]}
     assert states=={"APOLLOHOSP":"Flag breakout","PNB":"Forming flag"}
+
+
+
+def test_only_pole_lookback_changes_and_minimum_warmup_is_derived():
+    from app.services.flag_pole import RULES,MIN_FLAG_BARS,FLAG_WINDOW,SCAN_WINDOW,screen
+    assert RULES==dict(pole_sessions=20,minimum_pole_pct=25,minimum_peak_age=4,
+        maximum_peak_age=20,maximum_pullback_pct=12,minimum_rs=60)
+    assert (MIN_FLAG_BARS,FLAG_WINDOW,SCAN_WINDOW)==(25,41,42)
+    assert pattern(candles(age=4,count=25),60)
+    assert pattern(candles(age=4,count=24),60) is None
+    previous=candles(age=4,count=25)
+    previous.append({"date":"2026-12-03","high":128.,"low":119.,"close":126.})
+    assert screen(previous,60)["Flag status"]=="Flag breakout"
+
+
+def test_old_40_session_results_are_not_retained_after_lookback_change(flag_inputs,monkeypatch):
+    from app.services import flag_pole as flag
+    from app.services.strategy_read_models import publish
+    now,keys,_=flag_inputs
+    publish("flagPole",{"status":"ok","as_of":"2026-12-02","source_at":now.isoformat(),
+        "watchlist":[{"symbol":"OLD_ONLY","price":100}],"rules":{**flag.RULES,"pole_sessions":40}})
+    with SessionLocal.begin() as db:
+        db.execute(delete(QueryableCandle).where(QueryableCandle.instrument_key==keys["APOLLOHOSP"]))
+    assert flag.prepare(now)
+    rows,metadata,_=flag_rows()
+    assert metadata["rules"]["pole_sessions"]==20 and metadata["status"]=="partial"
+    assert {row["symbol"] for row in rows}=={"PNB"}
+    assert not metadata["screener_diagnostics"]["retained_previous"]

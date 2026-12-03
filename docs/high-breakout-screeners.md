@@ -53,3 +53,6 @@ The existing compact cache is reused on the rule upgrade; no full historical reb
 Latest verification: 258 full-suite Python tests, 264 frontend tests, production build, and desktop/mobile Dark/Cream/White badge/partial-refresh checks passed. The existing polling path made zero Terminal requests during a 70-second hidden-view check. Final tag rendering was also rechecked after adding Flag breakout. See [verification](near-high-flag-refresh-checks.json).
 
 After the full-suite run, the final non-finite-high cache safeguard passed all 33 high-screen checks; the rest of the full suite was not repeated for that isolated guard.
+
+
+The preparation schedule is now after 6:00 PM IST with bounded 15-minute retries in the existing worker. See [day-end and stock-type behavior](terminal-day-end-and-stock-type.md).

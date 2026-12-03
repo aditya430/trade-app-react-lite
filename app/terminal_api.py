@@ -62,7 +62,7 @@ def results(request: Request, source: str, version: str = '', offset: int = 0, l
 
 
 @router.get('/api/screeners/terminal/board')
-def board(request: Request, group: str, version: str = '', query: str = '', offsets: str = '{}', limit: int = 20, source: str | None = None, sizes: str = '{}', universe: str = 'nifty500',rs_above: int | None = None,refresh: bool = False):
+def board(request: Request, group: str, version: str = '', query: str = '', offsets: str = '{}', limit: int = 20, source: str | None = None, sizes: str = '{}', universe: str = 'nifty500',rs_above: int | None = None,refresh: bool = False,market: str = 'all'):
     try:
         pages = json.loads(offsets)
         page_sizes = json.loads(sizes)
@@ -72,12 +72,12 @@ def board(request: Request, group: str, version: str = '', query: str = '', offs
     # read cache. Only identical permitted analytical projections can share it.
     user=request.state.user
     allowed=service.allowed_sources(user)
-    options=dict(query=query,offsets=pages,limit=limit,source=source,sizes=page_sizes,universe=universe,rs_above=rs_above)
+    options=dict(query=query,offsets=pages,limit=limit,source=source,sizes=page_sizes,universe=universe,rs_above=rs_above,market=market)
     if version and not refresh:
         # The stored-source token check can return before reading or enriching
         # any watchlist rows. Keep that cheap path for minute-by-minute checks.
         return translate(service.board,user,group,version=version,**options)
-    key=json.dumps([id(service.board),allowed,group,query,pages,limit,source,page_sizes,universe,rs_above],sort_keys=True)
+    key=json.dumps([id(service.board),allowed,group,query,pages,limit,source,page_sizes,universe,rs_above,market],sort_keys=True)
     value=BOARD_CACHE.get(key,'board-v1',lambda:translate(service.board,user,group,**options),ttl=5,force=refresh)
     return {'status':'unchanged','version':value['version']} if version and version==value.get('version') else value
 

@@ -32,7 +32,6 @@ def readers():
 
 
 def publish():
-    from app.services.flag_pole import prepare
     from app.services.pnf_breakout_leadership_shortlist import load_fo_leadership_trend_list
     from app.services.strategy_read_models import publish as save
 
@@ -46,12 +45,8 @@ def publish():
         except Exception:
             LOG.warning("Saved view unavailable: %s", scanner, exc_info=True)
     try:
-        prepare()
-    except Exception:
-        LOG.warning('Flag & Pole prepared results unavailable',exc_info=True)
-    try:
-        from app.services.high_breakouts import prepare as prepare_high_breakouts
+        from app.services.terminal_refresh import run as prepare_day_end
 
-        prepare_high_breakouts()
+        prepare_day_end()
     except Exception:
-        LOG.warning('Saved high breakout preparation unavailable',exc_info=True)
+        LOG.warning('Day-end saved screener preparation unavailable',exc_info=True)

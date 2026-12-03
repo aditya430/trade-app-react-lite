@@ -7,7 +7,7 @@ from sqlalchemy import select,text
 from app.models import StrategyReadModel,AppRuntimeState
 from .strategy_catalog import BY_ID
 from .terminal_catalog import allowed
-from .terminal_universes import constituents,LABELS
+from .terminal_universes import constituents,LABELS,MARKET_LABELS,market_members
 from .terminal_rankings import SOURCE_LISTS,parameters as ranking_parameters,stamps as ranking_stamps,saved_rating
 from .terminal_columns import SCHEMA_VERSION
 
@@ -87,9 +87,10 @@ def merged_stock(raw,ratings,as_of):
         'origins':origins,'source_count':len(origins),'watchlists':' · '.join(o['name'] for o in origins)},ratings,as_of)
 
 
-def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,minimum_rs=0,compact=True,sizes=None,universe='nifty500',rs_above=None):
+def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,minimum_rs=0,compact=True,sizes=None,universe='nifty500',rs_above=None,market='all'):
     from . import screener_terminal as terminal
     from . import high_breakouts as highs
+    from . import terminal_refresh
     definitions=[row for row in allowed(user) if source is None or row['id']==source]
     if group!='cash' or source and not definitions:raise PermissionError('Terminal analysis source is not enabled for this login')
     offsets={} if offsets is None else offsets;sizes={} if sizes is None else sizes
@@ -105,28 +106,38 @@ def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,min
         offsets={**offsets,'momentumLeaders':0};sizes={**sizes,'momentumLeaders':25}
     ids=list(dict.fromkeys(member for definition in definitions for member in definition['members']))
     symbols,universe_version=constituents(universe)
+    universe_count=len(symbols)
+    all_symbols=symbols
+    symbols,market_version=market_members(symbols,market)
     with terminal.SessionLocal() as db:
+        refresh_stamp=select(AppRuntimeState.updated_at).where(AppRuntimeState.key==terminal_refresh.STATE).scalar_subquery()
         saved={row.strategy_id:row for row in db.execute(select(StrategyReadModel.strategy_id,StrategyReadModel.versions,
-            StrategyReadModel.source_at,StrategyReadModel.updated_at).where(StrategyReadModel.strategy_id.in_(ids)))}
+            StrategyReadModel.source_at,StrategyReadModel.updated_at,refresh_stamp.label('refresh_stamp')).where(StrategyReadModel.strategy_id.in_(ids)))}
         rs=terminal.rs_record(db) if ids else None
         full_stamps=ranking_stamps(db,ids)
         high_ids=[key for key in highs.IDS if key in keys]
         high_stamp=db.scalar(select(AppRuntimeState.updated_at).where(AppRuntimeState.key==highs.STATE)) if query.strip() and high_ids else None
-        representation=['patterns-v7',SCHEMA_VERSION,ids,source,query,sorted(offsets.items()),sorted(sizes.items()),limit,minimum_rs,rs_above,universe,universe_version,
+        representation=['patterns-v8',SCHEMA_VERSION,ids,source,query,sorted(offsets.items()),sorted(sizes.items()),limit,minimum_rs,rs_above,universe,universe_version,market,market_version,
             int(datetime.now(timezone.utc).timestamp()//300),
             [(key,row.versions.get('watchlist_rows'),row.versions.get('metadata_json') if key in ('futuresMomentum','flagPole') or key in highs.IDS else None,str(row.source_at)) for key,row in sorted(saved.items())],
             sorted((key,str(stamp)) for key,stamp in full_stamps.items()),
-            [rs.key,str(rs.updated_at)] if rs else None,str(high_stamp)]
+            [rs.key,str(rs.updated_at)] if rs else None,str(high_stamp),max((str(row.refresh_stamp) for row in saved.values()),default='')]
         token=hashlib.sha256(json.dumps(representation).encode()).hexdigest()[:32]
         if token==version:return {'status':'unchanged','version':token}
+        refresh=terminal_refresh.display(db.scalar(select(AppRuntimeState.payload).where(AppRuntimeState.key==terminal_refresh.STATE)))
         snapshot=db.scalar(select(AppRuntimeState.payload).where(AppRuntimeState.key==rs.key)) if rs else {}
         ratings={symbol:value for symbol,raw in ((snapshot or {}).get('ratings') or {}).items()
             if (value:=terminal.number(raw)) is not None and 1<=value<=99}
         as_of=(snapshot or {}).get('as_of')
         diagnostic_ids=high_ids+(['flagPole'] if 'flagPole' in keys else [])
-        high_diagnostics={row.strategy_id:row.diagnostics for row in db.execute(select(StrategyReadModel.strategy_id,
-            StrategyReadModel.metadata_json['screener_diagnostics'].label('diagnostics')).where(StrategyReadModel.strategy_id.in_(diagnostic_ids)))} if diagnostic_ids else {}
-        high_inspections=highs.inspect_saved(db,query,high_ids,symbols,LABELS[universe],ratings,minimum_rs,rs_above) if query.strip() and high_ids else {}
+        diagnostic_rows=list(db.execute(select(StrategyReadModel.strategy_id,
+            StrategyReadModel.metadata_json['screener_diagnostics'].label('diagnostics'),
+            StrategyReadModel.metadata_json['rules'].label('rules')).where(StrategyReadModel.strategy_id.in_(diagnostic_ids)))) if diagnostic_ids else []
+        high_diagnostics={row.strategy_id:row.diagnostics for row in diagnostic_rows}
+        flag_rules=next((row.rules for row in diagnostic_rows if row.strategy_id=='flagPole'),None)
+        high_inspections=highs.inspect_saved(db,query,high_ids,all_symbols,LABELS[universe],ratings,minimum_rs,rs_above) if query.strip() and high_ids else {}
+        if market=='fno' and query.strip().upper() in all_symbols and query.strip().upper() not in symbols:
+            high_inspections={identity:f"{query.strip().upper()} is excluded by the F&O-only filter. Select All stocks to include cash-only candidates." for identity in high_ids}
         singles=[row['id'] for row in definitions if row['id']!='momentumLeaders']
         lists,totals,memberships=terminal.card_pages(db,singles,query,offsets,limit,sizes,symbols,public_fields(vcp='vcp' in singles),
             ratings=ratings,minimum_rs=minimum_rs,rs_above=rs_above,unique_symbols=True,qualified_base_only=True,include_members=True) if singles else ({},{},{})
@@ -175,6 +186,12 @@ def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,min
                         + (f"RS as of {diagnostics.get('rs_as_of') or 'unavailable'}. " if diagnostics.get('rs_as_of')!=diagnostics['as_of'] else '')
                         + ('Showing the last complete saved list. ' if diagnostics.get('retained_previous') else 'Showing available candidates only. ')
                         + 'New/Dropped comparison paused until the refresh is complete.')
+            if key=='flagPole' and flag_rules:
+                from .flag_pole import RULES
+                if flag_rules!=RULES:
+                    cards[-1].update(status='partial',rows=[],total=0,matching_total=0,members=[],has_more=False,
+                        reason='The 20-session Flag & Pole results are awaiting the day-end refresh after 6:00 PM IST.',
+                        coverage_message='The saved list uses earlier rules and is not shown as a current match. New/Dropped comparison is paused.')
     if any(card['rows'] for card in cards):
         from .terminal_research import completed_session
         from .market_hours import saved_exchange_holidays
@@ -192,4 +209,5 @@ def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,min
                 if row.get('cash_close') is not None:
                     row['price']=row['cash_close'];row['change_pct']=row.get('cash_change_pct');row['price_as_of']=row.get('metrics_as_of')
     return {'status':'ok','group':'cash','cards':cards,'version':token,'rs_as_of':as_of,
-        'universe':universe,'universe_label':LABELS[universe],'universe_count':len(symbols),'rs_above':rs_above}
+        'universe':universe,'universe_label':LABELS[universe],'universe_count':universe_count,'rs_above':rs_above,
+        'market':market,'market_label':MARKET_LABELS[market],'market_universe_count':len(symbols),'refresh':refresh}

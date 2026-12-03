@@ -1,0 +1,27 @@
+{
+  "app": "lite",
+  "cash_only_default": true,
+  "fno_filter": true,
+  "daytime_automatic_reads": 0,
+  "day_end_automatic_reads": 1,
+  "hidden_automatic_reads": 0,
+  "clock": "simulated browser clock",
+  "widths": [
+    1440,
+    390
+  ],
+  "themes": [
+    "dark",
+    "cream",
+    "white"
+  ],
+  "errors": [],
+  "date": "2026-12-03",
+  "python_tests_passed": 271,
+  "python_scope": "full Lite Python suite",
+  "javascript_tests_passed": 266,
+  "production_build": "passed",
+  "mobile_filters": "non-overlapping dropdown bounds and visual check passed",
+  "data": "Synthetic API responses and isolated PostgreSQL databases; no hosted data, broker calls or trades verified",
+  "resource_measurement": "Request counts only; no production CPU/RAM savings claimed"
+}

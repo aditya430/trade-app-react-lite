@@ -583,7 +583,7 @@
       ]
     },
     "flagPole": {
-      "description": "Pole rises at least 25% from the prior 40-session low into a high 4\u201320 completed sessions ago. The entire pullback stays within 12% of that high; RS is at least 60. Saved daily candles only. Numerical candidates only; the rules do not confirm the visual shape of a classic flag. Includes a Flag breakout only when the previous completed session price pattern qualified and the latest daily close finishes above its high, with current saved RS at least 60.",
+      "description": "Pole rises at least 25% from the prior 20-session low into a high 4\u201320 completed sessions ago. The entire pullback stays within 12% of that high; RS is at least 60. Saved daily candles only. Numerical candidates only; the rules do not confirm the visual shape of a classic flag. Includes a Flag breakout only when the previous completed session price pattern qualified and the latest daily close finishes above its high, with current saved RS at least 60.",
       "columns": [
         "rs_rating",
         {

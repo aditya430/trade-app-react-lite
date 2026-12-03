@@ -14,13 +14,16 @@ from .cash_analysis_calendar import build as build_calendar
 from .market_data_store import IST
 
 RULES = dict(
-    pole_sessions=40,
+    pole_sessions=20,
     minimum_pole_pct=25,
     minimum_peak_age=4,
     maximum_peak_age=20,
     maximum_pullback_pct=12,
     minimum_rs=60,
 )
+MIN_FLAG_BARS = RULES["pole_sessions"] + RULES["minimum_peak_age"] + 1
+FLAG_WINDOW = RULES["pole_sessions"] + RULES["maximum_peak_age"] + 1
+SCAN_WINDOW = FLAG_WINDOW + 1  # One extra completed session confirms a breakout.
 _SOURCE = None
 _NEXT = 0
 
@@ -28,7 +31,7 @@ _NEXT = 0
 def pattern(rows, rating):
     """Newest local high must follow a 25% pole and retain its whole flag range.
 
-    The pole starts at the lowest low in the 40 sessions strictly before the
+    The pole starts at the lowest low in the 20 sessions strictly before the
     high. A later equal/higher high resets peak age. Pullback uses the lowest
     subsequent low, so a deep dip followed by a recovery cannot qualify.
     """
@@ -39,7 +42,7 @@ def pattern(rows, rating):
         or not 60 <= rating <= 99
     ):
         return None
-    if len(rows) < 45:
+    if len(rows) < MIN_FLAG_BARS:
         return None
     if len({r.get("date") for r in rows}) != len(rows) or any(
         rows[i]["date"] >= rows[i + 1]["date"] for i in range(len(rows) - 1)
@@ -53,16 +56,17 @@ def pattern(rows, rating):
             return None
         if not row["low"] <= row["close"] <= row["high"]:
             return None
-    for age in range(4, min(20, len(rows) - 41) + 1):
+    pole_sessions = RULES["pole_sessions"]
+    for age in range(4, min(20, len(rows) - pole_sessions - 1) + 1):
         at = len(rows) - 1 - age
-        window = rows[at - 40 :]
+        window = rows[at - pole_sessions :]
         # Most recent occurrence of the high defines age; no fresh breakout
         # or lower local bounce beneath an earlier window high is labelled flag.
         peak = max(range(len(window)), key=lambda i: (window[i]["high"], i))
-        if peak != 40:
+        if peak != pole_sessions:
             continue
         high = rows[at]["high"]
-        pole = rows[at - 40 : at]
+        pole = rows[at - pole_sessions : at]
         flag = rows[at + 1 :]
         low = min(r["low"] for r in pole)
         flag_low = min(r["low"] for r in flag)
@@ -91,12 +95,12 @@ def screen(rows, rating):
     Previous-session price-pattern checks use the current saved RS >= 60 gate;
     this does not claim a historical RS value or introduce an execution signal.
     """
-    found = pattern(rows[-61:], rating)
+    found = pattern(rows[-FLAG_WINDOW:], rating)
     if found:
         return {**found, "Flag status": "Forming flag", "Breakout date": None, "Flag as of": rows[-1]["date"]}
-    if len(rows) < 46:
+    if len(rows) < MIN_FLAG_BARS + 1:
         return None
-    previous = pattern(rows[-62:-1], rating)
+    previous = pattern(rows[-SCAN_WINDOW:-1], rating)
     last = rows[-1]
     if previous is None or any(
         isinstance(last.get(key), bool)
@@ -128,7 +132,7 @@ def prepare(now=None):
     """One bounded preparation lane, at most once per five minutes/input change.
 
     No broker client, new worker, candle download, trading state or raw-history
-    copy. A batch contains at most 100 symbols × 62 existing bars.
+    copy. A batch contains at most 100 symbols × 42 existing bars.
     """
     global _SOURCE, _NEXT
     from .cash_daily_history import LIVE_HISTORY
@@ -147,7 +151,7 @@ def prepare(now=None):
         ref = rs_record(db)
         if ref is None:
             return False
-        signature = (str(cutoff), ref.key, str(ref.updated_at), history_version)
+        signature = (str(cutoff), ref.key, str(ref.updated_at), history_version, tuple(RULES.items()))
         if signature == _SOURCE and time.monotonic() < _NEXT:
             return False
         snapshot = db.scalar(select(AppRuntimeState.payload).where(AppRuntimeState.key == ref.key)) or {}
@@ -178,7 +182,7 @@ def prepare(now=None):
     matches = []
     prepared = 0
     pending = {symbol: "cash instrument mapping missing" for symbol in eligible if symbol not in cash}
-    previous_rows = previous.watchlist_rows if previous else []
+    previous_rows = previous.watchlist_rows if previous and (previous.metadata_json or {}).get("rules") == RULES else []
     for row in previous_rows:
         symbol = row.get("symbol")
         if symbol in symbols and (
@@ -202,8 +206,8 @@ def prepare(now=None):
                       AND (bar_time AT TIME ZONE 'Asia/Kolkata')::date=ANY(CAST(:sessions AS date[]))
                     ORDER BY (bar_time AT TIME ZONE 'Asia/Kolkata')::date DESC,
                         observed_at DESC,received_at DESC,source_event_id DESC
-                    LIMIT 62) c ORDER BY k.key,c.bar_time"""),
-                {"keys": list(by_key), "first": first, "last": end, "sessions": sessions},
+                    LIMIT :limit) c ORDER BY k.key,c.bar_time"""),
+                {"keys": list(by_key), "first": first, "last": end, "sessions": sessions, "limit": SCAN_WINDOW},
             ).all()
         grouped = {}
         for row in rows:
@@ -221,7 +225,7 @@ def prepare(now=None):
             if not bars or bars[-1]["date"] != cutoff.isoformat():
                 pending[symbol] = "latest completed daily candle missing"
                 continue
-            if len(bars) < 45 or [bar["date"] for bar in bars] != sessions[-len(bars) :]:
+            if len(bars) < MIN_FLAG_BARS or [bar["date"] for bar in bars] != sessions[-len(bars) :]:
                 pending[symbol] = "daily history incomplete"
                 continue
             if any(

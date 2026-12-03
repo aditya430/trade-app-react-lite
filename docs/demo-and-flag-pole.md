@@ -23,7 +23,7 @@ The pre-click receipt boundary and instrument are durable. After a timeout, an u
 
 The third Terminal scanner is available to users permitted to view Terminal, alongside VCP and Momentum Leaders. It has no execution route or account strategy selection.
 
-- Find the starting low in the **40 completed sessions strictly before the high**.
+- Find the starting low in the **20 completed sessions strictly before the high**.
 - The run-up from that low to the high must be **at least 25%**.
 - The most recent high must be **4–20 completed sessions old**, inclusive. A later equal/higher high resets its age.
 - Every subsequent low must stay within **12% of the high**. A deeper dip followed by recovery does not pass.
@@ -35,7 +35,7 @@ The card shows RS, cash close, pole gain, pullback, high age, flag high/low and 
 
 No new worker, market-data connection, per-account candle copy or broker download was added. Demo shares one lazy browser, at most three isolated account contexts and one serialized browser executor. Receipt data is reused within an account dispatch, and the browser closes after inactivity. Dispatch rechecks current time and uses the existing shared quote store after slow reconciliation.
 
-Flag preparation runs in the existing saved-view preparation lane. It reads at most 100 symbols × 61 existing daily bars per batch, with five-minute backoff for unchanged inputs, including missing history. A completed-session, RS or saved-history version change can invalidate that backoff. Only compact matches are published. Terminal GET requests read those saved matches and never invoke the pattern scan or broker history API. The existing single-chart and hidden-view polling behavior is retained.
+Flag preparation runs in the existing saved-view preparation lane. It reads at most 100 symbols × 42 existing daily bars per batch, after 6:00 PM IST, with a completed-session checkpoint and at most 15-minute retries for incomplete inputs. Its internal unchanged-input guard remains in place. Only compact matches are published. Terminal GET requests read those saved matches and never invoke the pattern scan or broker history API. The existing single-chart and hidden-view polling behavior is retained.
 
 The CPU/RAM measurements in [baseline validation](validation.md) predate this update. They are not a measured total for seven active Demo strategies or the optional browser. No new market-hours resource-savings percentage is claimed.
 
@@ -43,7 +43,7 @@ The CPU/RAM measurements in [baseline validation](validation.md) predate this up
 
 - **214 Python tests passed**, including all seven Demo entries/exits, overlapping holdings, independent account sizing/caps, paused protective exits, pending-capital reservation, unknown-submit restart recovery, foreign receipt rejection and fresh quotes after slow reconciliation.
 - Headless Chrome DOM fixtures test EQUITY discovery without expiry, exact NSE futures tickets, signed position reports with cleared filters, strict individual username verification and market-specific receipts. Every external URL is intercepted; no real Demo login or order is sent.
-- Flag tests cover the exact 25%/12%/RS60 thresholds, the 40-session boundary, high ages 3/4/20/21, deep pullback recovery, later highs, invalid/warm-up data, missing-history backoff and saved PostgreSQL publication. Terminal reads are checked with broker downloads and interactive evaluation forbidden; low current RS is excluded before the next background preparation.
+- Flag tests cover the exact 25%/12%/RS60 thresholds, the 20-session boundary, high ages 3/4/20/21, deep pullback recovery, later highs, invalid/warm-up data, missing-history backoff and saved PostgreSQL publication. Terminal reads are checked with broker downloads and interactive evaluation forbidden; low current RS is excluded before the next background preparation.
 - **263 JavaScript tests passed** and the production frontend build passed. Updated account/runtime modules pass Ruff checks.
 - The built UI was checked at 1440px and 390px in Dark, Cream and White. All seven Demo controls, segment-appropriate sizing, independent account editor state and Flag & Pole values/popup passed. Only one chart mounted; it unmounted on close. No JavaScript errors, external requests or page-level horizontal overflow occurred. See [browser checks](ui-demo-checks.json).
 
@@ -51,3 +51,6 @@ These are isolated database, simulated execution and local browser checks. No re
 
 
 The subsequent near-high tags, incomplete daily-refresh protection and confirmed flag-breakout state are documented in [Flag & Pole refresh](flag-pole-refresh.md) and [high-screen rules](high-breakout-screeners.md).
+
+
+Pole lookback is now 20 completed sessions before the peak. The ≥25% rise, 4–20-session forming-flag age, ≤12% pullback, RS ≥60 and daily-close breakout confirmation are unchanged. The existing saved-candle read is bounded to 42 bars; results prepared under the earlier 40-session rule are not retained as 20-session candidates during an incomplete refresh.

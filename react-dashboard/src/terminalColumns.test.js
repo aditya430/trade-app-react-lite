@@ -57,6 +57,7 @@ test('fixed precision, percentage signs, ratios and missing fields display consi
 });
 
 test('Flag & Pole shows saved pole, pullback and age evidence without trading columns',()=>{
+ assert.match(terminalSchemas.flagPole.description,/prior 20-session low/);
  for(const key of ['rs_rating','watchlist:Flag status','price','watchlist:Pole gain %','watchlist:Pullback %','watchlist:Peak age','watchlist:Flag high','watchlist:Flag low','watchlist:High date'])assert(keys('flagPole').includes(key));
  for(const key of ['entry','stop','target','momentum_3m_pct','volume_10d_vs_avg_pct','range_10w_pct'])assert(!keys('flagPole').includes(key));
 });
