@@ -14,12 +14,14 @@ from sqlalchemy import text
 from app.db import SessionLocal
 from app.models import AppRuntimeState
 
+from .cash_analysis_calendar import build as build_calendar
 from .market_data_store import IST
 
 IDS = ("high52Breakout", "athBreakout")
 STATE = "terminal:high-breakouts:v1"
 _NEXT = 0
 _CUTOFF = None
+CACHE_VERSION = 2
 
 # The existing (instrument_key, interval, updated_at) index makes unchanged
 # instruments cheap. A correction/backfill at an old date forces a full rebuild.
@@ -69,8 +71,8 @@ SUMMARY = text("""
             max(day) AS history_through,
             max(high) FILTER (WHERE day>CAST(:after AS date) AND valid) AS inclusive_high,
             max(high) FILTER (WHERE day>CAST(:after AS date) AND day<:cutoff AND valid) AS prior_high,
-            max(high) FILTER (WHERE day>=:window AND day<:cutoff AND valid) AS year_high,
-            count(*) FILTER (WHERE day>=:window AND day<:cutoff AND NOT valid) AS year_invalid,
+            max(high) FILTER (WHERE day=ANY(CAST(:sessions AS date[])) AND valid) AS year_high,
+            count(*) FILTER (WHERE day=ANY(CAST(:sessions AS date[])) AND NOT valid) AS year_invalid,
             count(*) FILTER (WHERE day=ANY(CAST(:sessions AS date[])) AND valid) AS covered,
             max(close) FILTER (WHERE day=:cutoff AND valid) AS close
         FROM checked
@@ -79,7 +81,7 @@ SUMMARY = text("""
             AND high=base.inclusive_high) AS inclusive_high_date,
         (SELECT max(day) FROM checked WHERE day>CAST(:after AS date) AND day<:cutoff
             AND valid AND high=base.prior_high) AS prior_high_date,
-        (SELECT max(day) FROM checked WHERE day>=:window AND day<:cutoff
+        (SELECT max(day) FROM checked WHERE day=ANY(CAST(:sessions AS date[]))
             AND valid AND high=base.year_high) AS year_high_date
     FROM base
 """)
@@ -150,6 +152,9 @@ def summarize(db, key, cutoff, sessions, cached, revision, first_changed):
             year_high=number("year_high"),
             year_high_date=stamp("year_high_date"),
             year_ready=bool(sessions) and raw["covered"] == len(sessions) and raw["year_invalid"] == 0,
+            year_expected=len(sessions),
+            year_covered=raw["covered"],
+            year_invalid=raw["year_invalid"],
             close=number("close"),
             window_start=str(window),
         ),
@@ -189,11 +194,107 @@ def candidate(value, identity, cutoff):
 
 
 def expected_sessions(first, cutoff, holidays):
-    result = []
-    while first < cutoff:
-        if first.weekday() < 5 and str(first) not in holidays:
-            result.append(first)
-        first += timedelta(days=1)
+    return build_calendar(holidays).sessions(first, cutoff)
+
+
+def eligibility(value, identity, cutoff, calendar_ready=True):
+    """Compact saved-data explanation shared by preparation and stock search."""
+    if not value or not value.get("history_count"):
+        return "missing_history"
+    if value.get("history_through") != str(cutoff) or value.get("close") is None:
+        return "missing_latest"
+    if identity == "high52Breakout":
+        if not calendar_ready:
+            return "calendar_unavailable"
+        if value.get("year_invalid"):
+            return "invalid_history"
+        if not value.get("year_ready"):
+            return "incomplete_history"
+    elif value.get("invalid") or value.get("history_count", 0) < 2:
+        return "invalid_history" if value.get("invalid") else "incomplete_history"
+    return "matches" if candidate(value, identity, cutoff) else "below_high"
+
+
+def coverage_message(identity, diagnostics):
+    if not diagnostics:
+        return None
+    counts = diagnostics["counts"]
+    return (
+        f"Completed session {diagnostics['as_of']} · "
+        f"{counts.get('matches', 0)} confirmed close breakouts · "
+        f"{counts.get('missing_history', 0) + counts.get('missing_latest', 0)} missing saved daily data"
+        + (f" · {counts.get('incomplete_history', 0)} incomplete histories" if counts.get("incomplete_history") else "")
+        + (" · calendar coverage unavailable" if counts.get("calendar_unavailable") else "")
+    )
+
+
+def empty_reason(identity, diagnostics):
+    if not diagnostics:
+        return "Waiting for saved daily history to be checked by the existing background worker."
+    counts = diagnostics["counts"]
+    if counts.get("matches"):
+        return "Saved breakouts exist; none match the selected index, RS filter and search."
+    label = "52-week high" if identity == "high52Breakout" else "saved-history high"
+    return (
+        f"No confirmed daily close above the prior {label} on {diagnostics['as_of']}. "
+        "Intraday highs and closes equal to the prior high do not qualify. "
+        "Missing or incomplete history is excluded."
+    )
+
+
+def inspect_saved(db, query, identities, symbols, universe_label, ratings, minimum_rs=0, rs_above=None):
+    """Project one compact summary for an exact ticker; never read raw candles."""
+    from .screener_terminal import passive_instruments
+
+    symbol = query.strip().upper()
+    if not symbol:
+        return {}
+    cash, _, _ = passive_instruments()
+    if symbol not in symbols:
+        if symbol in cash:
+            return dict.fromkeys(identities, f"{symbol} is outside the saved {universe_label} universe.")
+        return {}
+    if symbol not in cash:
+        return dict.fromkeys(identities, f"{symbol}: saved cash instrument mapping is unavailable.")
+    saved = db.execute(
+        text("""
+        SELECT payload->>'cutoff' AS cutoff,
+            payload #> ARRAY['instruments',:key,'summary'] AS summary,
+            payload->>'calendar_ready' AS calendar_ready
+        FROM app_runtime_state WHERE key=:state AND payload->>'version'=:version
+    """),
+        {"key": cash[symbol]["instrument_key"], "state": STATE, "version": str(CACHE_VERSION)},
+    ).first()
+    if not saved:
+        return dict.fromkeys(identities, f"{symbol}: awaiting the next saved-history check.")
+    value = saved.summary or {}
+    result = {}
+    for identity in identities:
+        reason = eligibility(value, identity, date.fromisoformat(saved.cutoff), saved.calendar_ready == "true")
+        level = value.get("year_high" if identity == "high52Breakout" else "prior_high")
+        details = {
+            "missing_history": "no saved daily OHLC history",
+            "missing_latest": f"saved daily close for {saved.cutoff} is missing (latest {value.get('history_through') or 'unavailable'})",
+            "calendar_unavailable": "the saved exchange calendar does not cover the entire 52-week window",
+            "invalid_history": "saved OHLC history contains invalid bars",
+            "incomplete_history": (
+                f"incomplete prior 52-week history ({value.get('year_covered', 0)}/{value.get('year_expected', 0)} sessions)"
+                if identity == "high52Breakout"
+                else "at least two saved daily sessions are required"
+            ),
+            "below_high": "completed close has not exceeded the prior high",
+            "matches": "confirmed close breakout",
+        }[reason]
+        if reason in ("matches", "below_high") and level:
+            details += f" (close {value['close']:,.2f}; prior high {level:,.2f})"
+        rating = ratings.get(symbol)
+        if reason == "matches" and (
+            (minimum_rs and (rating is None or rating < minimum_rs))
+            or rs_above is not None
+            and (rating is None or rating <= rs_above)
+        ):
+            details += f"; excluded by the selected RS filter (RS {rating if rating is not None else 'unavailable'})"
+        result[identity] = f"{symbol} · {saved.cutoff}: {details}."
     return result
 
 
@@ -202,24 +303,27 @@ def prepare(now=None):
     global _NEXT, _CUTOFF
     import json
 
-    from .market_hours import saved_exchange_holidays
+    from .market_hours import HOLIDAY_STATE_KEY, saved_exchange_holidays
+    from .runtime_state import get_runtime_state
     from .screener_terminal import passive_instruments
     from .strategy_read_models import publish
-    from .terminal_research import completed_session
     from .terminal_universes import constituents
 
     now = now or datetime.now(IST)
     holidays = saved_exchange_holidays()
-    cutoff = completed_session(now.astimezone(IST), holidays)
-    calendar = sorted(holidays)
-    signature = (cutoff, tuple(calendar))
+    exchange = build_calendar(holidays)
+    if now.year not in exchange.known_years:
+        exchange = build_calendar(holidays, get_runtime_state(HOLIDAY_STATE_KEY, {}))
+    cutoff = exchange.completed(now)
+    calendar = exchange.token()
+    signature = (cutoff, json.dumps(calendar, sort_keys=True))
     if _CUTOFF == signature and time.monotonic() < _NEXT:
         return False
     with SessionLocal.begin() as db:
         if not db.scalar(text("SELECT pg_try_advisory_xact_lock(hashtext(:key))"), {"key": STATE}):
             return False
         record = db.get(AppRuntimeState, STATE)
-        saved = record.payload if record and record.payload.get("version") == 1 else {}
+        saved = record.payload if record and record.payload.get("version") == CACHE_VERSION else {}
         checked = record.updated_at if record and saved else None
         same_calendar = saved.get("calendar") == calendar
         if (
@@ -239,10 +343,14 @@ def prepare(now=None):
             _CUTOFF = signature
             _NEXT = time.monotonic() + 300
             return False
-        sessions = expected_sessions(cutoff - timedelta(weeks=52), cutoff, holidays)
+        sessions = exchange.sessions(cutoff - timedelta(weeks=52), cutoff)
+        calendar_ready = exchange.covers(cutoff - timedelta(weeks=52), cutoff)
         cache = saved.get("instruments") or {}
         current = {}
         matches = {identity: [] for identity in IDS}
+        counts = {identity: {} for identity in IDS}
+        for identity in IDS:
+            counts[identity]["missing_history"] = len(symbols) - len(instruments)
         items = list(instruments.items())
         for offset in range(0, len(items), 100):
             batch = items[offset : offset + 100]
@@ -260,6 +368,8 @@ def prepare(now=None):
                 change = by_key[key]
                 old = cache.get(key) if same_calendar else None
                 if change.updated_at is None:
+                    for identity in IDS:
+                        counts[identity]["missing_history"] += 1
                     continue
                 latest = change.latest_bar.isoformat()
                 if old and old.get("revision") == change.updated_at.isoformat() and old.get("latest") == latest:
@@ -269,7 +379,9 @@ def prepare(now=None):
                     value["latest"] = latest
                 current[key] = value
                 for identity in IDS:
-                    found = candidate(value["summary"], identity, cutoff)
+                    reason = eligibility(value["summary"], identity, cutoff, calendar_ready)
+                    counts[identity][reason] = counts[identity].get(reason, 0) + 1
+                    found = candidate(value["summary"], identity, cutoff) if reason == "matches" else None
                     if found:
                         matches[identity].append(
                             {
@@ -279,7 +391,7 @@ def prepare(now=None):
                                 **found,
                             }
                         )
-        source_at = datetime.combine(cutoff, day_time(15, 30), IST).isoformat()
+        source_at = datetime.combine(cutoff, exchange.close(cutoff), IST).isoformat()
         for identity in IDS:
             rows = sorted(matches[identity], key=lambda row: (-row["Above high %"], row["symbol"]))
             publish(
@@ -291,10 +403,21 @@ def prepare(now=None):
                     "as_of": str(cutoff),
                     "basis": "Completed close strictly above the prior high",
                     "saved_history_only": True,
+                    "screener_diagnostics": {
+                        "as_of": str(cutoff),
+                        "counts": counts[identity],
+                        "universe_total": len(symbols),
+                    },
                 },
                 db=db,
             )
-        payload = {"version": 1, "cutoff": str(cutoff), "calendar": calendar, "instruments": current}
+        payload = {
+            "version": CACHE_VERSION,
+            "cutoff": str(cutoff),
+            "calendar": calendar,
+            "calendar_ready": calendar_ready,
+            "instruments": current,
+        }
         if record:
             if record.payload != payload:
                 record.payload = payload

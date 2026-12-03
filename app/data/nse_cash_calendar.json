@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "verified_on": "2026-12-03",
+  "scope": "NSE cash analytical coverage only; does not alter trading or collector gates",
+  "sources": [
+    "https://nsearchives.nseindia.com/content/circulars/CMTR65587.pdf",
+    "https://nsearchives.nseindia.com/content/circulars/CMTR65729.pdf",
+    "https://nsearchives.nseindia.com/content/circulars/CMTR70319.pdf",
+    "https://nsearchives.nseindia.com/content/circulars/CMTR71775.pdf",
+    "https://nsearchives.nseindia.com/content/circulars/CMTR72260.pdf",
+    "https://nsearchives.nseindia.com/content/circulars/CMTR72349.pdf",
+    "https://nsearchives.nseindia.com/content/circulars/CMTR76941.pdf"
+  ],
+  "years": {
+    "2025": {
+      "closed": [
+        "2025-02-26",
+        "2025-03-14",
+        "2025-03-31",
+        "2025-04-10",
+        "2025-04-14",
+        "2025-04-18",
+        "2025-05-01",
+        "2025-08-15",
+        "2025-08-27",
+        "2025-10-02",
+        "2025-10-21",
+        "2025-10-22",
+        "2025-11-05",
+        "2025-12-25"
+      ],
+      "special_sessions": {
+        "2025-02-01": "15:30",
+        "2025-10-21": "14:45"
+      }
+    },
+    "2026": {
+      "closed": [
+        "2026-01-15",
+        "2026-01-26",
+        "2026-03-03",
+        "2026-03-26",
+        "2026-03-31",
+        "2026-04-03",
+        "2026-04-14",
+        "2026-05-01",
+        "2026-05-28",
+        "2026-06-26",
+        "2026-09-14",
+        "2026-10-02",
+        "2026-10-20",
+        "2026-11-10",
+        "2026-11-24",
+        "2026-12-25"
+      ],
+      "special_sessions": {
+        "2026-02-01": "15:30",
+        "2026-11-08": "15:35"
+      }
+    }
+  }
+}

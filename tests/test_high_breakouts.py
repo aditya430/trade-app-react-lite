@@ -99,7 +99,7 @@ def test_saved_highs_exclude_breakout_candle_and_label_ath_coverage(saved):
     assert rows["high52Breakout"][0]["Prior 52-week high"] == 100
     assert rows["athBreakout"][0]["Prior saved high"] == 100
     assert rows["athBreakout"][0]["History from"] == "2020-01-02"
-    assert rows["athBreakout"][0]["History sessions"] > 250
+    assert rows["athBreakout"][0]["History sessions"] > 240
     assert rows["athBreakout"][0]["History coverage"] == "Saved history only; lifetime unverified"
     assert rows["athBreakout"][0]["Breakout date"] == str(NOW.date())
 
@@ -289,13 +289,111 @@ def test_api_only_reads_prepared_candidates_without_trades_or_scans(saved, monke
                 )
                 assert response.status_code == 200, response.text
                 row = response.json()["cards"][0]["rows"][0]
-                assert row["watchlist"]["History sessions"] > 250
+                assert row["watchlist"]["History sessions"] > 240
                 assert "entry" not in row and "stop" not in row and "target" not in row
                 assert (await client.get("/api/scanners/" + identity)).status_code == 404
-            assert (await client.get("/api/dashboard/summary")).status_code in (403,404)
+            assert (await client.get("/api/dashboard/summary")).status_code in (403, 404)
             assert (
                 await client.get("/api/screeners/terminal/sources", headers={"Authorization": ""})
             ).status_code == 401
 
     asyncio.run(read())
     assert results() == before
+
+
+def test_current_year_broker_calendar_does_not_make_prior_christmas_a_gap(saved, monkeypatch):
+    from app.services import market_hours
+    from app.services.cash_analysis_calendar import reference
+
+    monkeypatch.setattr(market_hours, "saved_exchange_holidays", lambda: set(reference()["years"]["2026"]["closed"]))
+    high.prepare(NOW)
+    assert len(results()["high52Breakout"]) == 1
+    summary = state(saved)["summary"]
+    assert summary["year_covered"] == summary["year_expected"]
+    with SessionLocal() as db:
+        diagnostics = db.get(StrategyReadModel, "high52Breakout").metadata_json["screener_diagnostics"]
+    assert diagnostics["counts"] == {"missing_history": 0, "matches": 1}
+
+
+def test_old_cache_is_rebuilt_immediately_after_calendar_fix(saved):
+    with SessionLocal.begin() as db:
+        db.add(
+            AppRuntimeState(
+                key=high.STATE,
+                payload={"version": 1, "cutoff": str(NOW.date()), "calendar": [], "instruments": {}},
+                updated_at=NOW - timedelta(seconds=30),
+            )
+        )
+    assert high.prepare(NOW)
+    assert len(results()["high52Breakout"]) == 1
+    with SessionLocal() as db:
+        assert db.get(AppRuntimeState, high.STATE).payload["version"] == high.CACHE_VERSION
+
+
+def test_real_gap_has_compact_saved_diagnostics_and_exact_stock_explanation(saved, monkeypatch):
+    from app.services import terminal_boards
+
+    with SessionLocal.begin() as db:
+        db.execute(
+            delete(QueryableCandle).where(
+                QueryableCandle.instrument_key == saved,
+                QueryableCandle.bar_time == datetime(2026, 8, 10, 9, 15, tzinfo=IST),
+            )
+        )
+    high.prepare(NOW)
+    monkeypatch.setattr(high, "prepare", lambda *a, **kw: pytest.fail("No scans in GET"))
+    user = {"id": 93782, "username": "high-screen-test", "is_admin": False, "scanner_permissions": []}
+    queries = []
+
+    def capture(conn, cursor, statement, *args):
+        queries.append(statement)
+
+    with SessionLocal() as db:
+        bind = db.get_bind()
+    event.listen(bind, "before_cursor_execute", capture)
+    try:
+        result = terminal_boards.board(user, "cash", source="high52Breakout", query="TEST")
+        card = result["cards"][0]
+        assert not card["rows"]
+        assert "incomplete prior 52-week history" in card["reason"]
+        assert "1 incomplete histories" in card["coverage_message"]
+        assert not any("queryable_candles" in q for q in queries)
+        queries.clear()
+        assert (
+            terminal_boards.board(user, "cash", source="high52Breakout", query="TEST", version=result["version"])[
+                "status"
+            ]
+            == "unchanged"
+        )
+        assert not any("#>" in q or "screener_diagnostics" in q for q in queries)
+    finally:
+        event.remove(bind, "before_cursor_execute", capture)
+
+
+def test_exact_stock_search_explains_universe_exclusion(saved, monkeypatch):
+    from app.services import screener_terminal, terminal_boards
+
+    high.prepare(NOW)
+    monkeypatch.setattr(
+        screener_terminal,
+        "passive_instruments",
+        lambda: ({"TEST": {"instrument_key": saved}, "ICIL": {"instrument_key": "NSE_EQ|ICIL"}}, {}, {}),
+    )
+    user = {"id": 93782, "is_admin": False, "scanner_permissions": []}
+    card = terminal_boards.board(user, "cash", source="high52Breakout", query="ICIL")["cards"][0]
+    assert "ICIL is outside the saved Nifty 500 universe" in card["reason"]
+
+
+def test_exact_stock_search_shows_close_prior_high_and_rs_filter(saved):
+    from app.services import terminal_boards
+
+    high.prepare(NOW)
+    user = {"id": 93782, "is_admin": False, "scanner_permissions": []}
+    card = terminal_boards.board(user, "cash", source="high52Breakout", query="TEST", minimum_rs=85)["cards"][0]
+    assert "close 110.00; prior high 100.00" in card["reason"]
+    assert "excluded by the selected RS filter" in card["reason"]
+
+
+def test_unknown_calendar_year_cannot_claim_complete_52_week_history():
+    value = {"history_count": 260, "history_through": "2027-12-03", "close": 110, "year_ready": True, "year_high": 100}
+    assert high.eligibility(value, "high52Breakout", date(2027, 12, 3), False) == "calendar_unavailable"

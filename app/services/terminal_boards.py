@@ -89,6 +89,7 @@ def merged_stock(raw,ratings,as_of):
 
 def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,minimum_rs=0,compact=True,sizes=None,universe='nifty500',rs_above=None):
     from . import screener_terminal as terminal
+    from . import high_breakouts as highs
     definitions=[row for row in allowed(user) if source is None or row['id']==source]
     if group!='cash' or source and not definitions:raise PermissionError('Terminal analysis source is not enabled for this login')
     offsets={} if offsets is None else offsets;sizes={} if sizes is None else sizes
@@ -109,17 +110,22 @@ def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,min
             StrategyReadModel.source_at,StrategyReadModel.updated_at).where(StrategyReadModel.strategy_id.in_(ids)))}
         rs=terminal.rs_record(db) if ids else None
         full_stamps=ranking_stamps(db,ids)
+        high_ids=[key for key in highs.IDS if key in keys]
+        high_stamp=db.scalar(select(AppRuntimeState.updated_at).where(AppRuntimeState.key==highs.STATE)) if query.strip() and high_ids else None
         representation=['patterns-v7',SCHEMA_VERSION,ids,source,query,sorted(offsets.items()),sorted(sizes.items()),limit,minimum_rs,rs_above,universe,universe_version,
             int(datetime.now(timezone.utc).timestamp()//300),
-            [(key,row.versions.get('watchlist_rows'),row.versions.get('metadata_json') if key=='futuresMomentum' else None,str(row.source_at)) for key,row in sorted(saved.items())],
+            [(key,row.versions.get('watchlist_rows'),row.versions.get('metadata_json') if key=='futuresMomentum' or key in highs.IDS else None,str(row.source_at)) for key,row in sorted(saved.items())],
             sorted((key,str(stamp)) for key,stamp in full_stamps.items()),
-            [rs.key,str(rs.updated_at)] if rs else None]
+            [rs.key,str(rs.updated_at)] if rs else None,str(high_stamp)]
         token=hashlib.sha256(json.dumps(representation).encode()).hexdigest()[:32]
         if token==version:return {'status':'unchanged','version':token}
         snapshot=db.scalar(select(AppRuntimeState.payload).where(AppRuntimeState.key==rs.key)) if rs else {}
         ratings={symbol:value for symbol,raw in ((snapshot or {}).get('ratings') or {}).items()
             if (value:=terminal.number(raw)) is not None and 1<=value<=99}
         as_of=(snapshot or {}).get('as_of')
+        high_diagnostics={row.strategy_id:row.diagnostics for row in db.execute(select(StrategyReadModel.strategy_id,
+            StrategyReadModel.metadata_json['screener_diagnostics'].label('diagnostics')).where(StrategyReadModel.strategy_id.in_(high_ids)))} if high_ids else {}
+        high_inspections=highs.inspect_saved(db,query,high_ids,symbols,LABELS[universe],ratings,minimum_rs,rs_above) if query.strip() and high_ids else {}
         singles=[row['id'] for row in definitions if row['id']!='momentumLeaders']
         lists,totals,memberships=terminal.card_pages(db,singles,query,offsets,limit,sizes,symbols,public_fields(vcp='vcp' in singles),
             ratings=ratings,minimum_rs=minimum_rs,rs_above=rs_above,unique_symbols=True,qualified_base_only=True,include_members=True) if singles else ({},{},{})
@@ -154,6 +160,10 @@ def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,min
                 'matching_total':matching_total,'members':[row['symbol'] for row in rows] if key=='momentumLeaders' else memberships.get(key,[]),
                 'reason':'No prepared watchlist has been saved yet' if not present else
                     'No saved candidates pass every recorded Tight Base criterion and the selected filters.' if key=='tightBaseBreakout' and not total else None})
+            if key in high_ids:
+                cards[-1]['coverage_message']=highs.coverage_message(key,high_diagnostics.get(key))
+                cards[-1]['inspection_message']=high_inspections.get(key)
+                if not total:cards[-1]['reason']=high_inspections.get(key) or highs.empty_reason(key,high_diagnostics.get(key))
     if any(card['rows'] for card in cards):
         from .terminal_research import completed_session
         from .market_hours import saved_exchange_holidays

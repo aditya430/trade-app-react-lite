@@ -6,7 +6,7 @@ Implemented in Main and Lite on 3 December 2026. These are analytical Terminal s
 
 Both require the **latest completed daily cash close strictly above the prior high**. The breakout candle is excluded from the prior level. Equal closes and wick-only breaks fail. A missing/stale latest completed candle cannot qualify. No extra RS threshold or volume rule is imposed; existing index membership and optional RS filters still apply before counts and pagination.
 
-**52-week High Breakout** uses the previous 52 calendar weeks. Every expected session in that window must have a valid saved candle, using the existing saved exchange holiday calendar. Short histories and gaps remain unavailable. Extra recorded special-session candles can contribute highs but cannot replace a missing expected session.
+**52-week High Breakout** uses the previous 52 calendar weeks. Every expected session in that window must have a valid saved candle, using the saved exchange holidays plus the bundled NSE 2025/2026 calendar reference (including Budget and Muhurat sessions and the January 2026 election holiday). A current-year broker calendar cannot make a prior-year holiday look like a data gap. Short histories, real gaps and unknown calendar years remain explicitly unavailable; no synthetic candles are created.
 
 **ATH Breakout** uses the maximum high from **all saved daily history**, with no one-, five- or ten-year truncation. This is a saved-history record, not a claim of verified history from listing. Its card visibly labels lifetime coverage as unverified, and displays history start and session count for every row. A minimum of two valid saved sessions is required; invalid historical OHLC blocks this result until corrected. Corporate-action adjustment remains the same as the saved provider data.
 
@@ -31,3 +31,14 @@ The detector and tests are identical in both repositories. Tests cover strict cl
 Browser checks use synthetic API responses, not real broker connections. They cover both new cards, visible ATH coverage, keyboard popup opening/closing, a single mounted chart, Dark/Cream/White at desktop/mobile widths, zero Terminal requests while hidden, bold Cash symbols, and Main's combined M-selling identity in open/closed positions. See [browser checks](high-breakout-browser-checks.json).
 
 No new total CPU/RAM saving is claimed: initial history size and the number of corrected instruments affect preparation cost. No broker history was downloaded and no trade was placed. Deploy backend and frontend together and restart the existing runtime. No schema migration is added; the existing completed-candle tables and indexes are reused.
+
+
+## Empty-scanner correction
+
+The first implementation could mistake a previous-year exchange holiday for a missing candle when the broker supplied only current-year holidays. The local analytical calendar fixes that cross-year case and uses actual special-session closing times. It is isolated from strategy/collector market gates. Calendar sources are listed in `app/data/nse_cash_calendar.json`; maintain this small reference as new exchange calendars are published. Saved broker dates continue to augment it. Compact cache format 2 replaces the old format on the next existing-worker pass without waiting for its old five-minute checkpoint.
+
+Cards now show the completed session and saved-data coverage counts. An exact ticker search gives its saved close/prior high or a specific reason: universe exclusion, missing latest candle, incomplete/invalid history or the RS filter. Only one compact cached symbol summary is projected; no GET scans candles, imports history or reads execution data. An unchanged version check still returns before diagnostic/summary projection. Summary metadata hashes invalidate the response when coverage changes even if the result remains empty.
+
+Local universe evidence (not a claim about today's official membership): `DIVISLAB`, `HCLTECH`, `HAL`, `SONACOMS`, `AUROPHARMA` and `GLENMARK` are in the saved Nifty 500 list; `ICIL` is absent. The hosted database was unavailable to this investigation, so actual current candle eligibility for those examples was not verified. Saved histories must genuinely cover each required session before the 52-week scanner can qualify them. No broker downloads are added.
+
+Correction verification: 239 full-suite Python checks and 264 frontend checks passed, with a successful production build. Synthetic browser checks confirmed coverage/exclusion text in Dark/Cream/White at 1440/390 pixels and zero Terminal requests during 35 seconds hidden. See [coverage checks](high-breakout-coverage-checks.json). The Main full Python suite was not run.

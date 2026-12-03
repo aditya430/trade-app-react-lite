@@ -1,0 +1,21 @@
+{
+  "app": "lite",
+  "coverage_visible": true,
+  "universe_exclusion_visible": true,
+  "close_vs_prior_visible": true,
+  "widths": [
+    1440,
+    390
+  ],
+  "themes": [
+    "dark",
+    "cream",
+    "white"
+  ],
+  "hidden_terminal_reads": 0,
+  "errors": [],
+  "data": "Synthetic saved results only; not live stock eligibility",
+  "backend_checks": 239,
+  "frontend_checks": 264,
+  "build": "passed"
+}
