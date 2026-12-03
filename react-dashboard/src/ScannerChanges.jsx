@@ -11,15 +11,15 @@ export function useScannerChanges(config,user){
   return watchlistChanges(typeof localStorage==='undefined'?null:localStorage,user,['scanner',scope],{source:{id:config.source},source_at:observedAt,status:config.status||'ok',members});
  },[user,scope,observedAt,config?.status,config?.changes,signature]);
  if(!config)return null;
- return {scope,comparison,newSymbols:comparison?.new_symbols||[],droppedSymbols:comparison?.dropped_symbols||[],
+ return {scope,comparison,incomplete:config.status==='partial'||config.incomplete===true,newSymbols:comparison?.new_symbols||[],droppedSymbols:comparison?.dropped_symbols||[],
   focus:choice.scope===scope?choice.focus:null,choose:focus=>setChoice({scope,focus}),clear:()=>setChoice({scope,focus:null}),onChoose:config.onChoose};
 }
 export function ScannerChangesControls({activity}){
  if(!activity)return null;
  return <div className="scannerChangesControls scannerMetaLine" role="group" aria-label="Scanner watchlist changes">
-  <button type="button" className="activityCount" aria-pressed={activity.focus==='new'} onClick={()=>activity.choose('new')}><b className="positive">{activity.newSymbols.length}</b> new</button>
-  <button type="button" className="activityCount" aria-pressed={activity.focus==='dropped'} onClick={()=>activity.choose('dropped')}><b className="negative">{activity.droppedSymbols.length}</b> dropped</button>
-  <span>{activity.comparison?`Watchlist vs ${observed(activity.comparison.baseline_at)}`:'Watchlist comparison starts after the first complete saved list'}</span>
+  <button type="button" className="activityCount" disabled={activity.incomplete} aria-pressed={activity.focus==='new'} onClick={()=>activity.choose('new')}><b className="positive">{activity.incomplete?'—':activity.newSymbols.length}</b> new</button>
+  <button type="button" className="activityCount" disabled={activity.incomplete} aria-pressed={activity.focus==='dropped'} onClick={()=>activity.choose('dropped')}><b className="negative">{activity.incomplete?'—':activity.droppedSymbols.length}</b> dropped</button>
+  <span>{activity.comparison?`Watchlist vs ${observed(activity.comparison.baseline_at)}`:activity.incomplete?'Incomplete refresh · change comparison paused':'Watchlist comparison starts after the first complete saved list'}</span>
   {activity.focus&&<button type="button" onClick={activity.clear}>Clear highlight</button>}
  </div>;
 }

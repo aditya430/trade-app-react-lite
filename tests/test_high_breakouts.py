@@ -153,7 +153,9 @@ def test_unfinished_today_and_future_candles_are_excluded(saved, monkeypatch):
     with SessionLocal.begin() as db:
         add(db, saved, date(2027, 1, 4), top=1000, close=999)
     high.prepare(NOW.replace(hour=10))
-    assert all(not rows for rows in results().values())
+    assert results()['athBreakout'][0]['High status'] == 'Near ATH'
+    assert all(not rows or rows[0]["High status"].startswith("Near ") for rows in results().values())
+    assert all(not rows or rows[0]["Scan date"] == "2026-12-02" and rows[0]["Breakout date"] is None for rows in results().values())
     refresh(monkeypatch, NOW)
     assert len(results()["athBreakout"]) == 1
     assert results()["athBreakout"][0]["Prior saved high"] == 100
@@ -397,3 +399,83 @@ def test_exact_stock_search_shows_close_prior_high_and_rs_filter(saved):
 def test_unknown_calendar_year_cannot_claim_complete_52_week_history():
     value = {"history_count": 260, "history_through": "2027-12-03", "close": 110, "year_ready": True, "year_high": 100}
     assert high.eligibility(value, "high52Breakout", date(2027, 12, 3), False) == "calendar_unavailable"
+
+
+@pytest.mark.parametrize(
+    "close,top,tag",
+    [
+        (110, 115, "Breakout"),
+        (100, 100, "Near"),
+        (97, 100, "Near"),
+        (96.99, 100, None),
+        (99, 105, None),
+        (100, 103, "Near"),
+        (100, 104, None),
+    ],
+)
+def test_near_high_threshold_and_latest_wick_are_explicit(saved, close, top, tag):
+    with SessionLocal.begin() as db:
+        row = db.get(QueryableCandle, (saved, "day", datetime.combine(NOW.date(), time(9, 15), IST)))
+        row.open = close
+        row.close = close
+        row.low = close - 1
+        row.high = top
+    high.prepare(NOW)
+    for identity, rows in results().items():
+        if tag is None:
+            assert rows == []
+        else:
+            row = rows[0]
+            expected = "Breakout" if tag == "Breakout" else "Near 52W" if identity == "high52Breakout" else "Near ATH"
+            assert row["High status"] == expected
+            assert row["Scan date"] == str(NOW.date())
+            assert row["Breakout date"] == (str(NOW.date()) if tag == "Breakout" else None)
+            assert row["Screening high"] == (100 if tag == "Breakout" else max(100, top))
+
+
+def test_new_near_rule_reuses_compact_cache_without_reaggregating_history(saved, monkeypatch):
+    high.prepare(NOW)
+    with SessionLocal.begin() as db:
+        row = db.get(AppRuntimeState, high.STATE)
+        row.payload = {**row.payload, "rules_version": high.RULE_VERSION - 1}
+    queries = []
+
+    def capture(conn, cursor, statement, *args):
+        queries.append(statement)
+
+    with SessionLocal() as db:
+        bind = db.get_bind()
+    event.listen(bind, "before_cursor_execute", capture)
+    try:
+        assert refresh(monkeypatch, NOW + timedelta(seconds=30))
+    finally:
+        event.remove(bind, "before_cursor_execute", capture)
+    assert not any("WITH daily AS" in q for q in queries)
+
+
+def test_near_state_reaches_public_card_and_missing_history_still_cannot_qualify(saved):
+    from app.services import terminal_boards
+
+    with SessionLocal.begin() as db:
+        row = db.get(QueryableCandle, (saved, "day", datetime.combine(NOW.date(), time(9, 15), IST)))
+        row.open = 98
+        row.close = 98
+        row.low = 97
+        row.high = 100
+    high.prepare(NOW)
+    user = {"id": 93782, "is_admin": False, "scanner_permissions": []}
+    for identity in high.IDS:
+        card = terminal_boards.board(user, "cash", source=identity)["cards"][0]
+        assert card["rows"][0]["watchlist"]["High status"].startswith("Near ")
+        assert card["rows"][0]["watchlist"]["Scan date"] == str(NOW.date())
+        assert "1 within 3%" in card["coverage_message"]
+
+
+@pytest.mark.parametrize("bad_high",[float("nan"),0.0])
+def test_invalid_current_high_does_not_poison_compact_cache(saved,bad_high):
+    with SessionLocal.begin() as db:
+        row=db.get(QueryableCandle,(saved,"day",datetime.combine(NOW.date(),time(9,15),IST)))
+        row.high=bad_high
+    assert high.prepare(NOW)
+    assert all(not rows for rows in results().values())
+    assert state(saved)["summary"]["current_high"] is None

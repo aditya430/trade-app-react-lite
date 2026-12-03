@@ -8,8 +8,9 @@ from datetime import time as day_time
 from sqlalchemy import select, text
 
 from app.db import SessionLocal
-from app.models import AppRuntimeState
+from app.models import AppRuntimeState, StrategyReadModel
 
+from .cash_analysis_calendar import build as build_calendar
 from .market_data_store import IST
 
 RULES = dict(
@@ -84,21 +85,60 @@ def pattern(rows, rating):
     return None
 
 
+def screen(rows, rating):
+    """Keep forming candidates and the first confirmed daily flag breakout.
+
+    Previous-session price-pattern checks use the current saved RS >= 60 gate;
+    this does not claim a historical RS value or introduce an execution signal.
+    """
+    found = pattern(rows[-61:], rating)
+    if found:
+        return {**found, "Flag status": "Forming flag", "Breakout date": None, "Flag as of": rows[-1]["date"]}
+    if len(rows) < 46:
+        return None
+    previous = pattern(rows[-62:-1], rating)
+    last = rows[-1]
+    if previous is None or any(
+        isinstance(last.get(key), bool)
+        or not isinstance(last.get(key), (int, float))
+        or not math.isfinite(last[key])
+        or last[key] <= 0
+        for key in ("high", "low", "close")
+    ):
+        return None
+    if (
+        not last["low"] <= last["close"] <= last["high"]
+        or last["date"] <= rows[-2]["date"]
+        or last["close"] <= previous["Flag high"]
+    ):
+        return None
+    return {
+        **previous,
+        "Flag status": "Flag breakout",
+        "Flag as of": rows[-2]["date"],
+        "Breakout date": last["date"],
+        "Breakout close": last["close"],
+        "Above flag %": (last["close"] / previous["Flag high"] - 1) * 100,
+        "Peak age": previous["Peak age"] + 1,
+        "Data through": last["date"],
+    }
+
+
 def prepare(now=None):
     """One bounded preparation lane, at most once per five minutes/input change.
 
     No broker client, new worker, candle download, trading state or raw-history
-    copy. A batch contains at most 100 symbols × 61 existing bars.
+    copy. A batch contains at most 100 symbols × 62 existing bars.
     """
     global _SOURCE, _NEXT
     from .cash_daily_history import LIVE_HISTORY
     from .market_hours import saved_exchange_holidays
     from .screener_terminal import passive_instruments, rs_record
-    from .terminal_research import completed_session
     from .terminal_universes import constituents
 
     now = now or datetime.now(IST)
-    cutoff = completed_session(now.astimezone(IST), saved_exchange_holidays())
+    calendar = build_calendar(saved_exchange_holidays())
+    cutoff = calendar.completed(now)
     try:
         history_version = LIVE_HISTORY.stat().st_mtime_ns
     except OSError:
@@ -111,6 +151,11 @@ def prepare(now=None):
         if signature == _SOURCE and time.monotonic() < _NEXT:
             return False
         snapshot = db.scalar(select(AppRuntimeState.payload).where(AppRuntimeState.key == ref.key)) or {}
+        previous = db.execute(
+            select(
+                StrategyReadModel.watchlist_rows, StrategyReadModel.metadata_json, StrategyReadModel.source_at
+            ).where(StrategyReadModel.strategy_id == "flagPole")
+        ).first()
     ratings = snapshot.get("ratings") or {}
     if not ratings:
         return False
@@ -120,18 +165,29 @@ def prepare(now=None):
     _SOURCE = signature
     symbols, _ = constituents("nifty500")
     cash, _, _ = passive_instruments()
-    wanted = {
-        symbol: cash[symbol]["instrument_key"]
+    eligible = {
+        symbol
         for symbol in symbols
-        if symbol in cash
-        and isinstance(ratings.get(symbol), (int, float))
+        if isinstance(ratings.get(symbol), (int, float))
         and not isinstance(ratings.get(symbol), bool)
         and 60 <= ratings[symbol] <= 99
     }
+    wanted = {symbol: cash[symbol]["instrument_key"] for symbol in eligible if symbol in cash}
     end = datetime.combine(cutoff + timedelta(days=1), day_time.min, IST)
     first = end - timedelta(days=150)
     matches = []
     prepared = 0
+    pending = {symbol: "cash instrument mapping missing" for symbol in eligible if symbol not in cash}
+    previous_rows = previous.watchlist_rows if previous else []
+    for row in previous_rows:
+        symbol = row.get("symbol")
+        if symbol in symbols and (
+            not isinstance(ratings.get(symbol), (int, float))
+            or isinstance(ratings.get(symbol), bool)
+            or not 1 <= ratings[symbol] <= 99
+        ):
+            pending[symbol] = "RS rating missing"
+    sessions = [str(day) for day in calendar.sessions(first.date(), cutoff + timedelta(days=1))]
     items = list(wanted.items())
     for offset in range(0, len(items), 100):
         batch = items[offset : offset + 100]
@@ -140,10 +196,14 @@ def prepare(now=None):
             rows = db.execute(
                 text("""SELECT k.key,c.bar_time,c.high,c.low,c.close
                 FROM unnest(CAST(:keys AS text[])) k(key)
-                CROSS JOIN LATERAL (SELECT bar_time,high,low,close FROM queryable_candles
+                CROSS JOIN LATERAL (SELECT DISTINCT ON ((bar_time AT TIME ZONE 'Asia/Kolkata')::date)
+                    bar_time,high,low,close FROM queryable_candles
                     WHERE instrument_key=k.key AND interval='day' AND bar_time>=:first AND bar_time<:last
-                    ORDER BY bar_time DESC LIMIT 61) c ORDER BY k.key,c.bar_time"""),
-                {"keys": list(by_key), "first": first, "last": end},
+                      AND (bar_time AT TIME ZONE 'Asia/Kolkata')::date=ANY(CAST(:sessions AS date[]))
+                    ORDER BY (bar_time AT TIME ZONE 'Asia/Kolkata')::date DESC,
+                        observed_at DESC,received_at DESC,source_event_id DESC
+                    LIMIT 62) c ORDER BY k.key,c.bar_time"""),
+                {"keys": list(by_key), "first": first, "last": end, "sessions": sessions},
             ).all()
         grouped = {}
         for row in rows:
@@ -156,12 +216,21 @@ def prepare(now=None):
                     "close": float(row.close),
                 }
             )
-        for key, bars in grouped.items():
+        for key, symbol in by_key.items():
+            bars = grouped.get(key, [])
             if not bars or bars[-1]["date"] != cutoff.isoformat():
+                pending[symbol] = "latest completed daily candle missing"
+                continue
+            if len(bars) < 45 or [bar["date"] for bar in bars] != sessions[-len(bars) :]:
+                pending[symbol] = "daily history incomplete"
+                continue
+            if any(
+                not math.isfinite(bar[field]) or bar[field] <= 0 for bar in bars for field in ("high", "low", "close")
+            ) or any(not bar["low"] <= bar["close"] <= bar["high"] for bar in bars):
+                pending[symbol] = "daily OHLC invalid"
                 continue
             prepared += 1
-            symbol = by_key[key]
-            found = pattern(bars, ratings[symbol])
+            found = screen(bars, ratings[symbol])
             if found:
                 matches.append(
                     {
@@ -174,22 +243,37 @@ def prepare(now=None):
                     }
                 )
     # An absent/failed data source must not erase a previous prepared list.
-    if wanted and not prepared:
+    if wanted and not prepared and not previous:
         return False
     matches.sort(key=lambda r: (-r["rs_rating"], r["Pullback %"], r["symbol"]))
     from .strategy_read_models import publish
 
+    rs_current = snapshot.get("as_of") == str(cutoff)
+    complete = not pending and rs_current
+    retained = not complete and bool(previous_rows)
+    diagnostics = {
+        "as_of": str(cutoff),
+        "rs_as_of": snapshot.get("as_of"),
+        "complete": complete,
+        "retained_previous": retained,
+        "evaluated": prepared,
+        "eligible": len(eligible),
+        "current_candidates": len(matches),
+        "pending_count": len(pending),
+        "pending": dict(sorted(pending.items())[:5]),
+    }
     publish(
         "flagPole",
         {
-            "status": "ok",
-            "watchlist": matches,
-            "source_at": now.isoformat(),
+            "status": "ok" if complete else "partial",
+            "watchlist": previous_rows if retained else matches,
+            "source_at": previous.source_at.isoformat() if retained else now.isoformat(),
             "updated_at": now.isoformat(),
-            "as_of": str(cutoff),
+            "as_of": (previous.metadata_json or {}).get("as_of") if retained else str(cutoff),
             "rs_as_of": snapshot.get("as_of"),
             "rules": RULES,
             "symbols_prepared": prepared,
+            "screener_diagnostics": diagnostics,
         },
     )
     _SOURCE = signature

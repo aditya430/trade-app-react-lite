@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "fields": {
     "rs_rating": {
       "key": "rs_rating",
@@ -583,9 +583,15 @@
       ]
     },
     "flagPole": {
-      "description": "Pole rises at least 25% from the prior 40-session low into a high 4\u201320 completed sessions ago. The entire pullback stays within 12% of that high; RS is at least 60. Saved daily candles only.",
+      "description": "Pole rises at least 25% from the prior 40-session low into a high 4\u201320 completed sessions ago. The entire pullback stays within 12% of that high; RS is at least 60. Saved daily candles only. Numerical candidates only; the rules do not confirm the visual shape of a classic flag. Includes a Flag breakout only when the previous completed session price pattern qualified and the latest daily close finishes above its high, with current saved RS at least 60.",
       "columns": [
         "rs_rating",
+        {
+          "key": "watchlist:Flag status",
+          "label": "State",
+          "badge": true,
+          "help": "Forming flag meets the saved consolidation rules. Flag breakout closed above the previous completed session's qualifying flag high. These are analytical candidates."
+        },
         "price",
         {
           "key": "watchlist:Pole gain %",
@@ -641,24 +647,51 @@
           "key": "watchlist:Data through",
           "label": "Data through",
           "numeric": false
+        },
+        {
+          "key": "watchlist:Flag as of",
+          "label": "Flag as of"
+        },
+        {
+          "key": "watchlist:Breakout date",
+          "label": "Breakout date"
+        },
+        {
+          "key": "watchlist:Breakout close",
+          "label": "Breakout close",
+          "numeric": true,
+          "decimals": 2
+        },
+        {
+          "key": "watchlist:Above flag %",
+          "label": "Above flag %",
+          "numeric": true,
+          "decimals": 2,
+          "percent": true
         }
       ]
     },
     "high52Breakout": {
-      "description": "Confirmed daily close above the prior 52-calendar-week high, with complete saved session coverage. The breakout candle is excluded from the prior level.",
-      "note": "Confirmed daily close \u00b7 full prior 52-week window required.",
+      "description": "Confirmed daily close above the prior 52-week high, or a completed close within 3% below the recorded 52-week high. Coverage requirements are unchanged.",
+      "note": "Completed daily close \u00b7 within 3% = Near 52W. Full prior 52-week window required.",
       "columns": [
         "rs_rating",
+        {
+          "key": "watchlist:High status",
+          "label": "State",
+          "badge": true,
+          "help": "Breakout = confirmed close above the prior high. Near 52W = completed close within 3% below the saved high."
+        },
         "price",
         {
-          "key": "watchlist:Prior 52-week high",
-          "label": "Prior 52-week high",
+          "key": "watchlist:Screening high",
+          "label": "Reference high",
           "numeric": true,
           "decimals": 2
         },
         {
           "key": "watchlist:Above high %",
-          "label": "Above high %",
+          "label": "From high %",
           "numeric": true,
           "decimals": 2,
           "percent": true,
@@ -669,11 +702,17 @@
           "label": "High date"
         },
         {
-          "key": "watchlist:Breakout date",
-          "label": "Breakout date"
+          "key": "watchlist:Scan date",
+          "label": "Scan date"
         }
       ],
       "details": [
+        {
+          "key": "watchlist:Prior 52-week high",
+          "label": "Prior 52-week high",
+          "numeric": true,
+          "decimals": 2
+        },
         {
           "key": "watchlist:Window start",
           "label": "Window start"
@@ -695,20 +734,26 @@
       ]
     },
     "athBreakout": {
-      "description": "Confirmed daily close above the maximum high in all saved daily history; lifetime coverage is unverified.",
-      "note": "Saved history only \u00b7 lifetime ATH is unverified. Coverage is shown for each stock.",
+      "description": "Confirmed daily close above the prior saved-history high, or a completed close within 3% below the recorded saved-history high. Coverage requirements are unchanged.",
+      "note": "Completed daily close \u00b7 within 3% = Near ATH. Saved history only \u00b7 lifetime ATH is unverified. Coverage is shown for each stock.",
       "columns": [
         "rs_rating",
+        {
+          "key": "watchlist:High status",
+          "label": "State",
+          "badge": true,
+          "help": "Breakout = confirmed close above the prior high. Near ATH = completed close within 3% below the saved high."
+        },
         "price",
         {
-          "key": "watchlist:Prior saved high",
-          "label": "Prior saved high",
+          "key": "watchlist:Screening high",
+          "label": "Reference high",
           "numeric": true,
           "decimals": 2
         },
         {
           "key": "watchlist:Above high %",
-          "label": "Above high %",
+          "label": "From high %",
           "numeric": true,
           "decimals": 2,
           "percent": true,
@@ -719,8 +764,8 @@
           "label": "High date"
         },
         {
-          "key": "watchlist:Breakout date",
-          "label": "Breakout date"
+          "key": "watchlist:Scan date",
+          "label": "Scan date"
         },
         {
           "key": "watchlist:History from",
@@ -734,6 +779,12 @@
         }
       ],
       "details": [
+        {
+          "key": "watchlist:Prior saved high",
+          "label": "Prior saved high",
+          "numeric": true,
+          "decimals": 2
+        },
         {
           "key": "watchlist:Window start",
           "label": "Window start"

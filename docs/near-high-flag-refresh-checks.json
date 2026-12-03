@@ -1,0 +1,34 @@
+{
+  "app": "lite",
+  "near_52w_badge": true,
+  "near_ath_badge": true,
+  "breakout_badge": true,
+  "partial_refresh_keeps_saved_membership": true,
+  "partial_comparison_disabled": true,
+  "single_chart": true,
+  "widths": [
+    1440,
+    390
+  ],
+  "themes": [
+    "dark",
+    "cream",
+    "white"
+  ],
+  "hidden_seconds": 70,
+  "hidden_terminal_reads": 0,
+  "errors": [],
+  "data": "Synthetic saved snapshots only; no hosted ticker eligibility verified",
+  "backend_checks": 258,
+  "frontend_checks": 264,
+  "build": "passed",
+  "final_tags": {
+    "flag_breakout_badge": true,
+    "forming_flag_badge": true,
+    "near_52w_badge": true,
+    "near_ath_badge": true,
+    "breakout_badge": true,
+    "errors": []
+  },
+  "additional_high_checks": 33
+}

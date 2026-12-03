@@ -13,9 +13,11 @@ from tests.test_lite import login
 
 
 def candles(age=10,count=75):
+    from app.services.cash_analysis_calendar import build
+    calendar=build()
     day=datetime(2026,12,2).date();days=[]
     while len(days)<count:
-        if day.weekday()<5:days.append(day.isoformat())
+        if calendar.session(day):days.append(day.isoformat())
         day-=timedelta(days=1)
     rows=[{'date':day,'high':105.,'low':100.,'close':103.} for day in reversed(days)]
     at=len(rows)-1-age
@@ -130,3 +132,202 @@ def test_flag_is_prepared_from_saved_bars_and_terminal_never_runs_scan(client,mo
             db.execute(delete(QueryableCandle).where(QueryableCandle.instrument_key==key))
             db.execute(delete(AppRuntimeState).where(AppRuntimeState.key==rs_key))
             db.execute(delete(StrategyReadModel).where(StrategyReadModel.strategy_id=='flagPole'))
+
+
+@pytest.fixture
+def flag_inputs(monkeypatch):
+    from app.services import flag_pole as flag
+    from app.services import screener_terminal as terminal
+    from app.services import terminal_universes
+
+    now = datetime(2026, 12, 3, 10, tzinfo=ZoneInfo("Asia/Kolkata"))
+    names = ("APOLLOHOSP", "PNB")
+    keys = {s: "NSE_EQ|FLAG_" + uuid4().hex for s in names}
+    rs_key = "flag-test-rs:" + uuid4().hex
+    monkeypatch.setattr(flag, "_SOURCE", None)
+    monkeypatch.setattr(flag, "_NEXT", 0)
+    monkeypatch.setattr(terminal, "rs_record", lambda db: SimpleNamespace(key=rs_key, updated_at=now))
+    monkeypatch.setattr(
+        terminal, "passive_instruments", lambda: ({s: {"instrument_key": k} for s, k in keys.items()}, {}, {})
+    )
+    monkeypatch.setattr(terminal_universes, "constituents", lambda universe: (names, universe))
+    from app.services import terminal_boards
+    monkeypatch.setattr(terminal_boards, "constituents", lambda universe: (names, universe))
+    with SessionLocal.begin() as db:
+        db.execute(delete(StrategyReadModel).where(StrategyReadModel.strategy_id == "flagPole"))
+        db.add(AppRuntimeState(key=rs_key, payload={"as_of": "2026-12-02", "ratings": {s: 70 for s in names}}))
+        for key in keys.values():
+            for row in candles():
+                db.add(
+                    QueryableCandle(
+                        instrument_key=key,
+                        interval="day",
+                        bar_time=datetime.fromisoformat(row["date"]).replace(hour=9, minute=15, tzinfo=now.tzinfo),
+                        open=row["close"],
+                        high=row["high"],
+                        low=row["low"],
+                        close=row["close"],
+                        origin="test",
+                        source_event_id=uuid4().hex,
+                        fingerprint=uuid4().hex,
+                        observed_at=now,
+                        received_at=now,
+                    )
+                )
+    yield now, keys, rs_key
+    with SessionLocal.begin() as db:
+        db.execute(delete(QueryableCandle).where(QueryableCandle.instrument_key.in_(list(keys.values()))))
+        db.execute(delete(AppRuntimeState).where(AppRuntimeState.key == rs_key))
+        db.execute(delete(StrategyReadModel).where(StrategyReadModel.strategy_id == "flagPole"))
+
+
+def flag_rows():
+    with SessionLocal() as db:
+        row = db.get(StrategyReadModel, "flagPole")
+        return row.watchlist_rows, row.metadata_json, row.source_at
+
+
+def test_midnight_and_market_open_daily_duplicates_do_not_drop_a_stock(flag_inputs):
+    from app.services import flag_pole as flag
+
+    now, keys, _ = flag_inputs
+    with SessionLocal.begin() as db:
+        duplicate = candles()[-5]
+        db.add(
+            QueryableCandle(
+                instrument_key=keys["APOLLOHOSP"],
+                interval="day",
+                bar_time=datetime.fromisoformat(duplicate["date"]).replace(tzinfo=now.tzinfo),
+                open=duplicate["close"],
+                high=500,
+                low=duplicate["low"],
+                close=duplicate["close"],
+                origin="test",
+                source_event_id=uuid4().hex,
+                fingerprint=uuid4().hex,
+                observed_at=now - timedelta(minutes=1),
+                received_at=now - timedelta(minutes=1),
+            )
+        )
+    assert flag.prepare(now)
+    rows, metadata, _ = flag_rows()
+    assert {r["symbol"] for r in rows} == set(keys)
+    assert metadata["status"] == "ok"
+
+
+def test_partial_after_close_refresh_preserves_complete_watchlist_without_false_drops(flag_inputs, monkeypatch):
+    from app.services import flag_pole as flag
+    from app.services import terminal_boards
+
+    now, keys, rs_key = flag_inputs
+    assert flag.prepare(now)
+    initial, _, source = flag_rows()
+    later = now.replace(hour=17, minute=23)
+    with SessionLocal.begin() as db:
+        db.get(AppRuntimeState, rs_key).payload = {"as_of": "2026-12-03", "ratings": {s: 70 for s in keys}}
+        db.add(
+            QueryableCandle(
+                instrument_key=keys["PNB"],
+                interval="day",
+                bar_time=later.replace(hour=9, minute=15),
+                open=120,
+                high=123,
+                low=112,
+                close=120,
+                origin="test",
+                source_event_id=uuid4().hex,
+                fingerprint=uuid4().hex,
+                observed_at=later,
+                received_at=later,
+            )
+        )
+    monkeypatch.setattr(flag, "_NEXT", 0)
+    assert flag.prepare(later)
+    rows, metadata, current_source = flag_rows()
+    assert rows == initial and current_source == source
+    assert metadata["status"] == "partial"
+    assert metadata["screener_diagnostics"]["current_candidates"] == 1
+    card = terminal_boards.board({"id": 123, "is_admin": False, "scanner_permissions": []}, "cash", source="flagPole")[
+        "cards"
+    ][0]
+    assert card["status"] == "partial"
+    assert "APOLLOHOSP" in card["coverage_message"]
+    assert "last complete" in card["coverage_message"].lower()
+    # A later completed refresh can replace it normally.
+    with SessionLocal.begin() as db:
+        db.add(
+            QueryableCandle(
+                instrument_key=keys["APOLLOHOSP"],
+                interval="day",
+                bar_time=later.replace(hour=9, minute=15),
+                open=120,
+                high=123,
+                low=112,
+                close=120,
+                origin="test",
+                source_event_id=uuid4().hex,
+                fingerprint=uuid4().hex,
+                observed_at=later,
+                received_at=later,
+            )
+        )
+    monkeypatch.setattr(flag, "_NEXT", 0)
+    assert flag.prepare(later + timedelta(minutes=6))
+    rows, metadata, _ = flag_rows()
+    assert len(rows) == 2 and metadata["status"] == "ok"
+    assert metadata["as_of"] == "2026-12-03"
+
+
+@pytest.mark.parametrize("close,high,expected",[(126,128,"Flag breakout"),(125,128,None),(124,128,None),(120,123,"Forming flag")])
+def test_forming_and_confirmed_flag_breakout_states(close,high,expected):
+    from app.services.flag_pole import screen
+    rows=candles()
+    # Append a completed breakout session after the established flag.
+    day=datetime.fromisoformat(rows[-1]["date"])+timedelta(days=1)
+    rows.append({"date":day.date().isoformat(),"high":high,"low":119.,"close":close})
+    value=screen(rows,70)
+    assert (value or {}).get("Flag status")==expected
+    if expected=="Flag breakout":
+        assert value["Flag as of"]==rows[-2]["date"]
+        assert value["Breakout date"]==rows[-1]["date"]
+        assert value["Flag high"]==125 and value["Breakout close"]==126
+    assert screen(rows,59) is None
+
+
+def test_flag_breakout_needs_qualifying_previous_pattern_and_invalid_bars_fail():
+    from app.services.flag_pole import screen
+    rows=candles()
+    rows[-5]["low"]=108  # Prior flag exceeded the 12% pullback limit.
+    rows.append({"date":"2026-12-03","high":128.,"low":119.,"close":126.})
+    assert screen(rows,90) is None
+    rows=candles()
+    rows.append({"date":"2026-12-03","high":125.,"low":119.,"close":126.})
+    assert screen(rows,90) is None
+
+
+@pytest.mark.parametrize("prior_age",[4,20])
+def test_breakout_keeps_the_full_previous_flag_age_window(prior_age):
+    from app.services.flag_pole import screen
+    rows=candles(age=prior_age,count=61)
+    rows.append({"date":"2026-12-03","high":128.,"low":119.,"close":126.})
+    value=screen(rows,70)
+    assert value["Flag status"]=="Flag breakout"
+    assert value["Peak age"]==prior_age+1
+
+
+def test_prepared_breakout_badge_survives_public_card_projection(flag_inputs):
+    from app.services import flag_pole as flag,terminal_boards
+    now,keys,rs_key=flag_inputs
+    later=now.replace(hour=17,minute=23)
+    with SessionLocal.begin() as db:
+        db.get(AppRuntimeState,rs_key).payload={"as_of":"2026-12-03","ratings":{s:70 for s in keys}}
+        for symbol,key in keys.items():
+            breakout=symbol=="APOLLOHOSP"
+            db.add(QueryableCandle(instrument_key=key,interval="day",bar_time=later.replace(hour=9,minute=15),
+                open=120,high=128 if breakout else 123,low=119 if breakout else 112,close=126 if breakout else 120,
+                origin="test",source_event_id=uuid4().hex,fingerprint=uuid4().hex,observed_at=later,received_at=later))
+    assert flag.prepare(later)
+    card=terminal_boards.board({"id":123,"is_admin":False,"scanner_permissions":[]},"cash",source="flagPole")["cards"][0]
+    assert card["status"]=="ok"
+    states={r["symbol"]:r["watchlist"]["Flag status"] for r in card["rows"]}
+    assert states=={"APOLLOHOSP":"Flag breakout","PNB":"Forming flag"}

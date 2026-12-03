@@ -114,7 +114,7 @@ def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,min
         high_stamp=db.scalar(select(AppRuntimeState.updated_at).where(AppRuntimeState.key==highs.STATE)) if query.strip() and high_ids else None
         representation=['patterns-v7',SCHEMA_VERSION,ids,source,query,sorted(offsets.items()),sorted(sizes.items()),limit,minimum_rs,rs_above,universe,universe_version,
             int(datetime.now(timezone.utc).timestamp()//300),
-            [(key,row.versions.get('watchlist_rows'),row.versions.get('metadata_json') if key=='futuresMomentum' or key in highs.IDS else None,str(row.source_at)) for key,row in sorted(saved.items())],
+            [(key,row.versions.get('watchlist_rows'),row.versions.get('metadata_json') if key in ('futuresMomentum','flagPole') or key in highs.IDS else None,str(row.source_at)) for key,row in sorted(saved.items())],
             sorted((key,str(stamp)) for key,stamp in full_stamps.items()),
             [rs.key,str(rs.updated_at)] if rs else None,str(high_stamp)]
         token=hashlib.sha256(json.dumps(representation).encode()).hexdigest()[:32]
@@ -123,8 +123,9 @@ def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,min
         ratings={symbol:value for symbol,raw in ((snapshot or {}).get('ratings') or {}).items()
             if (value:=terminal.number(raw)) is not None and 1<=value<=99}
         as_of=(snapshot or {}).get('as_of')
+        diagnostic_ids=high_ids+(['flagPole'] if 'flagPole' in keys else [])
         high_diagnostics={row.strategy_id:row.diagnostics for row in db.execute(select(StrategyReadModel.strategy_id,
-            StrategyReadModel.metadata_json['screener_diagnostics'].label('diagnostics')).where(StrategyReadModel.strategy_id.in_(high_ids)))} if high_ids else {}
+            StrategyReadModel.metadata_json['screener_diagnostics'].label('diagnostics')).where(StrategyReadModel.strategy_id.in_(diagnostic_ids)))} if diagnostic_ids else {}
         high_inspections=highs.inspect_saved(db,query,high_ids,symbols,LABELS[universe],ratings,minimum_rs,rs_above) if query.strip() and high_ids else {}
         singles=[row['id'] for row in definitions if row['id']!='momentumLeaders']
         lists,totals,memberships=terminal.card_pages(db,singles,query,offsets,limit,sizes,symbols,public_fields(vcp='vcp' in singles),
@@ -164,6 +165,16 @@ def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,min
                 cards[-1]['coverage_message']=highs.coverage_message(key,high_diagnostics.get(key))
                 cards[-1]['inspection_message']=high_inspections.get(key)
                 if not total:cards[-1]['reason']=high_inspections.get(key) or highs.empty_reason(key,high_diagnostics.get(key))
+            if key=='flagPole' and (diagnostics:=high_diagnostics.get(key)):
+                pending=diagnostics.get('pending') or {}
+                if not diagnostics.get('complete'):
+                    cards[-1]['status']='partial'
+                    sample=', '.join(sorted(pending)[:5])
+                    cards[-1]['coverage_message']=(f"Incomplete refresh for {diagnostics['as_of']}: {diagnostics['evaluated']}/{diagnostics['eligible']} stocks evaluated. "
+                        + (f"Awaiting saved data: {sample}{'…' if diagnostics.get('pending_count',len(pending))>len(pending) else ''}. " if pending else '')
+                        + (f"RS as of {diagnostics.get('rs_as_of') or 'unavailable'}. " if diagnostics.get('rs_as_of')!=diagnostics['as_of'] else '')
+                        + ('Showing the last complete saved list. ' if diagnostics.get('retained_previous') else 'Showing available candidates only. ')
+                        + 'New/Dropped comparison paused until the refresh is complete.')
     if any(card['rows'] for card in cards):
         from .terminal_research import completed_session
         from .market_hours import saved_exchange_holidays

@@ -22,11 +22,13 @@ STATE = "terminal:high-breakouts:v1"
 _NEXT = 0
 _CUTOFF = None
 CACHE_VERSION = 2
+RULE_VERSION = 2
+NEAR_HIGH_PCT = 3
 
 # The existing (instrument_key, interval, updated_at) index makes unchanged
 # instruments cheap. A correction/backfill at an old date forces a full rebuild.
 REVISIONS = text("""
-    SELECT k.key, v.updated_at, c.first_changed, latest.bar_time AS latest_bar
+    SELECT k.key, v.updated_at, c.first_changed, latest.bar_time AS latest_bar, today.high AS current_high
     FROM jsonb_to_recordset(CAST(:items AS jsonb)) k(key text, revision timestamptz)
     LEFT JOIN LATERAL (
         SELECT updated_at FROM queryable_candles
@@ -38,6 +40,11 @@ REVISIONS = text("""
         WHERE instrument_key=k.key AND interval='day' AND bar_time<:end
         ORDER BY bar_time DESC LIMIT 1
     ) latest ON true
+    LEFT JOIN LATERAL (
+        SELECT high FROM queryable_candles
+        WHERE instrument_key=k.key AND interval='day' AND bar_time>=:current_start AND bar_time<:end
+        ORDER BY observed_at DESC,received_at DESC,source_event_id DESC LIMIT 1
+    ) today ON true
     LEFT JOIN LATERAL (
         SELECT min(bar_time) AS first_changed FROM queryable_candles
         WHERE k.revision IS NOT NULL AND instrument_key=k.key AND interval='day'
@@ -163,7 +170,7 @@ def summarize(db, key, cutoff, sessions, cached, revision, first_changed):
 
 
 def candidate(value, identity, cutoff):
-    """Latest completed close strictly clears a prior high; equality/wicks fail."""
+    """Confirmed close breakout, or within 3% below the saved high."""
     close = value.get("close")
     if (
         value.get("history_through") != str(cutoff)
@@ -178,14 +185,29 @@ def candidate(value, identity, cutoff):
     if not year and (value.get("invalid") or value.get("history_count", 0) < 2):
         return None
     level = value.get("year_high" if year else "prior_high")
-    if not isinstance(level, (int, float)) or not math.isfinite(level) or level <= 0 or close <= level:
+    if not isinstance(level, (int, float)) or not math.isfinite(level) or level <= 0:
+        return None
+    breakout = close > level
+    current_high = value.get("current_high")
+    reference = (
+        level
+        if breakout
+        else max(
+            level, current_high if isinstance(current_high, (int, float)) and math.isfinite(current_high) else level
+        )
+    )
+    boundary = reference * (1 - NEAR_HIGH_PCT / 100)
+    if not breakout and close < boundary and not math.isclose(close, boundary, rel_tol=1e-12):
         return None
     return {
         "price": close,
+        "High status": "Breakout" if breakout else "Near 52W" if year else "Near ATH",
+        "Screening high": reference,
         "Prior 52-week high" if year else "Prior saved high": level,
-        "Above high %": (close / level - 1) * 100,
-        "High date": value.get("year_high_date" if year else "prior_high_date"),
-        "Breakout date": str(cutoff),
+        "Above high %": (close / reference - 1) * 100,
+        "High date": str(cutoff) if reference > level else value.get("year_high_date" if year else "prior_high_date"),
+        "Breakout date": str(cutoff) if breakout else None,
+        "Scan date": str(cutoff),
         "History from": value.get("history_from"),
         "History sessions": value.get("history_count"),
         "Window start": value.get("window_start"),
@@ -212,7 +234,8 @@ def eligibility(value, identity, cutoff, calendar_ready=True):
             return "incomplete_history"
     elif value.get("invalid") or value.get("history_count", 0) < 2:
         return "invalid_history" if value.get("invalid") else "incomplete_history"
-    return "matches" if candidate(value, identity, cutoff) else "below_high"
+    found = candidate(value, identity, cutoff)
+    return ("matches" if found["High status"] == "Breakout" else "near_high") if found else "below_high"
 
 
 def coverage_message(identity, diagnostics):
@@ -222,6 +245,7 @@ def coverage_message(identity, diagnostics):
     return (
         f"Completed session {diagnostics['as_of']} · "
         f"{counts.get('matches', 0)} confirmed close breakouts · "
+        f"{counts.get('near_high', 0)} within 3% of the high · "
         f"{counts.get('missing_history', 0) + counts.get('missing_latest', 0)} missing saved daily data"
         + (f" · {counts.get('incomplete_history', 0)} incomplete histories" if counts.get("incomplete_history") else "")
         + (" · calendar coverage unavailable" if counts.get("calendar_unavailable") else "")
@@ -232,12 +256,11 @@ def empty_reason(identity, diagnostics):
     if not diagnostics:
         return "Waiting for saved daily history to be checked by the existing background worker."
     counts = diagnostics["counts"]
-    if counts.get("matches"):
-        return "Saved breakouts exist; none match the selected index, RS filter and search."
+    if counts.get("matches") or counts.get("near_high"):
+        return "Saved breakout or near-high candidates exist; none match the selected index, RS filter and search."
     label = "52-week high" if identity == "high52Breakout" else "saved-history high"
     return (
-        f"No confirmed daily close above the prior {label} on {diagnostics['as_of']}. "
-        "Intraday highs and closes equal to the prior high do not qualify. "
+        f"No saved close breakout or stock within 3% of the {label} on {diagnostics['as_of']}. "
         "Missing or incomplete history is excluded."
     )
 
@@ -282,13 +305,14 @@ def inspect_saved(db, query, identities, symbols, universe_label, ratings, minim
                 if identity == "high52Breakout"
                 else "at least two saved daily sessions are required"
             ),
-            "below_high": "completed close has not exceeded the prior high",
+            "below_high": "completed close is more than 3% below the saved high",
             "matches": "confirmed close breakout",
+            "near_high": "completed close is within 3% below the saved high",
         }[reason]
-        if reason in ("matches", "below_high") and level:
+        if reason in ("matches", "near_high", "below_high") and level:
             details += f" (close {value['close']:,.2f}; prior high {level:,.2f})"
         rating = ratings.get(symbol)
-        if reason == "matches" and (
+        if reason in ("matches", "near_high") and (
             (minimum_rs and (rating is None or rating < minimum_rs))
             or rs_above is not None
             and (rating is None or rating <= rs_above)
@@ -316,7 +340,7 @@ def prepare(now=None):
         exchange = build_calendar(holidays, get_runtime_state(HOLIDAY_STATE_KEY, {}))
     cutoff = exchange.completed(now)
     calendar = exchange.token()
-    signature = (cutoff, json.dumps(calendar, sort_keys=True))
+    signature = (cutoff, json.dumps(calendar, sort_keys=True), RULE_VERSION)
     if _CUTOFF == signature and time.monotonic() < _NEXT:
         return False
     with SessionLocal.begin() as db:
@@ -329,6 +353,7 @@ def prepare(now=None):
         if (
             checked
             and same_calendar
+            and saved.get("rules_version") == RULE_VERSION
             and saved.get("cutoff") == str(cutoff)
             and 0 <= (now - checked).total_seconds() < 300
         ):
@@ -361,6 +386,7 @@ def prepare(now=None):
                         [{"key": key, "revision": cache.get(key, {}).get("revision")} for _, key in batch]
                     ),
                     "end": datetime.combine(cutoff + timedelta(days=1), day_time.min, IST),
+                    "current_start": datetime.combine(cutoff, day_time.min, IST),
                 },
             ).all()
             by_key = {r.key: r for r in versions}
@@ -377,11 +403,23 @@ def prepare(now=None):
                 else:
                     value = summarize(db, key, cutoff, sessions, old, change.updated_at, change.first_changed)
                     value["latest"] = latest
+                current_high = float(change.current_high) if change.current_high is not None else None
+                value = {
+                    **value,
+                    "summary": {
+                        **value["summary"],
+                        "current_high": current_high
+                        if current_high is not None and math.isfinite(current_high) and current_high > 0
+                        else None,
+                    },
+                }
                 current[key] = value
                 for identity in IDS:
                     reason = eligibility(value["summary"], identity, cutoff, calendar_ready)
                     counts[identity][reason] = counts[identity].get(reason, 0) + 1
-                    found = candidate(value["summary"], identity, cutoff) if reason == "matches" else None
+                    found = (
+                        candidate(value["summary"], identity, cutoff) if reason in ("matches", "near_high") else None
+                    )
                     if found:
                         matches[identity].append(
                             {
@@ -401,7 +439,9 @@ def prepare(now=None):
                     "watchlist": rows,
                     "source_at": source_at,
                     "as_of": str(cutoff),
-                    "basis": "Completed close strictly above the prior high",
+                    "basis": "Completed close breakout or within 3% below the saved high",
+                    "near_high_pct": NEAR_HIGH_PCT,
+                    "rules_version": RULE_VERSION,
                     "saved_history_only": True,
                     "screener_diagnostics": {
                         "as_of": str(cutoff),
@@ -413,6 +453,7 @@ def prepare(now=None):
             )
         payload = {
             "version": CACHE_VERSION,
+            "rules_version": RULE_VERSION,
             "cutoff": str(cutoff),
             "calendar": calendar,
             "calendar_ready": calendar_ready,

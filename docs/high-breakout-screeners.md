@@ -4,13 +4,13 @@ Implemented in Main and Lite on 3 December 2026. These are analytical Terminal s
 
 ## Rules
 
-Both require the **latest completed daily cash close strictly above the prior high**. The breakout candle is excluded from the prior level. Equal closes and wick-only breaks fail. A missing/stale latest completed candle cannot qualify. No extra RS threshold or volume rule is imposed; existing index membership and optional RS filters still apply before counts and pagination.
+Both use the **latest completed daily cash close**. A **Breakout** requires that close strictly above the prior high, excluding the latest candle from that prior level. They also include **Near 52W** / **Near ATH** when the close is 0–3% below the saved high, inclusive. The near reference includes the latest completed candle's high, so a large intraday wick cannot manufacture proximity. Equal closes are near-high candidates, not breakouts. A missing/stale latest completed candle cannot qualify. No extra RS threshold or volume rule is imposed; existing index membership and optional RS filters still apply before counts and pagination.
 
 **52-week High Breakout** uses the previous 52 calendar weeks. Every expected session in that window must have a valid saved candle, using the saved exchange holidays plus the bundled NSE 2025/2026 calendar reference (including Budget and Muhurat sessions and the January 2026 election holiday). A current-year broker calendar cannot make a prior-year holiday look like a data gap. Short histories, real gaps and unknown calendar years remain explicitly unavailable; no synthetic candles are created.
 
 **ATH Breakout** uses the maximum high from **all saved daily history**, with no one-, five- or ten-year truncation. This is a saved-history record, not a claim of verified history from listing. Its card visibly labels lifetime coverage as unverified, and displays history start and session count for every row. A minimum of two valid saved sessions is required; invalid historical OHLC blocks this result until corrected. Corporate-action adjustment remains the same as the saved provider data.
 
-Cards show RS, cash close, prior high, percentage above it, high date and breakout date. ATH also shows coverage start/count; the popup retains coverage/window details and the existing research/chart controls. Symbol cells remain bold. Main's M-selling open and closed tables now combine the bold symbol and its exact saved sell contract in one cell; other financial columns and sorting values are retained. Lite has no M-selling strategy.
+Cards show RS, a state badge, cash close, reference high, percentage from it, high date and scan date. Prior-high and actual breakout-date evidence remain in the popup. ATH also shows coverage start/count; the popup retains coverage/window details and the existing research/chart controls. Symbol cells remain bold. Main's M-selling open and closed tables now combine the bold symbol and its exact saved sell contract in one cell; other financial columns and sorting values are retained. Lite has no M-selling strategy.
 
 ## Resource bounds and correctness
 
@@ -42,3 +42,14 @@ Cards now show the completed session and saved-data coverage counts. An exact ti
 Local universe evidence (not a claim about today's official membership): `DIVISLAB`, `HCLTECH`, `HAL`, `SONACOMS`, `AUROPHARMA` and `GLENMARK` are in the saved Nifty 500 list; `ICIL` is absent. The hosted database was unavailable to this investigation, so actual current candle eligibility for those examples was not verified. Saved histories must genuinely cover each required session before the 52-week scanner can qualify them. No broker downloads are added.
 
 Correction verification: 239 full-suite Python checks and 264 frontend checks passed, with a successful production build. Synthetic browser checks confirmed coverage/exclusion text in Dark/Cream/White at 1440/390 pixels and zero Terminal requests during 35 seconds hidden. See [coverage checks](high-breakout-coverage-checks.json). The Main full Python suite was not run.
+
+
+## Near-high update and Flag & Pole refresh audit
+
+The 3% band was explicitly requested after confirmed-close-only scans were too restrictive for the intended watchlist. Breakout confirmation remains strict. Missing, invalid, stale or insufficient candle coverage still does not qualify. ATH continues to mean all saved history with lifetime coverage unverified. No stopped liquidity, ATR or market-cap filter is enabled.
+
+The existing compact cache is reused on the rule upgrade; no full historical rebuild is required solely to add near-high candidates. The existing bounded revision query also projects the latest completed day's high through its instrument/day index. No raw arrays, new workers, subscriptions or broker/history downloads are added. Every row and count is still filtered by the selected index and optional RS filter before pagination. Tests cover the inclusive 3% boundary, equal highs, large wicks, old highs, missing history, corrections, warm-up and cache reuse.
+
+Latest verification: 258 full-suite Python tests, 264 frontend tests, production build, and desktop/mobile Dark/Cream/White badge/partial-refresh checks passed. The existing polling path made zero Terminal requests during a 70-second hidden-view check. Final tag rendering was also rechecked after adding Flag breakout. See [verification](near-high-flag-refresh-checks.json).
+
+After the full-suite run, the final non-finite-high cache safeguard passed all 33 high-screen checks; the rest of the full suite was not repeated for that isolated guard.

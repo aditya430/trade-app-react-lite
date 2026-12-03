@@ -48,3 +48,6 @@ The CPU/RAM measurements in [baseline validation](validation.md) predate this up
 - The built UI was checked at 1440px and 390px in Dark, Cream and White. All seven Demo controls, segment-appropriate sizing, independent account editor state and Flag & Pole values/popup passed. Only one chart mounted; it unmounted on close. No JavaScript errors, external requests or page-level horizontal overflow occurred. See [browser checks](ui-demo-checks.json).
 
 These are isolated database, simulated execution and local browser checks. No real Demo trades or funded Upstox trades were placed. Account-specific EQUITY permissions, successful authenticated Demo submissions and the site's actual receipt behavior remain to be verified with the intended accounts. Existing connections remain paused unless an administrator configures, verifies and arms them.
+
+
+The subsequent near-high tags, incomplete daily-refresh protection and confirmed flag-breakout state are documented in [Flag & Pole refresh](flag-pole-refresh.md) and [high-screen rules](high-breakout-screeners.md).
