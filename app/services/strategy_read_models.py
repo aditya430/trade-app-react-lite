@@ -52,7 +52,7 @@ from .strategy_catalog import STRATEGIES
 ALIASES = {row["api_path"]:row["id"] for row in STRATEGIES if row["api_path"] and row["positions"]}
 ALIASES['fno-leadership']='fnoLeadership'  # private ranking dependency only
 ALIASES['fno-leadership']='fnoLeadership'  # private ranking dependency only
-ALIASES['flagPole']='flagPole'  # read-only Terminal pattern; not a paper book
+ANALYTICAL_SOURCES=frozenset({'flagPole','high52Breakout','athBreakout'})
 
 
 def strategy_id(value):
@@ -164,7 +164,7 @@ def publish(scanner, payload, *, db=None):
     from app.db import SessionLocal
 
     scanner = strategy_id(scanner)
-    if scanner not in set(ALIASES.values()) or not isinstance(payload, dict):
+    if scanner not in (set(ALIASES.values()) | ANALYTICAL_SOURCES) or not isinstance(payload, dict):
         return False
     if db is None:
         with SessionLocal() as session, session.begin():

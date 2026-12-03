@@ -1,0 +1,20 @@
+{
+  "app": "lite",
+  "terminal_cards": 5,
+  "confirmed_high_values": true,
+  "ath_coverage_visible": true,
+  "single_chart": true,
+  "cash_symbols_bold": true,
+  "monthly_selling_combined": null,
+  "widths": [
+    1440,
+    390
+  ],
+  "themes": [
+    "dark",
+    "cream",
+    "white"
+  ],
+  "hidden_terminal_reads": 0,
+  "errors": []
+}

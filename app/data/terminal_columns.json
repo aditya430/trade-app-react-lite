@@ -643,6 +643,106 @@
           "numeric": false
         }
       ]
+    },
+    "high52Breakout": {
+      "description": "Confirmed daily close above the prior 52-calendar-week high, with complete saved session coverage. The breakout candle is excluded from the prior level.",
+      "note": "Confirmed daily close \u00b7 full prior 52-week window required.",
+      "columns": [
+        "rs_rating",
+        "price",
+        {
+          "key": "watchlist:Prior 52-week high",
+          "label": "Prior 52-week high",
+          "numeric": true,
+          "decimals": 2
+        },
+        {
+          "key": "watchlist:Above high %",
+          "label": "Above high %",
+          "numeric": true,
+          "decimals": 2,
+          "percent": true,
+          "signed": true
+        },
+        {
+          "key": "watchlist:High date",
+          "label": "High date"
+        },
+        {
+          "key": "watchlist:Breakout date",
+          "label": "Breakout date"
+        }
+      ],
+      "details": [
+        {
+          "key": "watchlist:Window start",
+          "label": "Window start"
+        },
+        {
+          "key": "watchlist:History coverage",
+          "label": "History coverage"
+        },
+        {
+          "key": "watchlist:History from",
+          "label": "History from"
+        },
+        {
+          "key": "watchlist:History sessions",
+          "label": "History sessions",
+          "numeric": true,
+          "decimals": 0
+        }
+      ]
+    },
+    "athBreakout": {
+      "description": "Confirmed daily close above the maximum high in all saved daily history; lifetime coverage is unverified.",
+      "note": "Saved history only \u00b7 lifetime ATH is unverified. Coverage is shown for each stock.",
+      "columns": [
+        "rs_rating",
+        "price",
+        {
+          "key": "watchlist:Prior saved high",
+          "label": "Prior saved high",
+          "numeric": true,
+          "decimals": 2
+        },
+        {
+          "key": "watchlist:Above high %",
+          "label": "Above high %",
+          "numeric": true,
+          "decimals": 2,
+          "percent": true,
+          "signed": true
+        },
+        {
+          "key": "watchlist:High date",
+          "label": "High date"
+        },
+        {
+          "key": "watchlist:Breakout date",
+          "label": "Breakout date"
+        },
+        {
+          "key": "watchlist:History from",
+          "label": "History from"
+        },
+        {
+          "key": "watchlist:History sessions",
+          "label": "History sessions",
+          "numeric": true,
+          "decimals": 0
+        }
+      ],
+      "details": [
+        {
+          "key": "watchlist:Window start",
+          "label": "Window start"
+        },
+        {
+          "key": "watchlist:History coverage",
+          "label": "History coverage"
+        }
+      ]
     }
   }
 }

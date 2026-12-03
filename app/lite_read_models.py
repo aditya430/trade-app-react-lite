@@ -49,3 +49,9 @@ def publish():
         prepare()
     except Exception:
         LOG.warning('Flag & Pole prepared results unavailable',exc_info=True)
+    try:
+        from app.services.high_breakouts import prepare as prepare_high_breakouts
+
+        prepare_high_breakouts()
+    except Exception:
+        LOG.warning('Saved high breakout preparation unavailable',exc_info=True)

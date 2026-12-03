@@ -2,7 +2,7 @@
 
 A separate private deployment of the trading app, based on `de80f80`. The original application is unchanged. Lite starts with its own empty database, users, encrypted broker credentials and paper/account books.
 
-Screeners contains **Index, Terminal (VCP / Momentum Leaders / Flag & Pole), complete Relative Strength and Divergence**. Research contains Monthly 15, Weekly Cash, Weekly Cash 2.0 and VCP; Monthly Momentum, Weekly Momentum 12M and Leader Pullback to 21 EMA; Monthly Option Buying, Weekly Leadership Option Buying, NIFTY 9/21 EMA OTM, Price Action Options and NIFTY Supertrend. Admin contains **Users, Demo accounts and Upstox accounts**. Research requires a separate read-access grant; connection and execution controls are admin-only.
+Screeners contains **Index, Terminal (VCP / Momentum Leaders / Flag & Pole / 52-week High Breakout / ATH Breakout), complete Relative Strength and Divergence**. Research contains Monthly 15, Weekly Cash, Weekly Cash 2.0 and VCP; Monthly Momentum, Weekly Momentum 12M and Leader Pullback to 21 EMA; Monthly Option Buying, Weekly Leadership Option Buying, NIFTY 9/21 EMA OTM, Price Action Options and NIFTY Supertrend. Admin contains **Users, Demo accounts and Upstox accounts**. Research requires a separate read-access grant; connection and execution controls are admin-only.
 
 ## Start locally
 
@@ -68,6 +68,8 @@ Flag & Pole uses a low in the **40 sessions before the high**, a run-up of **at 
 Frozen Cash backtest summaries/curves and existing retained research attachments are included. Missing saved VCP/Monthly 15 backtests are not generated automatically or replaced by another strategy’s results.
 
 See [validation](docs/validation.md) for measured scope and limitations. Production CPU/RAM depends on universe size, historical preparation, open positions and whether the optional demo browser is in use.
+
+52-week High Breakout requires a confirmed completed close above the previous 52-calendar-week high and complete saved session coverage. ATH Breakout uses the highest high across all saved daily history, with the history start/count visible and lifetime coverage explicitly unverified. Both reuse one cached preparation pass; no new worker, subscription, history copy or download is added. See [high-breakout implementation and checks](docs/high-breakout-screeners.md).
 
 ## Tests
 

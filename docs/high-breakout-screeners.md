@@ -1,0 +1,33 @@
+# Saved high breakout screeners
+
+Implemented in Main and Lite on 3 December 2026. These are analytical Terminal sources only. Existing Research strategies, signal/exit rules, positions, Demo/Upstox execution, fonts, themes and four layouts are unchanged.
+
+## Rules
+
+Both require the **latest completed daily cash close strictly above the prior high**. The breakout candle is excluded from the prior level. Equal closes and wick-only breaks fail. A missing/stale latest completed candle cannot qualify. No extra RS threshold or volume rule is imposed; existing index membership and optional RS filters still apply before counts and pagination.
+
+**52-week High Breakout** uses the previous 52 calendar weeks. Every expected session in that window must have a valid saved candle, using the existing saved exchange holiday calendar. Short histories and gaps remain unavailable. Extra recorded special-session candles can contribute highs but cannot replace a missing expected session.
+
+**ATH Breakout** uses the maximum high from **all saved daily history**, with no one-, five- or ten-year truncation. This is a saved-history record, not a claim of verified history from listing. Its card visibly labels lifetime coverage as unverified, and displays history start and session count for every row. A minimum of two valid saved sessions is required; invalid historical OHLC blocks this result until corrected. Corporate-action adjustment remains the same as the saved provider data.
+
+Cards show RS, cash close, prior high, percentage above it, high date and breakout date. ATH also shows coverage start/count; the popup retains coverage/window details and the existing research/chart controls. Symbol cells remain bold. Main's M-selling open and closed tables now combine the bold symbol and its exact saved sell contract in one cell; other financial columns and sorting values are retained. Lite has no M-selling strategy.
+
+## Resource bounds and correctness
+
+- Both new sources share one preparation pass in the existing worker; there is no additional thread, process or market-data subscription.
+- One database advisory lock and a persistent five-minute checkpoint avoid concurrent/duplicate preparation across API processes. A completed-session or saved-calendar change invalidates the checkpoint.
+- Candle revision/latest-bar probes use the existing instrument/interval/revision and candle primary-key indexes, in batches of at most 100 instruments. Unchanged instruments do not reaggregate history.
+- Initial ATH preparation aggregates all saved history in PostgreSQL. Only compact highs/counts/dates cross into Python. New sessions update ATH incrementally and revisit only the annual window plus appended bars. Corrections and older backfills rebuild only the affected instrument.
+- The cache is bounded by current Nifty 500 membership and pruned to current instrument keys. It stores compact summaries, never raw candle arrays. An unchanged refresh updates only the checkpoint timestamp, not the summary JSON or unchanged watchlists.
+- Midnight/open duplicate daily stamps use the newest observation/receipt/event revision. Invalid OHLC, future candles and incomplete current sessions are excluded from qualifying results.
+- Terminal GETs only read saved results. They never call the detector, history downloader, provider, trade writer or account executor. The existing single-chart, pagination, version-check and hidden-view behavior is retained.
+
+## Validation
+
+Lite: **230 Python tests** (complete suite) and **264 frontend tests** passed; production build passed. Two existing Starlette test-client deprecation warnings remain.
+
+The detector and tests are identical in both repositories. Tests cover strict closes, old multi-year highs, missing/short history, unfinished/future candles, duplicate timestamps, restart backoff, unchanged refreshes, incremental new sessions, historical corrections/backfills, holiday-calendar updates, invalid OHLC and stale latest candles. API checks forbid provider calls or interactive aggregation and verify that these sources never become Research/account strategies or trading routes.
+
+Browser checks use synthetic API responses, not real broker connections. They cover both new cards, visible ATH coverage, keyboard popup opening/closing, a single mounted chart, Dark/Cream/White at desktop/mobile widths, zero Terminal requests while hidden, bold Cash symbols, and Main's combined M-selling identity in open/closed positions. See [browser checks](high-breakout-browser-checks.json).
+
+No new total CPU/RAM saving is claimed: initial history size and the number of corrected instruments affect preparation cost. No broker history was downloaded and no trade was placed. Deploy backend and frontend together and restart the existing runtime. No schema migration is added; the existing completed-candle tables and indexes are reused.

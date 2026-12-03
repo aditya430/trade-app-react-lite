@@ -109,7 +109,7 @@ def candidate(row, source, index):
     result['source_id'] = source
     if source == 'vcp':
         result['watchlist'] = {key:scalar(row.get(key)) for key in VCP_FIELDS if key in row}
-    if source in {'tightBaseBreakout','breakoutScanner','flagPole'}:
+    if source in {'tightBaseBreakout','breakoutScanner','flagPole','high52Breakout','athBreakout'}:
         result['watchlist']={key:scalar(row.get(key)) for key in NATIVE_FIELDS[source] if key in row}
         if source=='breakoutScanner':result['watchlist'].update(pnf_display_fields(row))
     if source == 'ibrScanner':

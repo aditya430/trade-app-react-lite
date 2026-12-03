@@ -2,9 +2,9 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {terminalColumns,terminalCell,terminalName,terminalNumber,insideBarFields,terminalSchemas,terminalDisplayValue,terminalNativeColumns} from './terminalColumns.js';
 const keys=(id,rows=[])=>terminalColumns({source:{id,group:'cash',terminal:true},rows}).map(c=>c.key);
 test('every visible scanner has its own stable ordered columns and shared RS',()=>{
- const ids=['vcp','momentumLeaders','tightBaseBreakout','ibrScanner','breakoutScanner','flagPole'];
+ const ids=['vcp','momentumLeaders','tightBaseBreakout','ibrScanner','breakoutScanner','flagPole','high52Breakout','athBreakout'];
  assert.deepEqual(Object.keys(terminalSchemas).sort(),ids.toSorted());
- assert.equal(new Set(ids.map(id=>JSON.stringify(keys(id)))).size,6);
+ assert.equal(new Set(ids.map(id=>JSON.stringify(keys(id)))).size,8);
  for(const id of ids){
   assert.equal(keys(id)[0],'rs_rating');
   assert.deepEqual(keys(id),keys(id,[{watchlist:{unrelated:'ignored',base_high:20,Status:'Different page'}}]));
@@ -59,4 +59,13 @@ test('fixed precision, percentage signs, ratios and missing fields display consi
 test('Flag & Pole shows saved pole, pullback and age evidence without trading columns',()=>{
  for(const key of ['rs_rating','price','watchlist:Pole gain %','watchlist:Pullback %','watchlist:Peak age','watchlist:Flag high','watchlist:Flag low','watchlist:High date'])assert(keys('flagPole').includes(key));
  for(const key of ['entry','stop','target','momentum_3m_pct','volume_10d_vs_avg_pct','range_10w_pct'])assert(!keys('flagPole').includes(key));
+});
+
+test('high breakouts keep their own levels and visible history coverage',()=>{
+ assert(keys('high52Breakout').includes('watchlist:Prior 52-week high'));
+ assert(keys('athBreakout').includes('watchlist:Prior saved high'));
+ assert(keys('athBreakout').includes('watchlist:History from'));
+ assert(keys('athBreakout').includes('watchlist:History sessions'));
+ assert.match(terminalSchemas.athBreakout.note,/lifetime ATH is unverified/);
+ for(const id of ['high52Breakout','athBreakout'])assert(!keys(id).some(k=>/entry|stop|target|score/.test(k)));
 });
