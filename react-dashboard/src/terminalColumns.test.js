@@ -2,9 +2,9 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {terminalColumns,terminalCell,terminalName,terminalNumber,insideBarFields,terminalSchemas,terminalDisplayValue,terminalNativeColumns} from './terminalColumns.js';
 const keys=(id,rows=[])=>terminalColumns({source:{id,group:'cash',terminal:true},rows}).map(c=>c.key);
 test('every visible scanner has its own stable ordered columns and shared RS',()=>{
- const ids=['vcp','momentumLeaders','tightBaseBreakout','ibrScanner','breakoutScanner'];
+ const ids=['vcp','momentumLeaders','tightBaseBreakout','ibrScanner','breakoutScanner','flagPole'];
  assert.deepEqual(Object.keys(terminalSchemas).sort(),ids.toSorted());
- assert.equal(new Set(ids.map(id=>JSON.stringify(keys(id)))).size,5);
+ assert.equal(new Set(ids.map(id=>JSON.stringify(keys(id)))).size,6);
  for(const id of ids){
   assert.equal(keys(id)[0],'rs_rating');
   assert.deepEqual(keys(id),keys(id,[{watchlist:{unrelated:'ignored',base_high:20,Status:'Different page'}}]));
@@ -54,4 +54,9 @@ test('fixed precision, percentage signs, ratios and missing fields display consi
  assert.equal(terminalDisplayValue(1.5,{numeric:true,suffix:'×'}),'1.50×');
  assert.equal(terminalDisplayValue(null,{numeric:true,suffix:'×'}),'—');
  assert.equal(terminalDisplayValue(false,{}),'No');
+});
+
+test('Flag & Pole shows saved pole, pullback and age evidence without trading columns',()=>{
+ for(const key of ['rs_rating','price','watchlist:Pole gain %','watchlist:Pullback %','watchlist:Peak age','watchlist:Flag high','watchlist:Flag low','watchlist:High date'])assert(keys('flagPole').includes(key));
+ for(const key of ['entry','stop','target','momentum_3m_pct','volume_10d_vs_avg_pct','range_10w_pct'])assert(!keys('flagPole').includes(key));
 });

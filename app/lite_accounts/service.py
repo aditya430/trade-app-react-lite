@@ -16,6 +16,7 @@ from sqlalchemy import delete, select, text
 from app.db import SessionLocal
 from app.lite_access import RESEARCH
 
+from .domain import CASH, FUTURES
 from .models import Account, Audit, Intent, Position
 
 DEFAULTS = dict(
@@ -78,7 +79,9 @@ def public(a):
 
 
 def supported(broker):
-    return RESEARCH if broker == "upstox" else {"futuresMomentum"}
+    if broker == "upstox":
+        return RESEARCH
+    return frozenset(CASH) | frozenset(FUTURES) if broker == "demo" else frozenset()
 
 
 def list_accounts():

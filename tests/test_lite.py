@@ -56,7 +56,7 @@ def test_catalogue_and_jobs():
     assert len(RESEARCH)==12
     assert {r['id'] for r in STRATEGIES if not r['positions']}==SCREENERS
     from app.services.terminal_catalog import allowed,MOMENTUM_MEMBERS
-    assert {r['id'] for r in allowed({'is_admin':True})}=={'vcp','momentumLeaders'}
+    assert {r['id'] for r in allowed({'is_admin':True})}=={'vcp','momentumLeaders','flagPole'}
     assert len(MOMENTUM_MEMBERS)==7
     from app.lite_runtime import jobs
     names={j.name for j in jobs()}
@@ -280,7 +280,7 @@ def test_duplicate_broker_identity_and_invalid_settings_are_blocked():
     with pytest.raises(ValueError):s.save({'config':{'strategies':[]}},'test',a.id)
     with pytest.raises(ValueError):s.save({'config':{'max_positions':2.5}},'test',a.id)
     demo=account('DEMO','demo')
-    with pytest.raises(ValueError,match='unavailable'):s.save({'config':{'strategies':{'cash':{'enabled':True}}}},'test',demo.id)
+    with pytest.raises(ValueError,match='unavailable'):s.save({'config':{'strategies':{'monthlyOptionBuying':{'enabled':True}}}},'test',demo.id)
 
 
 def test_target_reentry_is_per_account_and_allows_no_third(monkeypatch):

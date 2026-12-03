@@ -581,6 +581,68 @@
           "label": "Bearish RSI divergence"
         }
       ]
+    },
+    "flagPole": {
+      "description": "Pole rises at least 25% from the prior 40-session low into a high 4\u201320 completed sessions ago. The entire pullback stays within 12% of that high; RS is at least 60. Saved daily candles only.",
+      "columns": [
+        "rs_rating",
+        "price",
+        {
+          "key": "watchlist:Pole gain %",
+          "label": "Pole gain %",
+          "numeric": true,
+          "percent": true,
+          "decimals": 2
+        },
+        {
+          "key": "watchlist:Pullback %",
+          "label": "Pullback %",
+          "numeric": true,
+          "percent": true,
+          "decimals": 2
+        },
+        {
+          "key": "watchlist:Peak age",
+          "label": "High age \u00b7 sessions",
+          "numeric": true,
+          "decimals": 0
+        },
+        {
+          "key": "watchlist:Flag high",
+          "label": "Flag high",
+          "numeric": true,
+          "decimals": 2
+        },
+        {
+          "key": "watchlist:Flag low",
+          "label": "Flag low",
+          "numeric": true,
+          "decimals": 2
+        },
+        {
+          "key": "watchlist:High date",
+          "label": "High date",
+          "numeric": false,
+          "decimals": 2
+        }
+      ],
+      "details": [
+        {
+          "key": "watchlist:Pole low",
+          "label": "Pole low",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:Pole start",
+          "label": "Pole start",
+          "numeric": false
+        },
+        {
+          "key": "watchlist:Data through",
+          "label": "Data through",
+          "numeric": false
+        }
+      ]
     }
   }
 }

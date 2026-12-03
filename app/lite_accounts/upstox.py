@@ -11,6 +11,10 @@ import requests
 from .service import egress_routes, unlock
 
 
+class DeferredSubmission(ValueError):
+    """Proven not submitted; a current signal may be checked again later."""
+
+
 class Rejected(ValueError):
     pass
 

@@ -6,13 +6,14 @@ MOMENTUM_MEMBERS=('momentum15','cash','cashv2','futuresMomentum','fnoLeadership'
 SCANNERS=(
     ('vcp','VCP',('vcp',)),
     ('momentumLeaders','Momentum Leaders',MOMENTUM_MEMBERS),
+    ('flagPole','Flag & Pole',('flagPole',)),
 )
 
 
 def allowed(user):
     result=[]
     for identity,name,members in SCANNERS:
-        permitted=[member for member in members if can_access_scanner(user,member)]
+        permitted=list(members) if identity=='flagPole' and can_access_scanner(user,'researchTerminal') else [member for member in members if can_access_scanner(user,member)]
         if not permitted:continue
         base=BY_ID.get(permitted[0],BY_ID['futuresMomentum'])
         result.append({'id':identity,'name':name,'group':'cash','members':permitted,

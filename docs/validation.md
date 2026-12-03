@@ -1,6 +1,6 @@
 # Trade App Lite validation
 
-Validated locally on 2 December 2026. The source application remains at `de80f80e370dfc7462c57e93714be596b920f884`, with no tracked-file changes.
+Baseline validated locally on 2 December 2026. The source application remains at `de80f80e370dfc7462c57e93714be596b920f884`, with no tracked-file changes. The subsequent all-Cash/Futures Demo and Flag & Pole update is recorded in [3 December validation](demo-and-flag-pole.md); the measurements and test counts below describe this earlier baseline.
 
 ## Delivered scope
 

@@ -10,6 +10,10 @@ BY_ID['fnoLeadership'] = {'id': 'fnoLeadership', 'workspace': 'futures', 'name':
 ROUTES = {row['api_path']:row['id'] for row in STRATEGIES if row['api_path']}
 if len(BY_ID)!=len(STRATEGIES)+1 or len(ROUTES)!=sum(bool(row['api_path']) for row in STRATEGIES):
     raise ValueError('Strategy IDs and route names must be unique')
+# Terminal-only analysis metadata. It is neither a Research strategy nor an
+# executable account selection and deliberately has no scanner/trading route.
+BY_ID['flagPole'] = {**BY_ID['vcp'],'id':'flagPole','name':'Flag & Pole','positions':False,
+                     'api_path':None,'capabilities':['watchlist'],'chart_timeframe':'1D'}
 for row in STRATEGIES:
     if row['chart_timeframe'] not in ('1D','1W','5m') or row['chart_instrument'] not in ('cash','futures'):
         raise ValueError('Unsupported shared chart default')

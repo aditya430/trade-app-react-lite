@@ -109,7 +109,7 @@ def candidate(row, source, index):
     result['source_id'] = source
     if source == 'vcp':
         result['watchlist'] = {key:scalar(row.get(key)) for key in VCP_FIELDS if key in row}
-    if source in {'tightBaseBreakout','breakoutScanner'}:
+    if source in {'tightBaseBreakout','breakoutScanner','flagPole'}:
         result['watchlist']={key:scalar(row.get(key)) for key in NATIVE_FIELDS[source] if key in row}
         if source=='breakoutScanner':result['watchlist'].update(pnf_display_fields(row))
     if source == 'ibrScanner':
@@ -188,6 +188,7 @@ def card_pages(db, ids, query, offsets, limit, sizes=None, symbols=None, fields=
         ), candidates AS (
             SELECT *,row_number() OVER (PARTITION BY strategy_id ORDER BY n) AS pos
             FROM raw WHERE (NOT :unique_symbols OR strategy_id='ibrScanner' OR occurrence=1)
+                AND (strategy_id!='flagPole' OR rating BETWEEN 60 AND 99)
                 AND (:minimum_rs=0 OR rating BETWEEN :minimum_rs AND 99)
                 AND (:rs_above<0 OR rating>:rs_above AND rating<=99)
         )

@@ -34,7 +34,8 @@ def accounts():
         "max_active_accounts": 3,
         "egress_routes": list(s.egress_routes()),
         "strategies": [
-            dict(id=sid, name=BY_ID[sid]["name"], demo=sid == "futuresMomentum") for sid in sorted(RESEARCH)
+            dict(id=sid, name=BY_ID[sid]["name"], segment=BY_ID[sid]["workspace"], demo=sid in s.supported("demo"))
+            for sid in sorted(RESEARCH)
         ],
     }
 

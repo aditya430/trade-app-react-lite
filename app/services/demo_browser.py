@@ -1,11 +1,12 @@
 """Fail-closed browser execution for the Builcon virtual trading account."""
+
+import re
+import time
 from contextlib import contextmanager
 from datetime import date, datetime
 from decimal import Decimal
 from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
-import re
-import time
 
 DEMO_HOST = "www.builcon.pro"
 IST = ZoneInfo("Asia/Kolkata")
@@ -16,8 +17,13 @@ def validated_demo_url(value):
     """Validate the saved destination without opening a browser or exposing credentials."""
     try:
         parsed = urlparse(str(value or "").strip())
-        if (parsed.scheme.lower() == "https" and parsed.hostname == DEMO_HOST
-                and parsed.port in (None, 443) and parsed.username is None and parsed.password is None):
+        if (
+            parsed.scheme.lower() == "https"
+            and parsed.hostname == DEMO_HOST
+            and parsed.port in (None, 443)
+            and parsed.username is None
+            and parsed.password is None
+        ):
             return f"https://{DEMO_HOST}"
     except ValueError:
         pass
@@ -34,13 +40,23 @@ def demo_configuration_status(settings):
     except ValueError as exc:
         return {"valid": False, "code": "invalid_demo_url", "message": str(exc)}
     if settings.get("live_execution_enabled"):
-        return {"valid": False, "code": "live_execution_enabled",
-                "message": "Turn off legacy live/API placement before using demo browser execution"}
+        return {
+            "valid": False,
+            "code": "live_execution_enabled",
+            "message": "Turn off legacy live/API placement before using demo browser execution",
+        }
     if not settings.get("username") or not settings.get("password"):
-        return {"valid": False, "code": "missing_demo_login",
-                "message": "Save the demo username and password in Admin → Connection & Access"}
-    return {"valid": True, "code": "configured", "url": url,
-            "message": "Saved demo configuration is valid; browser login has not been tested"}
+        return {
+            "valid": False,
+            "code": "missing_demo_login",
+            "message": "Save the demo username and password in Admin → Connection & Access",
+        }
+    return {
+        "valid": True,
+        "code": "configured",
+        "url": url,
+        "message": "Saved demo configuration is valid; browser login has not been tested",
+    }
 
 
 def _matching_trade_grid(page):
@@ -52,10 +68,7 @@ def _matching_trade_grid(page):
             table = tables.nth(index)
             if not table.is_visible():
                 continue
-            headers = [
-                value.split(": activate")[0].strip()
-                for value in table.locator("thead th").all_text_contents()
-            ]
+            headers = [value.split(": activate")[0].strip() for value in table.locator("thead th").all_text_contents()]
             if _TRADE_HEADERS.issubset(headers):
                 rows = table.locator("tbody tr")
                 if not rows.count():
@@ -99,6 +112,7 @@ def read_trade_receipts(page):
     if urlparse(page.url).netloc != DEMO_HOST:
         raise ValueError("Not the verified virtual site")
     grid, headers = _goto_trades(page)
+    _bounded_report_rows(page, grid)
     receipts = []
     for row in grid.locator("tbody tr").all():
         cells = [value.strip() for value in row.locator("td").all_text_contents()]
@@ -112,6 +126,17 @@ def read_trade_receipts(page):
         if receipt:
             receipts.append(receipt)
     return receipts
+
+
+def _bounded_report_rows(page, table):
+    """Show at most 100 report rows, without an unbounded All page."""
+    name = table.get_attribute("id") or ""
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", name):
+        return
+    control = page.locator(f'select[name="{name}_length"]')
+    if control.count() and "100" in control.locator("option").evaluate_all("items=>items.map(x=>x.value)"):
+        if control.input_value() != "100":
+            control.select_option("100")
 
 
 STABLE_READ_SECONDS = 1.5
@@ -252,13 +277,14 @@ def _select_dropdown_option(page, select_locator, value_text, *, timeout_ms=5000
     <option> element directly for AngularJS-rendered selects that do not respond
     to the standard Playwright select_option call.
     """
-    from playwright.sync_api import expect
 
     # Normalise: strip and upper for comparison.
     target = str(value_text).strip().upper()
     try:
         # Exact label: a prefix match could pick a longer script name (SBIN vs SBINXYZ).
-        select_locator.select_option(label=re.compile(rf"^\s*{re.escape(target)}\s*$", re.IGNORECASE), timeout=timeout_ms)
+        select_locator.select_option(
+            label=re.compile(rf"^\s*{re.escape(target)}\s*$", re.IGNORECASE), timeout=timeout_ms
+        )
         return
     except Exception:
         pass
@@ -281,7 +307,6 @@ def add_contract_to_market_watch(page, symbol, min_expiry=None):
     (e.g. "HAL 27NOV2025").  Raises ValueError if the script or a valid
     expiry cannot be found.
     """
-    from playwright.sync_api import expect
 
     sym = str(symbol).upper().strip()
     _goto_market_watch(page)
@@ -294,7 +319,12 @@ def add_contract_to_market_watch(page, symbol, min_expiry=None):
     # arrive when the site is busy; re-selecting the market reloads them.
     market_sel = page.locator("select#segment")
     if not market_sel.count():
-        market_sel = page.locator("select").filter(has_text=re.compile(r"NSE|INDEX|EQUITY|GLOBAL", re.I)).filter(visible=True).first
+        market_sel = (
+            page.locator("select")
+            .filter(has_text=re.compile(r"NSE|INDEX|EQUITY|GLOBAL", re.I))
+            .filter(visible=True)
+            .first
+        )
     if not market_sel.count():
         # Try by position: the Market dropdown is typically the first select on the page.
         market_sel = page.locator("select").filter(visible=True).first
@@ -355,7 +385,9 @@ def add_contract_to_market_watch(page, symbol, min_expiry=None):
             expiry_candidates.append((expiry_date, opt.get_attribute("value"), text))
 
     if not script_found:
-        raise ValueError(f"{sym} did not load in the demo Market Watch script list after 3 tries; the demo site may be slow")
+        raise ValueError(
+            f"{sym} did not load in the demo Market Watch script list after 3 tries; the demo site may be slow"
+        )
     if not expiry_candidates:
         raise ValueError(
             f"No future expiry dates found for {sym} in the demo Market Watch add form. "
@@ -371,9 +403,12 @@ def add_contract_to_market_watch(page, symbol, min_expiry=None):
     # ------------------------------------------------------------------ #
     # 4. Click the Add button                                              #
     # ------------------------------------------------------------------ #
-    add_btn = page.locator("button, input[type='submit'], input[type='button']").filter(
-        has_text=re.compile(r"^add$", re.I)
-    ).filter(visible=True).first
+    add_btn = (
+        page.locator("button, input[type='submit'], input[type='button']")
+        .filter(has_text=re.compile(r"^add$", re.I))
+        .filter(visible=True)
+        .first
+    )
     if not add_btn.count():
         add_btn = page.get_by_role("button", name=re.compile(r"add", re.I)).filter(visible=True).first
     _wait_for_loader(page)
@@ -431,24 +466,34 @@ def discover_futures_contract(page, symbol, min_expiry=None):
     return added
 
 
-def _prepare_ticket(page, *, contract, transaction_type, quantity=None):
+def _prepare_ticket(page, *, contract, transaction_type, quantity=None, market=None):
     """Open and verify one market ticket, leaving it ready but unsubmitted."""
     from playwright.sync_api import expect
 
     transaction_type = str(transaction_type).upper()
     if transaction_type not in {"BUY", "SELL"}:
         raise ValueError("Transaction type must be BUY or SELL")
-    names = page.get_by_text(contract, exact=True).filter(visible=True)
-    if names.count() != 1:
-        raise ValueError("Futures contract is missing or ambiguous in Market Watch")
-    row = names.first.locator("xpath=ancestor::tr")
+    if market is not None:
+        from app.lite_accounts.demo_market import instrument_row
+
+        row = instrument_row(page, market, contract)
+    else:
+        names = page.get_by_text(contract, exact=True).filter(visible=True)
+        if names.count() != 1:
+            raise ValueError("Futures contract is missing or ambiguous in Market Watch")
+        row = names.first.locator("xpath=ancestor::tr")
     # Observed virtual-site columns: contract name, bid, ask, LTP.
     row.locator("td").nth(2 if transaction_type == "BUY" else 1).click()
     qty = page.locator("#qty").filter(visible=True)
     qty.wait_for(timeout=15000)
     contract_field = page.locator('#bet input[ng-model="scriptNameTradeD"]').filter(visible=True)
     radio = page.locator("#gross_partnership" if transaction_type == "BUY" else "#net_partnership")
-    expect(contract_field).to_have_value(contract, timeout=15000)
+    label = re.compile(r"^\s*" + re.escape(contract) + r"\s*$", re.I) if market else contract
+    expect(contract_field).to_have_value(label, timeout=15000)
+    if market:
+        from app.lite_accounts.demo_market import MARKETS
+
+        expect(page.locator("#hiddenMarketId")).to_have_value(MARKETS[market])
     expect(radio).to_be_checked()
     page.locator("#type1").filter(visible=True).select_option("0")
     page.wait_for_function(
@@ -461,7 +506,7 @@ def _prepare_ticket(page, *, contract, transaction_type, quantity=None):
     if quantity is not None:
         _prepare_ticket_quantity(page, quantity)
     expect(radio).to_be_checked()
-    expect(contract_field).to_have_value(contract)
+    expect(contract_field).to_have_value(label)
     return float(price)
 
 
@@ -473,7 +518,7 @@ def _prepare_ticket_quantity(page, quantity):
         raise ValueError("Website changed quantity; submission blocked")
 
 
-def _submit_and_match(page, *, before_ids, contract, transaction_type, quantity):
+def _submit_and_match(page, *, before_ids, contract, transaction_type, quantity, market=None):
     from app.services.demo_receipts import match_receipt
 
     # The report timestamps are second-precision; compare at the same precision.
@@ -488,8 +533,13 @@ def _submit_and_match(page, *, before_ids, contract, transaction_type, quantity)
     while time.monotonic() < deadline:
         try:
             return match_receipt(
-                read_trade_receipts(page), before_ids=before_ids, contract=contract,
-                side=transaction_type, quantity=int(quantity), submitted_at=submitted_at,
+                read_trade_receipts(page),
+                before_ids=before_ids,
+                contract=contract,
+                side=transaction_type,
+                quantity=int(quantity),
+                submitted_at=submitted_at,
+                market=market,
             )
         except ValueError as exc:
             last_error = exc
@@ -509,18 +559,29 @@ def submit_demo_entry(settings, item, claim_callback):
         transaction_type = "BUY" if item["side"] == "long" else "SELL"
         price = _prepare_ticket(page, contract=contract, transaction_type=transaction_type)
         plan = build_demo_breakout_plan(
-            symbol=item["symbol"], side=item["side"], market_regime=item["market_regime"],
-            sector_strength=item.get("sector_strength"), futures_contract=contract,
-            futures_price=price, cash_entry=item["cash_entry"], cash_stop=item["cash_stop"],
-            cash_t1=item["cash_t1"], sizing_mode=item.get("sizing_mode"),
-            amount=item.get("amount"), lots=item.get("lots"), lot_size=item.get("lot_size"),
+            symbol=item["symbol"],
+            side=item["side"],
+            market_regime=item["market_regime"],
+            sector_strength=item.get("sector_strength"),
+            futures_contract=contract,
+            futures_price=price,
+            cash_entry=item["cash_entry"],
+            cash_stop=item["cash_stop"],
+            cash_t1=item["cash_t1"],
+            sizing_mode=item.get("sizing_mode"),
+            amount=item.get("amount"),
+            lots=item.get("lots"),
+            lot_size=item.get("lot_size"),
             scanner_id=item.get("scanner_id"),
         )
         _prepare_ticket_quantity(page, plan["quantity"])
         claim_callback(plan, existing_contracts)
         return plan, _submit_and_match(
-            page, before_ids=before_ids, contract=contract,
-            transaction_type=transaction_type, quantity=plan["quantity"],
+            page,
+            before_ids=before_ids,
+            contract=contract,
+            transaction_type=transaction_type,
+            quantity=plan["quantity"],
         )
 
 
@@ -553,9 +614,16 @@ def submit_demo_exit(settings, item, claim_callback):
         before_ids = {row["order_id"] for row in before}
         # A position closed by hand must not get an exit order: it would open the opposite side.
         # The Trades page is the proof; the Positions page is used only when it can be read.
-        since = datetime.fromisoformat(str(item.get("claimed_at") or item["joined_at"]).replace("Z", "+00:00")).replace(microsecond=0)
-        if any(r["futures_contract"] == contract and r["transaction_type"] == transaction_type
-               and r["quantity"] == quantity and datetime.fromisoformat(r["executed_at"]) >= since for r in before):
+        since = datetime.fromisoformat(str(item.get("claimed_at") or item["joined_at"]).replace("Z", "+00:00")).replace(
+            microsecond=0
+        )
+        if any(
+            r["futures_contract"] == contract
+            and r["transaction_type"] == transaction_type
+            and r["quantity"] == quantity
+            and datetime.fromisoformat(r["executed_at"]) >= since
+            for r in before
+        ):
             raise PositionAlreadyClosed(before)
         try:
             held = read_open_contracts(page)
@@ -565,17 +633,24 @@ def submit_demo_exit(settings, item, claim_callback):
             raise PositionAlreadyClosed(before)
         _goto_market_watch(page)
         _prepare_ticket(
-            page, contract=contract, transaction_type=transaction_type, quantity=quantity,
+            page,
+            contract=contract,
+            transaction_type=transaction_type,
+            quantity=quantity,
         )
         claim_callback()
         return _submit_and_match(
-            page, before_ids=before_ids, contract=contract,
-            transaction_type=transaction_type, quantity=quantity,
+            page,
+            before_ids=before_ids,
+            contract=contract,
+            transaction_type=transaction_type,
+            quantity=quantity,
         )
 
 
-def preview_demo_ticket(settings, *, symbol, contract, side, market_regime,
-                        sector_strength, cash_entry, cash_stop, cash_t1):
+def preview_demo_ticket(
+    settings, *, symbol, contract, side, market_regime, sector_strength, cash_entry, cash_stop, cash_t1
+):
     """Prepare, verify, and cancel a ticket without submitting it."""
     from app.services.demo_breakout_plan import build_demo_breakout_plan
 
@@ -588,9 +663,15 @@ def preview_demo_ticket(settings, *, symbol, contract, side, market_regime,
         try:
             price = _prepare_ticket(page, contract=contract, transaction_type=transaction_type)
             plan = build_demo_breakout_plan(
-                symbol=symbol, side=side, market_regime=market_regime,
-                sector_strength=sector_strength, futures_contract=contract,
-                futures_price=price, cash_entry=cash_entry, cash_stop=cash_stop, cash_t1=cash_t1,
+                symbol=symbol,
+                side=side,
+                market_regime=market_regime,
+                sector_strength=sector_strength,
+                futures_contract=contract,
+                futures_price=price,
+                cash_entry=cash_entry,
+                cash_stop=cash_stop,
+                cash_t1=cash_t1,
             )
             _prepare_ticket_quantity(page, plan["quantity"])
             plan["status"] = "Browser fields verified; ticket cancelled, no order sent"
@@ -607,6 +688,7 @@ def demo_browser_session(settings, *, headless=True):
     if not configuration["valid"]:
         raise ValueError(configuration["message"])
     from playwright.sync_api import sync_playwright
+
     with sync_playwright() as runtime:
         browser = runtime.chromium.launch(channel="chrome", headless=headless)
         try:

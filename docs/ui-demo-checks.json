@@ -1,0 +1,18 @@
+{
+  "flag_card": true,
+  "one_chart": true,
+  "independent_account_editor": true,
+  "demo_strategies": 7,
+  "options_hidden": true,
+  "widths": [
+    1440,
+    390
+  ],
+  "themes": [
+    "dark",
+    "cream",
+    "white"
+  ],
+  "errors": [],
+  "external_requests": []
+}

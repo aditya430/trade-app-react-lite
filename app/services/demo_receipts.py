@@ -1,4 +1,5 @@
 """Parse only browser-visible virtual trade-report rows; no HTTP endpoints."""
+
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
 from zoneinfo import ZoneInfo
@@ -25,19 +26,34 @@ def parse_receipt(order_id, fields):
         raise ValueError("Unknown receipt direction")
     qty = _number(fields.get("Qty"))
     if qty != qty.to_integral_value():
-        raise ValueError("Non-integer futures quantity")
-    at = datetime.strptime(str(fields.get("O-Time", "")).strip(), "%Y-%m-%d %H:%M:%S").replace(tzinfo=ZoneInfo("Asia/Kolkata"))
-    return dict(order_id=str(order_id), futures_contract=str(fields.get("Symbol", "")).strip().upper(),
-                transaction_type=side, quantity=int(qty),
-                fill_price=float(_number(fields.get("Order Price"))),
-                net_price=float(_number(fields.get("Net Price"))), executed_at=at.isoformat())
+        raise ValueError("Non-integer trade quantity")
+    at = datetime.strptime(str(fields.get("O-Time", "")).strip(), "%Y-%m-%d %H:%M:%S").replace(
+        tzinfo=ZoneInfo("Asia/Kolkata")
+    )
+    return dict(
+        order_id=str(order_id),
+        futures_contract=str(fields.get("Symbol", "")).strip().upper(),
+        market=str(fields.get("Market") or fields.get("Segment") or "").strip().upper(),
+        transaction_type=side,
+        quantity=int(qty),
+        fill_price=float(_number(fields.get("Order Price"))),
+        net_price=float(_number(fields.get("Net Price"))),
+        executed_at=at.isoformat(),
+    )
 
 
-def match_receipt(receipts, *, before_ids, contract, side, quantity, submitted_at):
+def match_receipt(receipts, *, before_ids, contract, side, quantity, submitted_at, market=None):
     """Match exactly one newly observed fill. Never infer success from a toast."""
-    new = [r for r in receipts if r and r["order_id"] not in before_ids
-           and r["futures_contract"] == contract and r["transaction_type"] == side
-           and datetime.fromisoformat(r["executed_at"]) >= submitted_at]
+    new = [
+        r
+        for r in receipts
+        if r
+        and r["order_id"] not in before_ids
+        and r["futures_contract"] == contract
+        and r["transaction_type"] == side
+        and (market is None or r.get("market") == market)
+        and datetime.fromisoformat(r["executed_at"]) >= submitted_at
+    ]
     if len(new) != 1 or new[0]["quantity"] != quantity:
         raise ValueError("No unique full-fill receipt; reconciliation required, do not retry")
     return new[0]

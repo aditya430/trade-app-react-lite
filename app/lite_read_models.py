@@ -32,6 +32,7 @@ def readers():
 
 
 def publish():
+    from app.services.flag_pole import prepare
     from app.services.pnf_breakout_leadership_shortlist import load_fo_leadership_trend_list
     from app.services.strategy_read_models import publish as save
 
@@ -44,3 +45,7 @@ def publish():
             save(scanner, reader())
         except Exception:
             LOG.warning("Saved view unavailable: %s", scanner, exc_info=True)
+    try:
+        prepare()
+    except Exception:
+        LOG.warning('Flag & Pole prepared results unavailable',exc_info=True)

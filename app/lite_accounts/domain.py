@@ -169,8 +169,12 @@ def plan(scanner, row, setting):
         raise ValueError("Exact option contract and lot size are required")
     if option and str(row.get("entry_type") or "LONG").upper() in ("SHORT", "SELL"):
         raise ValueError("Short options are unavailable in this release")
+    # Weekly Momentum and Pullback store their actual futures fill in
+    # entry_price; Monthly Momentum publishes futures_entry_price separately.
     p["reference_price"] = positive(
-        row.get("futures_entry_price") if future else row.get("entry_price") or row.get("buy_price") or row.get("entry")
+        (row.get("futures_entry_price") or row.get("entry_price"))
+        if future
+        else row.get("entry_price") or row.get("buy_price") or row.get("entry")
     )
     if not p["reference_price"]:
         raise ValueError("A fresh source-entry reference is required")

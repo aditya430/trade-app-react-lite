@@ -29,7 +29,7 @@ from .domain import (
     stamp,
 )
 from .models import Account, Fill, Intent, Position
-from .upstox import Rejected, Upstox
+from .upstox import DeferredSubmission, Rejected, Upstox
 
 LOG = logging.getLogger(__name__)
 LOCK = threading.Lock()
@@ -353,7 +353,10 @@ def target_reentries(a, src, now, selector=current_atm):
             s.audit(db, a.id, "actual_target_reentry_reserved", position_id=pid, parent_position_id=first.id)
 
 
-def risk(a, p, all_positions, quote, now):
+def risk(a, p, all_positions, quote, now, pending_orders=None):
+    if p.account_id != a.id:
+        raise ValueError("Position belongs to a different account")
+    all_positions = [x for x in all_positions if x.account_id == a.id]
     cfg = a.config
     setting = cfg["strategies"].get(p.scanner_id, {})
     if not a.armed or not setting.get("enabled"):
@@ -393,12 +396,24 @@ def risk(a, p, all_positions, quote, now):
     )
     if quantity <= 0:
         raise ValueError("Configured sizing cannot fund a unit or exchange lot")
-    used = sum(
-        (x.payload.get("entry_price") or x.payload.get("reference_price") or 0)
-        * max(0, x.payload.get("entry_quantity", 0) - x.payload.get("exit_quantity", 0))
-        * (0.3 if x.payload.get("future") else 1)
-        for x in active
-    )
+    if pending_orders is None:
+        with SessionLocal() as db:
+            pending_orders = list(
+                db.scalars(select(Intent).where(Intent.account_id == a.id, Intent.status.not_in(ORDER_DONE)))
+            )
+    # Accepted/uncertain entry orders reserve capital even before fills arrive.
+    # Otherwise several strategies in one dispatch could each spend the same cash.
+    used = 0.0
+    for x in active:
+        value = (x.payload.get("entry_price") or x.payload.get("reference_price") or 0) * max(
+            0, x.payload.get("entry_quantity", 0) - x.payload.get("exit_quantity", 0)
+        )
+        value += sum(
+            max(0, i.quantity - i.payload.get("filled_quantity", 0)) * i.payload["price"]
+            for i in pending_orders
+            if i.account_id == a.id and i.position_id == x.id and not i.payload["exit"]
+        )
+        used += value * (0.3 if x.payload.get("future") else 1)
     needed = price * quantity * (0.3 if payload["future"] else 1)
     if used + needed > cfg["capital"]:
         raise ValueError("Account capital allocation limit reached")
@@ -408,15 +423,29 @@ def risk(a, p, all_positions, quote, now):
 def reserve(a, p, side, quantity, price, exit_reason=None):
     with SessionLocal.begin() as db:
         current_account = db.get(Account, a.id, with_for_update=True)
+        current = db.get(Position, p.id, with_for_update=True)
+        if not current_account or not current or current.account_id != a.id or p.account_id != a.id:
+            raise ValueError("Position does not belong to this account")
         if not exit_reason and (not current_account.armed or current_account.updated_at != a.updated_at):
             return None
-        current = db.get(Position, p.id, with_for_update=True)
         existing = list(db.scalars(select(Intent).where(Intent.position_id == p.id)))
         if any(i.status not in ORDER_DONE for i in existing):
             return None
         if exit_reason and existing:
-            latest=max(existing,key=lambda i:i.created_at)
-            if latest.status=='rejected' and stamp(latest.updated_at) and (s.now()-stamp(latest.updated_at)).total_seconds()<60:
+            latest = max(existing, key=lambda i: i.created_at)
+            if (
+                latest.status == "rejected"
+                and stamp(latest.updated_at)
+                and (s.now() - stamp(latest.updated_at)).total_seconds() < 60
+            ):
+                return None
+        if existing:
+            latest = max(existing, key=lambda i: i.created_at)
+            if (
+                latest.payload.get("deferred")
+                and stamp(latest.updated_at)
+                and (s.now() - stamp(latest.updated_at)).total_seconds() < 15
+            ):
                 return None
         # Every attempt has a durable unique tag. A new exit attempt is allowed
         # only after the preceding broker order has a confirmed terminal state.
@@ -453,6 +482,8 @@ def reserve(a, p, side, quantity, price, exit_reason=None):
 def submit(adapter, intent):
     with SessionLocal.begin() as db:
         row = db.get(Intent, intent.id, with_for_update=True)
+        if row.account_id != intent.account_id:
+            raise ValueError("Order intent belongs to a different account")
         if row.status != "reserved":
             return
         row.status = "submitting"  # committed before the irreversible HTTP/browser click
@@ -460,6 +491,16 @@ def submit(adapter, intent):
         ids = adapter.submit(intent)
         state = "accepted"
         error = None
+    except DeferredSubmission as exc:
+        with SessionLocal.begin() as db:
+            row = db.get(Intent, intent.id, with_for_update=True)
+            row.status = "cancelled"
+            row.payload = {**row.payload, "deferred": True, "error": str(exc)}
+            position = db.get(Position, row.position_id, with_for_update=True)
+            position.status = "open" if row.payload["exit"] else "pending_entry"
+            position.payload = {**position.payload, "entry_wait": str(exc)}
+            s.audit(db, intent.account_id, "order_not_submitted", intent_id=intent.id, reason=str(exc))
+        return
     except Rejected as exc:
         ids = []
         state = "rejected"
@@ -472,10 +513,14 @@ def submit(adapter, intent):
         row = db.get(Intent, intent.id, with_for_update=True)
         row.status = state
         row.payload = {**row.payload, "order_ids": ids, "error": error}
-        if state=='rejected':
-            position=db.get(Position,row.position_id,with_for_update=True)
-            position.status='open' if position.payload.get('entry_quantity',0)>position.payload.get('exit_quantity',0) else 'rejected'
-            position.payload={**position.payload,'execution_error':error}
+        if state == "rejected":
+            position = db.get(Position, row.position_id, with_for_update=True)
+            position.status = (
+                "open"
+                if position.payload.get("entry_quantity", 0) > position.payload.get("exit_quantity", 0)
+                else "rejected"
+            )
+            position.payload = {**position.payload, "execution_error": error}
         s.audit(db, intent.account_id, "order_" + state, intent_id=intent.id)
 
 
@@ -490,8 +535,12 @@ def reconcile(a, adapter):
             with SessionLocal.begin() as db:
                 row = db.get(Intent, intent.id)
                 row.status = "cancelled"
-                position=db.get(Position,row.position_id,with_for_update=True)
-                position.status='open' if position.payload.get('entry_quantity',0)>position.payload.get('exit_quantity',0) else 'expired'
+                position = db.get(Position, row.position_id, with_for_update=True)
+                position.status = (
+                    "open"
+                    if position.payload.get("entry_quantity", 0) > position.payload.get("exit_quantity", 0)
+                    else "expired"
+                )
             continue
         ids = intent.payload.get("order_ids", [])
         if not ids:
@@ -514,6 +563,8 @@ def record_fills(intent, details, trades, ids):
     with SessionLocal.begin() as db:
         row = db.get(Intent, intent.id, with_for_update=True)
         position = db.get(Position, row.position_id, with_for_update=True)
+        if row.account_id != intent.account_id or position.account_id != row.account_id:
+            raise ValueError("Fill does not belong to this account's position")
         for detail in details:
             if detail.get("instrument_token") and detail["instrument_token"] != row.payload["instrument_key"]:
                 raise ValueError("Broker order instrument differs from the reserved contract")
@@ -591,18 +642,24 @@ def record_fills(intent, details, trades, ids):
         position.payload = p
 
 
-def run_account(a, src, quote_map, adapter, now):
+def run_account(a, src, quote_map, adapter, now, clock=None):
     reconcile(a, adapter)
+    now = clock() if clock else now
     ingest(a, src, now)
     target_reentries(a, src, now)
     with SessionLocal() as db:
         positions = recent_positions(db, a.id, now)
     for position in positions:
+        now = clock() if clock else now
         if position.status in s.TERMINAL:
             continue
         p = deepcopy(position.payload)
         sid = position.scanner_id
         q = quote_map.get(p.get("instrument_key"), {})
+        at = stamp(q.get("quoted_at"))
+        if clock and (not at or not 0 <= (now - at).total_seconds() <= 5):
+            q = quotes({p["instrument_key"]}).get(p["instrument_key"], {})
+            now = clock()
         view = src.get(sid, {})
         closed = next(
             (r for r in view.get("closed", []) if identity(r) == p.get("source_parent_id", position.source_id)), None
@@ -625,6 +682,8 @@ def run_account(a, src, quote_map, adapter, now):
                 intent = reserve(a, position, side, qty, price, reason)
                 if intent:
                     submit(adapter, intent)
+                    if a.broker == "demo":
+                        reconcile(a, adapter)
             continue
         if position.status not in {"pending_entry", "awaiting_approval"}:
             continue
@@ -638,12 +697,19 @@ def run_account(a, src, quote_map, adapter, now):
         if position.status == "awaiting_approval":
             continue
         try:
-            qty = risk(a, position, positions, q, now)
+            with SessionLocal() as db:
+                current_positions = recent_positions(db, a.id, now)
+            qty = risk(a, position, current_positions, q, now)
             side = "BUY" if p["direction"] > 0 else "SELL"
             price = executable(p, q, now, side, qty, a.config)
             intent = reserve(a, position, side, qty, price)
             if intent:
                 submit(adapter, intent)
+                if a.broker == "demo":
+                    # Demo market tickets return executed receipts immediately.
+                    # Account/strategy siblings can then use their actual net
+                    # quantities without a second browser or extra report reads.
+                    reconcile(a, adapter)
         except ValueError as exc:
             with SessionLocal.begin() as db:
                 current = db.get(Position, position.id)
@@ -706,7 +772,7 @@ def cycle(adapter_factory=None):
                     adapter = Demo(a)
                 if a.verified_identity != a.expected_identity:
                     raise ValueError("Account verification required; exits retain pending state")
-                run_account(a, src, quote_map, adapter, now)
+                run_account(a, src, quote_map, adapter, s.now(), clock=s.now)
             except Exception as exc:
                 LOG.warning("Account cycle unavailable: %s (%s)", a.id, type(exc).__name__)
                 with SessionLocal.begin() as db:
