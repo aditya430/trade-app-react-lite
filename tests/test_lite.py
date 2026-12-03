@@ -56,7 +56,7 @@ def test_catalogue_and_jobs():
     assert len(RESEARCH)==12
     assert {r['id'] for r in STRATEGIES if not r['positions']}==SCREENERS
     from app.services.terminal_catalog import allowed,MOMENTUM_MEMBERS
-    assert {r['id'] for r in allowed({'is_admin':True})}=={'vcp','momentumLeaders','flagPole','high52Breakout','athBreakout'}
+    assert {r['id'] for r in allowed({'is_admin':True})}=={'vcp','momentumLeaders','leaderPullback21','flagPole','high52Breakout','athBreakout'}
     assert len(MOMENTUM_MEMBERS)==7
     from app.lite_runtime import jobs
     names={j.name for j in jobs()}

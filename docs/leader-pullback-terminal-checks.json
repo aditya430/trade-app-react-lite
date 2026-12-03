@@ -1,0 +1,26 @@
+{
+  "app": "lite",
+  "scanner_visible": true,
+  "own_columns": true,
+  "keyboard_popup": true,
+  "previous_next": true,
+  "single_chart": true,
+  "no_trade_requests": true,
+  "widths": [
+    1440,
+    390
+  ],
+  "themes": [
+    "dark",
+    "cream",
+    "white"
+  ],
+  "data": "Synthetic saved API responses; no broker requests",
+  "errors": [],
+  "date": "2026-12-03",
+  "python_passed": 299,
+  "python_scope": "full Lite Python suite",
+  "frontend_passed": 267,
+  "build": "passed",
+  "limitations": "Synthetic saved responses and isolated PostgreSQL; no hosted data or production CPU/RAM measurement"
+}

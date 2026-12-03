@@ -6,6 +6,7 @@ MOMENTUM_MEMBERS=('momentum15','cash','cashv2','futuresMomentum','fnoLeadership'
 SCANNERS=(
     ('vcp','VCP',('vcp',)),
     ('momentumLeaders','Momentum Leaders',MOMENTUM_MEMBERS),
+    ('leaderPullback21','Leader Pullback to 21 EMA',('leaderPullback21',)),
     ('flagPole','Flag & Pole',('flagPole',)),
     ('high52Breakout','52-week High Breakout',('high52Breakout',)),
     ('athBreakout','ATH Breakout',('athBreakout',)),

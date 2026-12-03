@@ -171,7 +171,8 @@ def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,min
                 'available_sources':len(present),'source_count':len(definition['members']),
                 'matching_total':matching_total,'members':[row['symbol'] for row in rows] if key=='momentumLeaders' else memberships.get(key,[]),
                 'reason':'No prepared watchlist has been saved yet' if not present else
-                    'No saved candidates pass every recorded Tight Base criterion and the selected filters.' if key=='tightBaseBreakout' and not total else None})
+                    'No saved candidates pass every recorded Tight Base criterion and the selected filters.' if key=='tightBaseBreakout' and not total else
+                    'No saved candidates pass every recorded Leader Pullback to 21 EMA check and the selected filters.' if key=='leaderPullback21' and not total else None})
             if key in high_ids:
                 cards[-1]['coverage_message']=highs.coverage_message(key,high_diagnostics.get(key))
                 cards[-1]['inspection_message']=high_inspections.get(key)

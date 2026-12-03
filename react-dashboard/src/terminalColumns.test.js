@@ -2,9 +2,9 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {terminalColumns,terminalCell,terminalName,terminalNumber,insideBarFields,terminalSchemas,terminalDisplayValue,terminalNativeColumns} from './terminalColumns.js';
 const keys=(id,rows=[])=>terminalColumns({source:{id,group:'cash',terminal:true},rows}).map(c=>c.key);
 test('every visible scanner has its own stable ordered columns and shared RS',()=>{
- const ids=['vcp','momentumLeaders','tightBaseBreakout','ibrScanner','breakoutScanner','flagPole','high52Breakout','athBreakout'];
+ const ids=['vcp','momentumLeaders','leaderPullback21','tightBaseBreakout','ibrScanner','breakoutScanner','flagPole','high52Breakout','athBreakout'];
  assert.deepEqual(Object.keys(terminalSchemas).sort(),ids.toSorted());
- assert.equal(new Set(ids.map(id=>JSON.stringify(keys(id)))).size,8);
+ assert.equal(new Set(ids.map(id=>JSON.stringify(keys(id)))).size,9);
  for(const id of ids){
   assert.equal(keys(id)[0],'rs_rating');
   assert.deepEqual(keys(id),keys(id,[{watchlist:{unrelated:'ignored',base_high:20,Status:'Different page'}}]));
@@ -72,4 +72,13 @@ test('high breakouts keep their own levels and visible history coverage',()=>{
  assert(keys('athBreakout').includes('watchlist:History sessions'));
  assert.match(terminalSchemas.athBreakout.note,/lifetime ATH is unverified/);
  for(const id of ['high52Breakout','athBreakout'])assert(!keys(id).some(k=>/entry|stop|target|score/.test(k)));
+});
+
+
+test('Leader Pullback keeps the saved EMA touch and reclaim evidence without paper-book fields',()=>{
+ const columns=keys('leaderPullback21');
+ for(const key of ['rs_rating','signal_date','signal_close','ema21','prior_high','from_high_pct','sma50','sma200','touch_dates'])assert(columns.includes(key==='rs_rating'?key:'watchlist:'+key));
+ assert(terminalNativeColumns('leaderPullback21').some(c=>c.key==='watchlist:high_52w'));
+ assert(!columns.some(k=>/entry|stop|target|status|pnl|rank|score|contract/.test(k)));
+ assert.match(terminalSchemas.leaderPullback21.note,/independent of paper fills/);
 });

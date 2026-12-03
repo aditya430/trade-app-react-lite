@@ -56,6 +56,62 @@
         "range_10w_pct"
       ]
     },
+    "leaderPullback21": {
+      "description": "Saved completed daily cash signals passing the existing Leader Pullback to 21 EMA checks: history, signal-session RS and market gate, trend, proximity to the closing high, rising averages, recent EMA touch and bullish reclaim. Uses the strategy\u2019s saved parameters and existing stock universe; no new evaluation or paper trade is launched.",
+      "note": "Qualified saved cash signals \u00b7 independent of paper fills, account capacity and entry status. The existing strategy universe is unchanged.",
+      "columns": [
+        "rs_rating",
+        {
+          "key": "watchlist:signal_date",
+          "label": "Signal date"
+        },
+        {
+          "key": "watchlist:signal_close",
+          "label": "Signal close",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:ema21",
+          "label": "EMA 21",
+          "numeric": true,
+          "help": "Recorded strategy EMA on the signal session; no chart calculation changes the strategy."
+        },
+        {
+          "key": "watchlist:prior_high",
+          "label": "Prior day high",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:from_high_pct",
+          "label": "From 52-week closing high",
+          "numeric": true,
+          "percent": true,
+          "signed": true
+        },
+        {
+          "key": "watchlist:sma50",
+          "label": "SMA 50",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:sma200",
+          "label": "SMA 200",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:touch_dates",
+          "label": "EMA touch dates",
+          "help": "Saved sessions touching their own EMA within the strategy\u2019s configured tolerance."
+        }
+      ],
+      "details": [
+        {
+          "key": "watchlist:high_52w",
+          "label": "52-week closing high",
+          "numeric": true
+        }
+      ]
+    },
     "vcp": {
       "description": "Saved contraction, pivot, relative volume and daily/weekly trend evidence.",
       "columns": [

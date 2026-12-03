@@ -109,9 +109,11 @@ def candidate(row, source, index):
     result['source_id'] = source
     if source == 'vcp':
         result['watchlist'] = {key:scalar(row.get(key)) for key in VCP_FIELDS if key in row}
-    if source in {'tightBaseBreakout','breakoutScanner','flagPole','high52Breakout','athBreakout'}:
+    if source in {'tightBaseBreakout','leaderPullback21','breakoutScanner','flagPole','high52Breakout','athBreakout'}:
         result['watchlist']={key:scalar(row.get(key)) for key in NATIVE_FIELDS[source] if key in row}
         if source=='breakoutScanner':result['watchlist'].update(pnf_display_fields(row))
+        if source=='leaderPullback21' and isinstance(row.get('touch_dates'),list):
+            result['watchlist']['touch_dates']=', '.join(value[:10] for value in row['touch_dates'] if isinstance(value,str))[:600] or None
     if source == 'ibrScanner':
         result['watchlist']={key:scalar(row.get(key)) for key in IB_FIELDS if key in row}
         aliases={'child_date':('child_date','inside_date','setup_date'),'child_open':('child_open','inside_open'),
@@ -160,10 +162,11 @@ CARD_SOURCE_FIELDS = sorted({name for field in CARD_FIELDS for name in FIELDS.ge
 
 
 TIGHT_BASE_CHECKS=('history','rs','market','trend','near_high','base','breakout','volume','extension')
+PULLBACK_CHECKS=('history','rs','market','trend','near_high','rising_averages','touch','reclaim')
 
 
 def card_pages(db, ids, query, offsets, limit, sizes=None, symbols=None, fields=None,*,ratings=None,minimum_rs=0,rs_above=None,unique_symbols=False,qualified_base_only=False,include_members=False):
-    """Slice and project inside PostgreSQL; never transfer whole watchlists."""
+    """Filter saved pattern checks before counts/paging; never evaluate or read books."""
     from .terminal_rankings import saved_rating
     membership=",jsonb_agg(DISTINCT upper(btrim(COALESCE(c.value->>'symbol',c.value->>'Symbol')))) AS members" if include_members else ''
     rows = db.execute(text(f"""
@@ -179,9 +182,9 @@ def card_pages(db, ids, query, offsets, limit, sizes=None, symbols=None, fields=
               AND btrim(COALESCE(e.value->>'symbol',e.value->>'Symbol','')) <> ''
               AND (:all_symbols OR upper(btrim(COALESCE(e.value->>'symbol',e.value->>'Symbol'))) = ANY(:symbols))
               AND strpos(upper(COALESCE(e.value->>'symbol',e.value->>'Symbol','')),upper(:query)) > 0
-              AND (NOT :qualified_base_only OR s.strategy_id!='tightBaseBreakout' OR (
+              AND (NOT :qualified_base_only OR NOT (CAST(:pattern_checks AS jsonb) ? s.strategy_id) OR (
                   jsonb_typeof(e.value->'checks')='object'
-                  AND e.value->'checks' @> CAST(:base_checks AS jsonb)
+                  AND e.value->'checks' @> (CAST(:pattern_checks AS jsonb)->s.strategy_id)
                   AND NOT EXISTS (SELECT 1 FROM jsonb_each(CASE WHEN jsonb_typeof(e.value->'checks')='object'
                       THEN e.value->'checks' ELSE '{{}}'::jsonb END) ck
                       WHERE ck.value->'passed' IS DISTINCT FROM 'true'::jsonb)))
@@ -202,7 +205,7 @@ def card_pages(db, ids, query, offsets, limit, sizes=None, symbols=None, fields=
     """), {'ids':ids,'query':query,'fields':CARD_SOURCE_FIELDS if fields is None else fields,'pages':json.dumps(offsets),'limit':limit,'sizes':json.dumps(sizes or {}),
            'all_symbols':symbols is None,'symbols':list(symbols or ()),'ratings':json.dumps(ratings or {}),
            'minimum_rs':minimum_rs,'rs_above':-1 if rs_above is None else rs_above,'unique_symbols':unique_symbols,
-           'qualified_base_only':qualified_base_only,'base_checks':json.dumps({key:{'passed':True} for key in TIGHT_BASE_CHECKS})}).all()
+           'qualified_base_only':qualified_base_only,'pattern_checks':json.dumps({identity:{key:{'passed':True} for key in checks} for identity,checks in [('tightBaseBreakout',TIGHT_BASE_CHECKS),('leaderPullback21',PULLBACK_CHECKS)]})}).all()
     result=({row.strategy_id:row.rows for row in rows}, {row.strategy_id:row.total for row in rows})
     return (*result,{row.strategy_id:row.members for row in rows}) if include_members else result
 
