@@ -144,3 +144,9 @@
 
 .positionActivityControls.scannerMetaLine button,.scannerChangesControls.scannerMetaLine button{margin-left:0;border:1px solid var(--theme-border,#273449);background:transparent;color:inherit;font:inherit}.positionActivityControls.scannerMetaLine .activityCount[aria-pressed=true],.scannerChangesControls.scannerMetaLine .activityCount[aria-pressed=true]{background:var(--theme-accent-soft,#173b40);border-color:var(--theme-positive-edge,#388c84)}.positionActivityControls.scannerMetaLine>span,.scannerChangesControls.scannerMetaLine>span{font-weight:400;text-transform:none;letter-spacing:normal}
 .cashAlertMessages{display:grid;gap:8px}.cashAlertMessage.current.panel{margin:0;box-shadow:none}.cashAlertMessage p{margin:8px 0}.cashAlertMessage .panelHead{gap:8px}.rsHistoryModal #notification-panel small{display:block;color:var(--theme-muted)}
+
+/* Research uses the same gold/red activity badges as Terminal. */
+.activityBadgeWrap{display:inline-flex}
+.activityBadgeWrap.activityMatched--new .activityBadge{background:#f5a524!important;color:#1a1200!important}
+table[data-activity-filter]{outline:1px dotted var(--theme-border,#273449);outline-offset:-1px}
+table[data-activity-filter="dropped"]{outline-color:#e5484d}
