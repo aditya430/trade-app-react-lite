@@ -113,7 +113,7 @@ def test_each_demo_strategy_enters_and_exits_its_original_instrument(browser,sid
 
 
 def test_all_seven_can_share_cash_symbols_and_futures_contracts_without_duplicate_workers(browser):
-    a=account();now=s.now();rows={sid:source(sid,now) for sid in STRATEGIES}
+    a=account(prevent_duplicate_stocks=False);now=s.now();rows={sid:source(sid,now) for sid in STRATEGIES}
     src={sid:{'open':[row],'closed':[],'watch':[],'updated_at':now.isoformat()} for sid,row in rows.items()}
     keys={resolve(plan(sid,row,a.config['strategies'][sid]))['instrument_key'] for sid,row in rows.items()}
     w.run_account(a,src,w.quotes(keys),demo.Demo(a),now)

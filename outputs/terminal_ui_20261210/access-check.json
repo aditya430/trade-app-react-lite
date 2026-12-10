@@ -1,0 +1,5 @@
+{
+  "role_change_clears_old_membership_and_snapshots": true,
+  "source_view_remounted_with_current_permissions": true,
+  "errors": []
+}

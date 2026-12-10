@@ -62,22 +62,24 @@ def results(request: Request, source: str, version: str = '', offset: int = 0, l
 
 
 @router.get('/api/screeners/terminal/board')
-def board(request: Request, group: str, version: str = '', query: str = '', offsets: str = '{}', limit: int = 20, source: str | None = None, sizes: str = '{}', universe: str = 'nifty500',rs_above: int | None = None,refresh: bool = False,market: str = 'all'):
+def board(request: Request, group: str, version: str = '', query: str = '', offsets: str = '{}', limit: int = 20, source: str | None = None, sizes: str = '{}', universe: str = 'nifty500',rs_above: int | None = None,refresh: bool = False,market: str = 'all',combined: bool=False,match_offset: int=0,match_limit: int=20,detail_symbols: str | None=None):
     try:
         pages = json.loads(offsets)
         page_sizes = json.loads(sizes)
+        if detail_symbols is not None and len(detail_symbols)>5000:raise ValueError("Too many detail symbols")
+        selected = json.loads(detail_symbols) if detail_symbols is not None else None
     except (ValueError, TypeError) as exc:
         raise HTTPException(400, 'Invalid watchlist pages') from exc
     # Permissions are resolved on every request, before consulting the shared
     # read cache. Only identical permitted analytical projections can share it.
     user=request.state.user
     allowed=service.allowed_sources(user)
-    options=dict(query=query,offsets=pages,limit=limit,source=source,sizes=page_sizes,universe=universe,rs_above=rs_above,market=market)
+    options=dict(query=query,offsets=pages,limit=limit,source=source,sizes=page_sizes,universe=universe,rs_above=rs_above,market=market,combined=combined,match_offset=match_offset,match_limit=match_limit,detail_symbols=selected)
     if version and not refresh:
         # The stored-source token check can return before reading or enriching
         # any watchlist rows. Keep that cheap path for minute-by-minute checks.
         return translate(service.board,user,group,version=version,**options)
-    key=json.dumps([id(service.board),allowed,group,query,pages,limit,source,page_sizes,universe,rs_above,market],sort_keys=True)
+    key=json.dumps([id(service.board),allowed,group,query,pages,limit,source,page_sizes,universe,rs_above,market,combined,match_offset,match_limit,selected],sort_keys=True)
     value=BOARD_CACHE.get(key,'board-v1',lambda:translate(service.board,user,group,**options),ttl=5,force=refresh)
     return {'status':'unchanged','version':value['version']} if version and version==value.get('version') else value
 

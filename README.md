@@ -82,3 +82,7 @@ cd react-dashboard
 node --test src/*.test.js
 npm run build
 ```
+
+### Data, demo and notifications
+
+Terminal now shares Main's compact setup badges, metrics and in-table New/Dropped filters. Optional DefineEdge data configuration is in Admin → Market data, with Upstox as default. Monthly, weekly and Leader 21 demo controls support account-scoped sizing, duplicate protection and rollover skipping. Admin → Telegram configures Lite-labelled receipts and verified manual replies. See [data setup](docs/market-data-provider.md) and [demo/Telegram setup](docs/demo-telegram.md). Install updated requirements, initialize the Lite schema, rebuild the frontend and restart before configuring these optional connections.

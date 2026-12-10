@@ -9,6 +9,7 @@ import {STRATEGY_COLUMN_LABELS,strategyTableDate,strategyTableNumber} from './st
 import {rowIdentity,tradeViewRecord,numericTone} from './workspaceViews.js';
 import {divergenceStage,divergenceChartSelection,matchesDivergenceFilters,recentDivergenceRows,watchlistDefaults,divergenceStateLabel} from './divergencePresentation.js';
 import DivergenceStateSelect from './DivergenceStateSelect.js';
+const DemoControls=lazy(()=>import('./LiteDemoControls.jsx'));
 const Backtest=lazy(()=>import('./BacktestOverview.jsx'));
 const StockChart=lazy(()=>import('./StockChart.jsx'));
 const Weekly=lazy(()=>import('./WeeklyMomentum.jsx'));
@@ -49,4 +50,6 @@ function SavedResearch({apiFetch,scanner}){
  useEffect(()=>{let alive=true;setError('');apiFetch('/backtests/'+STRATEGY_BY_ID[scanner].api_path+'?mode='+mode).then(v=>{if(alive)setData(v);}).catch(e=>{if(alive)setError(e.message);});return()=>{alive=false;};},[scanner,apiFetch,mode,retry]);
  return <Suspense fallback={<p>Loading saved research…</p>}><Backtest result={data} title={STRATEGY_BY_ID[scanner].name} mode={mode} onModeChange={setMode} error={error} onRetry={()=>setRetry(n=>n+1)} onDownload={rows=>download(rows,scanner+'-research')}/></Suspense>;
 }
-export default function LiteResearch(props){const {scanner}=props;if(scanner==='weeklyMomentum12m')return <Weekly {...props}/>;if(scanner==='leaderPullback21')return <Leader {...props}/>;if(scanner==='weeklyOptionBuying')return <WeeklyOptions {...props}/>;if(scanner==='niftyEmaOtm')return <Ema {...props}/>;if(scanner==='priceActionOptions')return <PriceAction {...props}/>;if(scanner==='niftySupertrend')return <Options {...props}/>;return <CashBook key={scanner} {...props}/>;}
+function ResearchContent(props){const {scanner}=props;if(scanner==='weeklyMomentum12m')return <Weekly {...props}/>;if(scanner==='leaderPullback21')return <Leader {...props}/>;if(scanner==='weeklyOptionBuying')return <WeeklyOptions {...props}/>;if(scanner==='niftyEmaOtm')return <Ema {...props}/>;if(scanner==='priceActionOptions')return <PriceAction {...props}/>;if(scanner==='niftySupertrend')return <Options {...props}/>;return <CashBook key={scanner} {...props}/>;}
+
+export default function LiteResearch(props){return <><Suspense fallback={null}><DemoControls {...props}/></Suspense><ResearchContent {...props}/></>;}

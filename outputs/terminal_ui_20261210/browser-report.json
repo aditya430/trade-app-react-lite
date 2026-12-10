@@ -1,0 +1,161 @@
+{
+  "scenarios": [
+    {
+      "theme": "dark",
+      "width": 1440,
+      "filters": true,
+      "source_columns": true,
+      "header_sort": true,
+      "one_chart": true,
+      "pattern_tabs": true,
+      "expansion_keeps_instance": true,
+      "partial_coverage": true,
+      "read_only": true
+    },
+    {
+      "theme": "charcoal",
+      "width": 1440,
+      "filters": true,
+      "source_columns": true,
+      "header_sort": true,
+      "one_chart": true,
+      "pattern_tabs": true,
+      "expansion_keeps_instance": true,
+      "partial_coverage": true,
+      "read_only": true
+    },
+    {
+      "theme": "ocean",
+      "width": 1440,
+      "filters": true,
+      "source_columns": true,
+      "header_sort": true,
+      "one_chart": true,
+      "pattern_tabs": true,
+      "expansion_keeps_instance": true,
+      "partial_coverage": true,
+      "read_only": true
+    },
+    {
+      "theme": "sage",
+      "width": 1440,
+      "filters": true,
+      "source_columns": true,
+      "header_sort": true,
+      "one_chart": true,
+      "pattern_tabs": true,
+      "expansion_keeps_instance": true,
+      "partial_coverage": true,
+      "read_only": true
+    },
+    {
+      "theme": "lavender",
+      "width": 1440,
+      "filters": true,
+      "source_columns": true,
+      "header_sort": true,
+      "one_chart": true,
+      "pattern_tabs": true,
+      "expansion_keeps_instance": true,
+      "partial_coverage": true,
+      "read_only": true
+    },
+    {
+      "theme": "white",
+      "width": 1440,
+      "filters": true,
+      "source_columns": true,
+      "header_sort": true,
+      "one_chart": true,
+      "pattern_tabs": true,
+      "expansion_keeps_instance": true,
+      "partial_coverage": true,
+      "read_only": true
+    },
+    {
+      "theme": "cream",
+      "width": 1440,
+      "filters": true,
+      "source_columns": true,
+      "header_sort": true,
+      "one_chart": true,
+      "pattern_tabs": true,
+      "expansion_keeps_instance": true,
+      "partial_coverage": true,
+      "read_only": true
+    },
+    {
+      "theme": "dark",
+      "width": 390,
+      "filters": true,
+      "source_columns": true,
+      "header_sort": true,
+      "one_chart": true,
+      "pattern_tabs": true,
+      "expansion_keeps_instance": true,
+      "partial_coverage": true,
+      "read_only": true
+    },
+    {
+      "theme": "white",
+      "width": 390,
+      "filters": true,
+      "source_columns": true,
+      "header_sort": true,
+      "one_chart": true,
+      "pattern_tabs": true,
+      "expansion_keeps_instance": true,
+      "partial_coverage": true,
+      "read_only": true
+    },
+    {
+      "theme": "cream",
+      "width": 390,
+      "filters": true,
+      "source_columns": true,
+      "header_sort": true,
+      "one_chart": true,
+      "pattern_tabs": true,
+      "expansion_keeps_instance": true,
+      "partial_coverage": true,
+      "read_only": true
+    },
+    {
+      "theme": "rose",
+      "width": 390,
+      "filters": true,
+      "source_columns": true,
+      "header_sort": true,
+      "one_chart": true,
+      "pattern_tabs": true,
+      "expansion_keeps_instance": true,
+      "partial_coverage": true,
+      "read_only": true
+    },
+    {
+      "theme": "ocean",
+      "width": 768,
+      "filters": true,
+      "source_columns": true,
+      "header_sort": true,
+      "one_chart": true,
+      "pattern_tabs": true,
+      "expansion_keeps_instance": true,
+      "partial_coverage": true,
+      "read_only": true
+    },
+    {
+      "theme": "lavender",
+      "width": 1920,
+      "filters": true,
+      "source_columns": true,
+      "header_sort": true,
+      "one_chart": true,
+      "pattern_tabs": true,
+      "expansion_keeps_instance": true,
+      "partial_coverage": true,
+      "read_only": true
+    }
+  ],
+  "errors": []
+}

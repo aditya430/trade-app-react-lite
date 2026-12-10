@@ -43,7 +43,8 @@ DEFAULTS = dict(
     strategies={},
 )
 STRATEGY_DEFAULT = dict(
-    enabled=False, mode="approval", amount=25000.0, lots=1, max_positions=1, cost_per_roundtrip=150.0
+    enabled=False, mode="approval", amount=25000.0, lots=1, max_positions=1, cost_per_roundtrip=150.0,
+    sizing_mode="lots", lot_fraction=0.25
 )
 
 
@@ -240,8 +241,9 @@ def mark_and_reason(p, q, source_closed, now):
             valuation_at=at.isoformat(),
             gross_pnl=p.get("direction", 1) * (p["exit_value"] - p["entry_value"] + remaining * mark),
         )
+        from .policy import cost_lots
         p["estimated_net_pnl"] = p["gross_pnl"] - p["sizing"]["cost_per_roundtrip"] * (
-            p["sizing"]["lots"] if p["option"] or p["future"] else 1
+            cost_lots(p)
         )
         if p.get("rule_version"):
             from app.services.unhedged_option_call import trigger

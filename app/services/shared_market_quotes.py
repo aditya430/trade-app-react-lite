@@ -70,6 +70,8 @@ def read_quotes(client, keys, *, control=None):
         except (sqlite3.Error,OSError):streamed={}  # Protective exits can still use actual REST BBO.
         # Derivative execution requires full depth; price-only nodes remain useful
         # to index/cash consumers and never stand in for a tradable premium BBO.
+        if getattr(client,'data_provider','upstox')=='definedge':
+            streamed={k:n for k,n in streamed.items() if str(n.get('source','')).startswith('definedge')}
         result={k:n for k,n in streamed.items() if k.startswith(('NSE_INDEX|','BSE_INDEX|','NSE_EQ|','BSE_EQ|')) or n.get('depth')}
 
         with control.connect() as db:

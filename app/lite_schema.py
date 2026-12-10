@@ -65,6 +65,8 @@ def initialize():
             accounts.OAuthState,
         )
     ]
+    from app.services.telegram_trading.models import TelegramTradingOutbox
+    tables.append(TelegramTradingOutbox.__table__)
     models.Base.metadata.create_all(engine, tables=tables)
     with engine.begin() as db:
         db.execute(text("CREATE TABLE IF NOT EXISTS lite_schema_version (version integer PRIMARY KEY)"))

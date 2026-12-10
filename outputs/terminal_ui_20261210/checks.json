@@ -1,0 +1,60 @@
+{
+  "scenarios": [
+    {
+      "theme": "dark",
+      "width": 1440,
+      "single_setup": true,
+      "metrics": true,
+      "filled_badges": true,
+      "gold_new_red_dropped": true,
+      "filter_same_table": true,
+      "exact_setup_chart": true,
+      "bounded_requests": true
+    },
+    {
+      "theme": "cream",
+      "width": 1440,
+      "single_setup": true,
+      "metrics": true,
+      "filled_badges": true,
+      "gold_new_red_dropped": true,
+      "filter_same_table": true,
+      "exact_setup_chart": true,
+      "bounded_requests": true
+    },
+    {
+      "theme": "white",
+      "width": 390,
+      "single_setup": true,
+      "metrics": true,
+      "filled_badges": true,
+      "gold_new_red_dropped": true,
+      "filter_same_table": true,
+      "exact_setup_chart": true,
+      "bounded_requests": true
+    },
+    {
+      "theme": "dark",
+      "width": 390,
+      "single_setup": true,
+      "metrics": true,
+      "filled_badges": true,
+      "gold_new_red_dropped": true,
+      "filter_same_table": true,
+      "exact_setup_chart": true,
+      "bounded_requests": true
+    },
+    {
+      "theme": "charcoal",
+      "width": 1920,
+      "single_setup": true,
+      "metrics": true,
+      "filled_badges": true,
+      "gold_new_red_dropped": true,
+      "filter_same_table": true,
+      "exact_setup_chart": true,
+      "bounded_requests": true
+    }
+  ],
+  "errors": []
+}

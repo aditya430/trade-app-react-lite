@@ -247,6 +247,8 @@ class Demo:
                 or account.credentials != self.account.credentials
             ):
                 raise DeferredSubmission("Demo account identity changed; verify the connection")
+            if p.payload.get("manual_confirmation", {}).get("state") == "pending":
+                raise DeferredSubmission("Manual confirmation pending; retries are paused until a Demo receipt is verified")
             key = instrument(p.payload)
             remaining = p.payload.get("entry_quantity", 0) - p.payload.get("exit_quantity", 0)
             expected_side = "BUY" if p.payload["direction"] > 0 else "SELL"
@@ -269,7 +271,7 @@ class Demo:
                     raise DeferredSubmission("Demo ticket price exceeds the account entry-drift limit")
             if intent.side != expected_side or intent.quantity <= 0:
                 raise Rejected("Demo direction or quantity differs from the reserved strategy position")
-            if p.payload["future"] and intent.quantity % p.payload["lot_size"]:
+            if p.payload["future"] and not p.payload.get("fractional_demo_sizing") and intent.quantity % p.payload["lot_size"]:
                 raise Rejected("Demo futures quantity must preserve whole frozen exchange lots")
             positions = list(
                 db.scalars(

@@ -1,0 +1,11 @@
+{
+  "checks": {
+    "all_recorded_states_filterable": true,
+    "hidden_views_no_board_polling": true,
+    "late_profile_ignored": true,
+    "chart_timer_released": true,
+    "cold_error_and_retry": true,
+    "large_admin_font_320_390_1440": true
+  },
+  "errors": []
+}

@@ -1,0 +1,90 @@
+"""Admission preferences never change research rules, frozen fills or other accounts."""
+
+from copy import deepcopy
+import pytest
+from app.lite_accounts import service as s, worker as w, demo
+from app.lite_accounts.models import Account, Position
+from app.db import SessionLocal
+from tests.test_demo_accounts import account, position, browser
+
+
+@pytest.mark.parametrize("mode,value,expected", [("amount", 50000, 500), ("lots", 2, 150), ("lot_fraction", 0.25, 18)])
+def test_demo_sizing_whole_units(mode, value, expected):
+    a = account()
+    p = position(a, "futuresMomentum", lot_size=75)
+    setting = {
+        **a.config["strategies"][p.scanner_id],
+        "sizing_mode": mode,
+        mode if mode != "lot_fraction" else "lot_fraction": value,
+    }
+    a.config = {**a.config, "strategies": {**a.config["strategies"], p.scanner_id: setting}}
+    assert w.risk(a, p, [p], {"bid": 100, "ask": 100}, s.now(), pending_orders=[]) == expected
+
+
+def test_duplicate_toggle_is_account_scoped_and_exit_remains_allowed():
+    a = account()
+    p = position(a, "futuresMomentum")
+    other = position(a, "weeklyMomentum12m", entry_quantity=20)
+    other.status = "open"
+    with pytest.raises(ValueError, match="Duplicate stock"):
+        w.risk(a, p, [p, other], {"ask": 100}, s.now(), pending_orders=[])
+    b = account("B")
+    other.account_id = b.id
+    assert w.risk(a, p, [p, other], {"ask": 100}, s.now(), pending_orders=[]) == 20
+    other.account_id = a.id
+    a.config = {**a.config, "prevent_duplicate_stocks": False}
+    assert w.risk(a, p, [p, other], {"ask": 100}, s.now(), pending_orders=[]) == 20
+
+
+def test_reservation_serialization_blocks_same_stock():
+    a = account()
+    p = position(a, "futuresMomentum")
+    q = position(a, "weeklyMomentum12m")
+    assert w.reserve(a, p, "BUY", 20, 100)
+    with pytest.raises(ValueError, match="Duplicate stock"):
+        w.reserve(a, q, "BUY", 20, 100)
+
+
+def test_rollover_option_affects_new_admission_only():
+    a = account(new_trades_only=True)
+    p = position(a, "futuresMomentum")
+    frozen = deepcopy(p.payload)
+    p.payload = {**p.payload, "source": {**p.payload["source"], "roll_count": 1}}
+    with pytest.raises(ValueError, match="rollover"):
+        w.risk(a, p, [p], {"ask": 100}, s.now(), pending_orders=[])
+    assert p.payload["reference_price"] == frozen["reference_price"]
+    with SessionLocal.begin() as db:
+        row = db.get(Position, p.id)
+        row.payload = {**row.payload, "entry_quantity": 20}
+        row.status = "open"
+    assert w.reserve(a, p, "SELL", 20, 100, "ORIGINAL_EXIT")
+
+
+def test_fractional_demo_fill_and_frozen_cost(browser):
+    a = account()
+    s.save(
+        {"config": {"strategies": {"futuresMomentum": {"sizing_mode": "lot_fraction", "lot_fraction": 0.25}}}},
+        "test",
+        a.id,
+    )
+    with SessionLocal.begin() as db:
+        db.get(Account, a.id).armed = True
+    with SessionLocal() as db:
+        a = db.get(Account, a.id)
+    p = position(a, "futuresMomentum", lot_size=75)
+    adapter = demo.Demo(a)
+    intent = w.reserve(a, p, "BUY", 18, 100)
+    w.submit(adapter, intent)
+    w.reconcile(a, adapter)
+    with SessionLocal() as db:
+        row = db.get(Position, p.id)
+        assert row.status == "open" and row.payload["entry_quantity"] == 18
+        assert row.payload["fractional_demo_sizing"]
+    assert browser.clicks[0][1]["quantity"] == 18
+
+
+def test_settings_reject_fraction_on_live_and_invalid_fraction():
+    a = account()
+    for value in (-1, 0, float("nan"), True):
+        with pytest.raises(ValueError):
+            s.save({"config": {"strategies": {"futuresMomentum": {"lot_fraction": value}}}}, "test", a.id)

@@ -87,12 +87,12 @@ def merged_stock(raw,ratings,as_of):
         'origins':origins,'source_count':len(origins),'watchlists':' · '.join(o['name'] for o in origins)},ratings,as_of)
 
 
-def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,minimum_rs=0,compact=True,sizes=None,universe='nifty500',rs_above=None,market='all'):
+def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,minimum_rs=0,compact=True,sizes=None,universe='nifty500',rs_above=None,market='all',combined=False,match_offset=0,match_limit=20,detail_symbols=None):
     from . import screener_terminal as terminal
     from . import high_breakouts as highs
     from . import terminal_refresh
     definitions=[row for row in allowed(user) if source is None or row['id']==source]
-    if group!='cash' or source and not definitions:raise PermissionError('Terminal analysis source is not enabled for this login')
+    if group!='cash' or (source or detail_symbols is not None) and not definitions:raise PermissionError('Terminal analysis source is not enabled for this login')
     offsets={} if offsets is None else offsets;sizes={} if sizes is None else sizes
     keys={row['id'] for row in definitions}
     if (not isinstance(offsets,dict) or not isinstance(sizes,dict) or type(limit) is not int or not 1<=limit<=200
@@ -100,7 +100,11 @@ def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,min
         or rs_above is not None and (type(rs_above) is not int or not 0<=rs_above<=98)
         or any(key not in keys or type(value) is not int or not 0<=value<=100000 for key,value in offsets.items())
         or any(key not in keys or not (value=='all' or type(value) is int and value in (20,25,50,100)) for key,value in sizes.items())
-        or any(key!='momentumLeaders' and value=='all' and offsets.get(key,0)!=0 for key,value in sizes.items())):
+        or any(key!='momentumLeaders' and value=='all' and offsets.get(key,0)!=0 for key,value in sizes.items())
+        or type(combined) is not bool or type(match_offset) is not int or not 0<=match_offset<=100000
+        or type(match_limit) is not int or match_limit not in (20,50,100)
+        or detail_symbols is not None and (not isinstance(detail_symbols,list) or len(detail_symbols)>100
+            or any(not isinstance(s,str) or not s.strip() or len(s)>40 for s in detail_symbols))):
         raise ValueError('Invalid Terminal page size or filter')
     if 'momentumLeaders' in keys:
         offsets={**offsets,'momentumLeaders':0};sizes={**sizes,'momentumLeaders':25}
@@ -109,6 +113,12 @@ def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,min
     universe_count=len(symbols)
     all_symbols=symbols
     symbols,market_version=market_members(symbols,market)
+    fno_symbols,fno_version=None,None
+    if keys:
+        try:
+            members,fno_version=market_members(all_symbols,'fno');fno_symbols=set(members)
+        except RuntimeError:
+            pass  # Unknown membership must not be labelled Cash.
     with terminal.SessionLocal() as db:
         refresh_stamp=select(AppRuntimeState.updated_at).where(AppRuntimeState.key==terminal_refresh.STATE).scalar_subquery()
         saved={row.strategy_id:row for row in db.execute(select(StrategyReadModel.strategy_id,StrategyReadModel.versions,
@@ -117,7 +127,7 @@ def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,min
         full_stamps=ranking_stamps(db,ids)
         high_ids=[key for key in highs.IDS if key in keys]
         high_stamp=db.scalar(select(AppRuntimeState.updated_at).where(AppRuntimeState.key==highs.STATE)) if query.strip() and high_ids else None
-        representation=['patterns-v8',SCHEMA_VERSION,ids,source,query,sorted(offsets.items()),sorted(sizes.items()),limit,minimum_rs,rs_above,universe,universe_version,market,market_version,
+        representation=['lite-patterns-v10',SCHEMA_VERSION,ids,source,query,sorted(offsets.items()),sorted(sizes.items()),limit,minimum_rs,rs_above,universe,universe_version,market,market_version,fno_version,combined,match_offset,match_limit,detail_symbols,
             int(datetime.now(timezone.utc).timestamp()//300),
             [(key,row.versions.get('watchlist_rows'),row.versions.get('metadata_json') if key in ('futuresMomentum','flagPole') or key in highs.IDS else None,str(row.source_at)) for key,row in sorted(saved.items())],
             sorted((key,str(stamp)) for key,stamp in full_stamps.items()),
@@ -132,22 +142,46 @@ def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,min
         diagnostic_ids=high_ids+(['flagPole'] if 'flagPole' in keys else [])
         diagnostic_rows=list(db.execute(select(StrategyReadModel.strategy_id,
             StrategyReadModel.metadata_json['screener_diagnostics'].label('diagnostics'),
-            StrategyReadModel.metadata_json['rules'].label('rules')).where(StrategyReadModel.strategy_id.in_(diagnostic_ids)))) if diagnostic_ids else []
+            StrategyReadModel.metadata_json['rules'].label('rules'),StrategyReadModel.metadata_json['rules_version'].label('rules_version')).where(StrategyReadModel.strategy_id.in_(diagnostic_ids)))) if diagnostic_ids else []
         high_diagnostics={row.strategy_id:row.diagnostics for row in diagnostic_rows}
         flag_rules=next((row.rules for row in diagnostic_rows if row.strategy_id=='flagPole'),None)
         high_inspections=highs.inspect_saved(db,query,high_ids,all_symbols,LABELS[universe],ratings,minimum_rs,rs_above) if query.strip() and high_ids else {}
-        if market=='fno' and query.strip().upper() in all_symbols and query.strip().upper() not in symbols:
-            high_inspections={identity:f"{query.strip().upper()} is excluded by the F&O-only filter. Select All stocks to include cash-only candidates." for identity in high_ids}
+        if market!='all' and query.strip().upper() in all_symbols and query.strip().upper() not in symbols:
+            high_inspections={identity:f"{query.strip().upper()} is excluded by the {'F&O-only' if market=='fno' else 'Cash-only'} filter. Select All stocks to include it." for identity in high_ids}
         singles=[row['id'] for row in definitions if row['id']!='momentumLeaders']
-        lists,totals,memberships=terminal.card_pages(db,singles,query,offsets,limit,sizes,symbols,public_fields(vcp='vcp' in singles),
-            ratings=ratings,minimum_rs=minimum_rs,rs_above=rs_above,unique_symbols=True,qualified_base_only=True,include_members=True) if singles else ({},{},{})
+        lists,totals,memberships=terminal.card_pages(db,singles,query,offsets,limit,sizes,symbols,[] if combined or detail_symbols is not None else public_fields(vcp='vcp' in singles),
+            ratings=ratings,minimum_rs=minimum_rs,rs_above=rs_above,unique_symbols=True,qualified_base_only=True,include_members=True,
+            **({'row_symbols':[]} if combined or detail_symbols is not None else {})) if singles else ({},{},{})
+        momentum_data=None;match_page=None
+        if combined or detail_symbols is not None:
+            from .terminal_match_page import select_page
+            momentum=next((row for row in definitions if row['id']=='momentumLeaders'),None)
+            if momentum:
+                momentum_data=momentum_page(db,momentum['members'],query,0,25,ratings,symbols,minimum_rs,rs_above)
+            from .flag_pole import RULES as FLAG_RULES
+            excluded={'flagPole'} if flag_rules and flag_rules!=FLAG_RULES else set()
+            match_page=select_page(definitions,memberships,(momentum_data or (0,[]))[1],saved,ratings,
+                                   match_offset,match_limit,excluded)
+            if detail_symbols is not None:
+                requested=list(dict.fromkeys(s.strip().upper() for s in detail_symbols))
+                permitted=set(symbols)
+                qualified={s for items in memberships.values() for s in items}|{r['symbol'] for r in (momentum_data or (0,[]))[1]}
+                requested=[s for s in requested if s in permitted and query.upper() in s and
+                    (s in qualified or (not minimum_rs or ratings.get(s,0)>=minimum_rs) and (rs_above is None or ratings.get(s,0)>rs_above))]
+                match_page={**match_page,'symbols':requested}
+            if singles and match_page['symbols']:
+                lists,_=terminal.card_pages(db,singles,query,{},limit,{},match_page['symbols'],public_fields(vcp='vcp' in singles),
+                    ratings=ratings,minimum_rs=minimum_rs,rs_above=rs_above,unique_symbols=True,qualified_base_only=True,
+                    row_symbols=match_page['symbols'])
         cards=[]
         for definition in definitions:
             key=definition['id'];offset=offsets.get(key,0);page_size=sizes.get(key,limit)
             present=[saved[member] for member in definition['members'] if member in saved]
             missing=[BY_ID[member]['name'] for member in definition['members'] if member not in saved]
             if key=='momentumLeaders':
-                total,raw=momentum_page(db,definition['members'],query,offset,-1 if page_size=='all' else page_size,ratings,symbols,minimum_rs,rs_above)
+                total,raw=momentum_data if momentum_data is not None else momentum_page(db,definition['members'],query,offset,-1 if page_size=='all' else page_size,ratings,symbols,minimum_rs,rs_above)
+                momentum_members=[row['symbol'] for row in raw]
+                if combined or detail_symbols is not None:raw=[row for row in raw if row['symbol'] in match_page['symbols']]
                 rows=[merged_stock(row,ratings,as_of) for row in raw]
             else:
                 total=totals.get(key,0)
@@ -162,6 +196,9 @@ def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,min
                     if 'watchlist' in row:
                         row['watchlist']={k:v for k,v in row['watchlist'].items()
                             if (key=='vcp' and k=='VCP score') or 'score' not in k.lower() and 'rank' not in k.lower()}
+            if keys:
+                for row in rows:
+                    row['stock_type']='Unavailable' if fno_symbols is None else 'F&O' if row['symbol'] in fno_symbols else 'Cash'
             stamps=[row.source_at or row.updated_at for row in present]
             matching_total=total
             if key=='momentumLeaders':total=min(total,25)
@@ -169,11 +206,12 @@ def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,min
                 'source_at':max(stamps).isoformat() if stamps else None,'rows':rows,'total':total,'offset':offset,
                 'page_size':page_size,'has_more':page_size!='all' and offset+page_size<total,'rs_as_of':as_of,'missing_sources':missing,
                 'available_sources':len(present),'source_count':len(definition['members']),
-                'matching_total':matching_total,'members':[row['symbol'] for row in rows] if key=='momentumLeaders' else memberships.get(key,[]),
+                'matching_total':matching_total,'members':momentum_members if key=='momentumLeaders' else memberships.get(key,[]),
                 'reason':'No prepared watchlist has been saved yet' if not present else
                     'No saved candidates pass every recorded Tight Base criterion and the selected filters.' if key=='tightBaseBreakout' and not total else
                     'No saved candidates pass every recorded Leader Pullback to 21 EMA check and the selected filters.' if key=='leaderPullback21' and not total else None})
             if key in high_ids:
+                if (high_diagnostics.get(key) or {}).get('complete') is False:cards[-1]['status']='partial'
                 cards[-1]['coverage_message']=highs.coverage_message(key,high_diagnostics.get(key))
                 cards[-1]['inspection_message']=high_inspections.get(key)
                 if not total:cards[-1]['reason']=high_inspections.get(key) or highs.empty_reason(key,high_diagnostics.get(key))
@@ -182,7 +220,7 @@ def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,min
                 if not diagnostics.get('complete'):
                     cards[-1]['status']='partial'
                     sample=', '.join(sorted(pending)[:5])
-                    cards[-1]['coverage_message']=(f"Incomplete refresh for {diagnostics['as_of']}: {diagnostics['evaluated']}/{diagnostics['eligible']} stocks evaluated. "
+                    cards[-1]['coverage_message']=(f"Incomplete refresh for {diagnostics['as_of']}: {diagnostics['evaluated']}/{diagnostics.get('universe_total',diagnostics['eligible'])} stocks evaluated. "
                         + (f"Awaiting saved data: {sample}{'…' if diagnostics.get('pending_count',len(pending))>len(pending) else ''}. " if pending else '')
                         + (f"RS as of {diagnostics.get('rs_as_of') or 'unavailable'}. " if diagnostics.get('rs_as_of')!=diagnostics['as_of'] else '')
                         + ('Showing the last complete saved list. ' if diagnostics.get('retained_previous') else 'Showing available candidates only. ')
@@ -193,16 +231,26 @@ def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,min
                     cards[-1].update(status='partial',rows=[],total=0,matching_total=0,members=[],has_more=False,
                         reason='The 20-session Flag & Pole results are awaiting the day-end refresh after 6:00 PM IST.',
                         coverage_message='The saved list uses earlier rules and is not shown as a current match. New/Dropped comparison is paused.')
-    if any(card['rows'] for card in cards):
+    for card in cards:
+        diagnostics=high_diagnostics.get(card['source']['id']) or {}
+        if diagnostics:
+            card['coverage']={name:diagnostics.get(name) for name in ('as_of','universe_total','eligible','evaluated','pending_count','excluded_rs','complete')}
+            card['coverage']['exclusions']=diagnostics.get('counts',{})
+    stock_details={}
+    if any(card['rows'] for card in cards) or detail_symbols is not None:
         from .terminal_research import completed_session
         from .market_hours import saved_exchange_holidays
         from .terminal_stock_metrics import read
         cash,_,_=terminal.passive_instruments()
         instruments={row['symbol']:cash[row['symbol']]['instrument_key'] for card in cards for row in card['rows'] if row['symbol'] in cash}
+        if detail_symbols is not None:instruments.update({s:cash[s]['instrument_key'] for s in match_page['symbols'] if s in cash})
         if instruments:
             with terminal.SessionLocal() as db:
-                metrics=read(db,instruments,completed_session(datetime.now(ZoneInfo('Asia/Kolkata')),saved_exchange_holidays()))
+                metrics=read(db,instruments,completed_session(datetime.now(ZoneInfo('Asia/Kolkata')),saved_exchange_holidays()),**({'studies':True} if combined else {}))
         else:metrics={}
+        if detail_symbols is not None:
+            stock_details={s:{**metrics.get(s,{}),'rs_rating':ratings.get(s),'rs_as_of':as_of,'instrument_key':instruments.get(s),
+                'stock_type':'Unavailable' if fno_symbols is None else 'F&O' if s in fno_symbols else 'Cash'} for s in match_page['symbols']}
         for card in cards:
             for row in card['rows']:
                 row['instrument_key']=instruments.get(row['symbol'])
@@ -211,4 +259,5 @@ def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,min
                     row['price']=row['cash_close'];row['change_pct']=row.get('cash_change_pct');row['price_as_of']=row.get('metrics_as_of')
     return {'status':'ok','group':'cash','cards':cards,'version':token,'rs_as_of':as_of,
         'universe':universe,'universe_label':LABELS[universe],'universe_count':universe_count,'rs_above':rs_above,
-        'market':market,'market_label':MARKET_LABELS[market],'market_universe_count':len(symbols),'refresh':refresh}
+        'market':market,'market_label':MARKET_LABELS[market],'market_universe_count':len(symbols),'refresh':refresh,
+        **({'matches':match_page} if combined else {}),**({'stock_details':stock_details} if detail_symbols is not None else {})}

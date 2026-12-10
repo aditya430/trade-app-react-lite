@@ -29,6 +29,7 @@ from .domain import (
     stamp,
 )
 from .models import Account, Fill, Intent, Position
+from .policy import cost_lots
 from .upstox import DeferredSubmission, Rejected, Upstox
 
 LOG = logging.getLogger(__name__)
@@ -363,6 +364,8 @@ def risk(a, p, all_positions, quote, now, pending_orders=None):
         raise ValueError("New entries are paused")
     if not fresh_signal(p.payload["source"], setting.get("enabled_at"), now, cfg["signal_age_seconds"]):
         raise ValueError("Signal expired; historical entries are never replayed")
+    from .policy import admission
+    admission(a, p, all_positions)
     active = [
         x
         for x in all_positions
@@ -389,11 +392,8 @@ def risk(a, p, all_positions, quote, now, pending_orders=None):
         raise ValueError("Waiting for a fresh executable shared quote")
     if abs(price / payload["reference_price"] - 1) * 100 > cfg["entry_drift_pct"]:
         raise ValueError("Entry drift exceeds the account limit")
-    quantity = (
-        int(setting["lots"] * payload["lot_size"])
-        if payload["option"] or payload["future"]
-        else int(setting["amount"] // price)
-    )
+    from .policy import quantity as sized_quantity
+    quantity = sized_quantity(a, payload, setting, price)
     if quantity <= 0:
         raise ValueError("Configured sizing cannot fund a unit or exchange lot")
     if pending_orders is None:
@@ -428,6 +428,11 @@ def reserve(a, p, side, quantity, price, exit_reason=None):
             raise ValueError("Position does not belong to this account")
         if not exit_reason and (not current_account.armed or current_account.updated_at != a.updated_at):
             return None
+        if current.payload.get("manual_confirmation", {}).get("state") == "pending":
+            return None
+        if not exit_reason:
+            from .policy import admission
+            admission(current_account, current, list(db.scalars(select(Position).where(Position.account_id == a.id, Position.status.not_in(s.TERMINAL)))))
         existing = list(db.scalars(select(Intent).where(Intent.position_id == p.id)))
         if any(i.status not in ORDER_DONE for i in existing):
             return None
@@ -471,6 +476,10 @@ def reserve(a, p, side, quantity, price, exit_reason=None):
         )
         db.add(intent)
         current.status = "exiting" if exit_reason else "entering"
+        if not exit_reason and a.broker == "demo" and current.payload.get("future"):
+            setting = current_account.config["strategies"][current.scanner_id]
+            current.payload = {**current.payload, "sizing": deepcopy(setting),
+                               "fractional_demo_sizing": setting.get("sizing_mode", "lots") != "lots"}
         if exit_reason:
             current.payload = {**current.payload, "pending_exit": exit_reason}
         s.audit(db, a.id, "order_reserved", position_id=p.id, intent_id=key, side=side, quantity=quantity)
@@ -499,6 +508,8 @@ def submit(adapter, intent):
             position = db.get(Position, row.position_id, with_for_update=True)
             position.status = "open" if row.payload["exit"] else "pending_entry"
             position.payload = {**position.payload, "entry_wait": str(exc)}
+            from app.lite_telegram import enqueue
+            enqueue(db, row, position, "deferred")
             s.audit(db, intent.account_id, "order_not_submitted", intent_id=intent.id, reason=str(exc))
         return
     except Rejected as exc:
@@ -521,6 +532,9 @@ def submit(adapter, intent):
                 else "rejected"
             )
             position.payload = {**position.payload, "execution_error": error}
+        if state in ("unknown", "rejected"):
+            from app.lite_telegram import enqueue
+            enqueue(db, row, db.get(Position, row.position_id), "unknown" if state == "unknown" else "failed")
         s.audit(db, intent.account_id, "order_" + state, intent_id=intent.id)
 
 
@@ -528,6 +542,23 @@ def reconcile(a, adapter):
     with SessionLocal() as db:
         pending = list(db.scalars(select(Intent).where(Intent.account_id == a.id, Intent.status.not_in(ORDER_DONE))))
     for intent in pending:
+        if intent.status == "manual_pending":
+            if a.broker == "demo":
+                from app.lite_telegram import verify_manual
+                next_at = stamp(intent.payload.get("manual_retry_at"))
+                if not next_at or s.now() >= next_at:
+                    try:
+                        verified = verify_manual(a, adapter, intent)
+                    except Exception:
+                        verified = False
+                        LOG.warning("Manual Demo receipt verification deferred for account %s", a.id)
+                    if not verified:
+                        with SessionLocal.begin() as db:
+                            current = db.get(Intent, intent.id)
+                            current.payload = {**current.payload, "manual_retry_at": (s.now()+timedelta(seconds=30)).isoformat()}
+                            position = db.get(Position, current.position_id)
+                            position.payload = {**position.payload, "entry_wait": "Manual reply received; retries paused. Awaiting one exact Demo receipt and matching account net position."}
+            continue
         if intent.status == "reserved":
             # A crash before submit is distinguishable from a crash during it.
             # Do not send a stale entry after restart; only a current risk cycle
@@ -632,7 +663,7 @@ def record_fills(intent, details, trades, ids):
                 )
                 p["gross_pnl"] = p.get("direction", 1) * (p["exit_value"] - p["entry_value"])
                 p["estimated_net_pnl"] = p["gross_pnl"] - p["sizing"]["cost_per_roundtrip"] * (
-                    p["sizing"]["lots"] if p["option"] or p["future"] else 1
+                    cost_lots(p)
                 )
                 position.status = "closed"
             elif row.status in ORDER_DONE:
@@ -640,6 +671,12 @@ def record_fills(intent, details, trades, ids):
         elif row.status in ORDER_DONE:
             position.status = "rejected"
         position.payload = p
+        if total > intent.payload.get("filled_quantity", 0):
+            from app.lite_telegram import enqueue
+            enqueue(db, row, position, "filled")
+        elif row.status in ("rejected", "cancelled") and not total:
+            from app.lite_telegram import enqueue
+            enqueue(db, row, position, "failed")
 
 
 def run_account(a, src, quote_map, adapter, now, clock=None):

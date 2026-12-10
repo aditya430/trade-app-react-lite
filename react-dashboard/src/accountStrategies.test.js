@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {accountStrategies, sizingEnabled} from './accountStrategies.js';
+import {accountStrategies, sizingEnabled, editableAccountConfig} from './accountStrategies.js';
 test('Demo includes the four Cash and three Futures strategies, with no options', () => {
   const rows = [
     ...['cash', 'cashv2', 'vcp', 'momentum15'].map(id => ({id, segment: 'cash', demo: true})),
@@ -17,4 +17,13 @@ test('Cash sizing uses amount, derivative sizing uses lots, and each strategy ha
     assert.equal(sizingEnabled({segment}, 'lots'), segment !== 'cash');
     assert.equal(sizingEnabled({segment}, 'max_positions'), true);
   }
+});
+
+test('Account edits omit server-owned activation timestamps while preserving editable controls',()=>{
+ const config={new_trades_only:true,strategies:{futuresMomentum:{enabled:true,enabled_at:'server-time',sizing_mode:'lot_fraction',lot_fraction:.25,lots:1}}};
+ const result=editableAccountConfig(config);
+ assert.equal(result.strategies.futuresMomentum.enabled_at,undefined);
+ assert.equal(result.strategies.futuresMomentum.lot_fraction,.25);
+ assert.equal(result.new_trades_only,true);
+ assert.equal(config.strategies.futuresMomentum.enabled_at,'server-time');
 });

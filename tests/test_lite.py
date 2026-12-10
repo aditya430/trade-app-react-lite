@@ -60,8 +60,9 @@ def test_catalogue_and_jobs():
     assert len(MOMENTUM_MEMBERS)==7
     from app.lite_runtime import jobs
     names={j.name for j in jobs()}
-    assert len(names)==17
-    assert not any('telegram' in n or 'ml' in n or 'inside-bar' in n or 'index-paper' in n for n in names)
+    assert len(names)==18
+    assert 'demo-telegram' in names
+    assert not any('ml' in n or 'inside-bar' in n or 'index-paper' in n for n in names)
     from app.services.option_buying_books.engine import BOOKS
     from app.services.monthly_options import SCANNERS,BOOK_KEYS
     from app.services.unhedged_option_call import MONTHLY_BOOK,WEEKLY_BOOK

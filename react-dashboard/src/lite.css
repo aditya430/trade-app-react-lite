@@ -11,3 +11,5 @@
 @media(max-width:540px){.liteApp.appShell{padding:6px}.liteApp>main{padding:6px 0}.liteViewHeading{gap:10px;flex-wrap:wrap}.liteHeaderActions .appearanceControls{max-width:100%}}
 .liteBrand{flex:0 0 auto;white-space:nowrap}.liteApp .liteHeader>.stateTabs{width:auto;max-width:100%;flex:0 0 auto;margin:0;padding:0}
 .liteAccounts>*,.liteAccounts form,.liteAccounts .tableWrap{min-width:0;max-width:100%}.liteAccountList button{min-width:0;overflow-wrap:anywhere}
+
+.liteHeaderActions{flex-wrap:wrap;min-width:0}

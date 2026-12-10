@@ -87,9 +87,11 @@ def run(stop,*,store=STORE,client_factory=None,socket_factory=None,market_open=N
                     last_renew=now;lease_deadline[0]=time.monotonic()+40
                 client=client_factory()
                 if not client.is_authenticated():
-                    close_socket();store.health(state='waiting',reason='Connect Upstox to start shared market data')
+                    close_socket();store.health(state='waiting',reason='Connect the selected market data provider in Admin')
                     stop.wait(5);continue
                 token=str(client.access_token)
+                provider = getattr(client, 'data_provider', 'upstox')
+                capacity = min(LIMIT, 500) if provider == 'definedge' else LIMIT
                 if now-last_seed>=60:
                     try:seeder(store)
                     except Exception:LOG.warning('Core subscription catalogue unavailable; keeping dynamic strategy demands',exc_info=True)
@@ -108,14 +110,18 @@ def run(stop,*,store=STORE,client_factory=None,socket_factory=None,market_open=N
                             event.wait(1)
                     repair_threads=[threading.Thread(target=start_repair,name=f'market-gap-repair-{i}',daemon=True) for i in range(2)]
                     for thread in repair_threads:thread.start()
-                keys=store.targets(LIMIT)
+                keys=store.targets(capacity)
                 if market_open():
                     if socket and (getattr(socket,'access_token',None)!=token or socket_thread and not socket_thread.is_alive()):
                         close_socket();next_connect=now+backoff;backoff=min(60,backoff*2)
                     if socket is None and keys and now>=next_connect:
                         if not store.lease('stream',owner,ttl=45):continue
                         lease_deadline[0]=time.monotonic()+40
-                        socket=socket_factory(token)
+                        if provider == 'definedge':
+                            from .definedge_stream import DefineEdgeSocket
+                            socket=DefineEdgeSocket(token)
+                        else:
+                            socket=socket_factory(token)
                         connected_at=now
                         def on_feed(key,feed,bound_socket=socket):
                             # If the owning loop stalls, stop this connection
@@ -124,6 +130,7 @@ def run(stop,*,store=STORE,client_factory=None,socket_factory=None,market_open=N
                             buffer.ingest(key,feed)
                         socket.on_feed=on_feed
                         socket.subscribe(keys);socket.connect();socket_thread=socket.start_async()
+                    if socket and hasattr(socket, 'heartbeat'):socket.heartbeat()
                     if socket and socket.is_connected():
                         last_feed=store.feed_status().get('last_feed_at')
                         if stream_stalled(connected_at,last_feed,now,store.clock()):
@@ -142,8 +149,8 @@ def run(stop,*,store=STORE,client_factory=None,socket_factory=None,market_open=N
                             from .market_data_health import record_auth_health
                             record_auth_health(False);auth_generation=token
                         except Exception:LOG.debug('Authentication health persistence unavailable',exc_info=True)
-                    store.health(state=state,subscribed=len(socket.subscribed_keys) if socket else 0,capacity=LIMIT,reason=last_error,
-                        deferred=max(0,status['requested_instruments']-LIMIT))
+                    store.health(state=state,subscribed=len(socket.subscribed_keys) if socket else 0,capacity=capacity,reason=last_error,
+                        deferred=max(0,status['requested_instruments']-capacity))
                 if now-last_clean>=3600:store.cleanup();last_clean=now
             except Exception as exc:
                 LOG.warning('Shared market data cycle failed (%s)',type(exc).__name__)
@@ -152,7 +159,7 @@ def run(stop,*,store=STORE,client_factory=None,socket_factory=None,market_open=N
                 try:retry=float(response.headers.get('Retry-After',0)) if response is not None else 0
                 except (ValueError,TypeError):retry=0
                 next_connect=time.monotonic()+max(backoff,min(900,retry));backoff=min(60,backoff*2)
-                last_error='Upstox stream login expired or access denied; reconnect Upstox' if code in (401,403) else f'Market stream unavailable ({type(exc).__name__}); queued repairs continue'
+                last_error='Market data login expired or access denied; reconnect the selected provider' if code in (401,403) else f'Market stream unavailable ({type(exc).__name__}); queued repairs continue'
                 if store.owns('stream',owner):store.health(state='reconnecting',reason=last_error)
             stop.wait(1)
     finally:

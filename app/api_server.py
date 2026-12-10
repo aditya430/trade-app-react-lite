@@ -1000,6 +1000,13 @@ register_paper(app)
 for scanner,slug in [('priceActionOptions','price-action-options'),('niftySupertrend','nifty-supertrend')]:
     _option_book_routes(scanner,slug)
 
+
+from app.market_data_api import router as market_data_settings_router
+app.include_router(market_data_settings_router)
+
+from app.lite_telegram_api import router as lite_telegram_router
+app.include_router(lite_telegram_router)
+
 @app.get("/{path:path}", include_in_schema=False)
 def dashboard(path: str):
     from fastapi import HTTPException

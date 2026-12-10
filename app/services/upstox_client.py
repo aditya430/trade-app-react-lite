@@ -112,6 +112,14 @@ class UpstoxClient:
         self.client_secret = os.getenv("UPSTOX_CLIENT_SECRET", "").strip()
         self.redirect_uri = os.getenv("UPSTOX_REDIRECT_URI", "").strip()
         self.access_token = access_token or self._load_access_token()
+        self._upstox_access_token = self.access_token
+        self.data_provider = "upstox"
+        if access_token is None:
+            from .market_data_provider import selected, credentials
+            if selected() == "definedge":
+                self.data_provider = "definedge"
+                session = credentials().get("api_session_key")
+                self.access_token = "DE:" + session if session else None
         self._market_quote_cache: dict[str, dict[str, Any]] = {}
         # A requests.Session is not guaranteed to be safe when shared by worker
         # threads. Give each polling thread its own reusable keep-alive pool.
@@ -212,6 +220,17 @@ class UpstoxClient:
         return session
 
     def _request(self, method: str, path: str, **kwargs) -> dict[str, Any]:
+        if getattr(self, "data_provider", "upstox") == "definedge" and method.upper() != "GET":
+            raise ValueError("DefineEdge is a read-only market data connection")
+        if getattr(self, "data_provider", "upstox") == "definedge" and 'historical-candle/' not in path and 'market-quote/' not in path:
+            if method.upper() != 'GET' or not self._upstox_access_token:
+                raise ValueError("This capability requires the configured Upstox connection")
+            fallback = UpstoxClient(self._upstox_access_token)
+            fallback.budget_family = getattr(self, 'budget_family', None)
+            return fallback._request(method, path, **kwargs)
+        if getattr(self, "data_provider", "upstox") == "definedge" and 'market-quote/' in path:
+            from .definedge_data import quotes
+            return quotes(self, str(kwargs.get('params', {}).get('instrument_key', '')).split(','))
         from app.services.broker_request_control import CONTROL
         from app.services.candle_requests import request_plans
         plans=request_plans(path) if method.upper()=='GET' else [(path,None)]
@@ -230,6 +249,17 @@ class UpstoxClient:
         return result
 
     def _request_uncached(self, method: str, path: str, **kwargs) -> dict[str, Any]:
+        if getattr(self, "data_provider", "upstox") == "definedge" and method.upper() != "GET":
+            raise ValueError("DefineEdge is a read-only market data connection")
+        if getattr(self, "data_provider", "upstox") == "definedge":
+            if 'historical-candle/' in path:
+                from .definedge_data import history
+                return history(self, path)
+            # Chain Greeks/calendar are explicitly supplied by the existing
+            # Upstox connection; a DefineEdge token never reaches Upstox.
+            if not self._upstox_access_token:
+                raise ValueError("This data capability requires the saved Upstox connection")
+            return UpstoxClient(self._upstox_access_token)._request_uncached(method, path, **kwargs)
         api_version = kwargs.pop('_api_version', 'v2')
         archive_capture = kwargs.pop('_archive_capture', True)
         base = UPSTOX_API_BASE_URL.rstrip('/')

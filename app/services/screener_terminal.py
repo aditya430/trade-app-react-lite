@@ -165,7 +165,7 @@ TIGHT_BASE_CHECKS=('history','rs','market','trend','near_high','base','breakout'
 PULLBACK_CHECKS=('history','rs','market','trend','near_high','rising_averages','touch','reclaim')
 
 
-def card_pages(db, ids, query, offsets, limit, sizes=None, symbols=None, fields=None,*,ratings=None,minimum_rs=0,rs_above=None,unique_symbols=False,qualified_base_only=False,include_members=False):
+def card_pages(db, ids, query, offsets, limit, sizes=None, symbols=None, fields=None,*,ratings=None,minimum_rs=0,rs_above=None,unique_symbols=False,qualified_base_only=False,include_members=False,row_symbols=None):
     """Filter saved pattern checks before counts/paging; never evaluate or read books."""
     from .terminal_rankings import saved_rating
     membership=",jsonb_agg(DISTINCT upper(btrim(COALESCE(c.value->>'symbol',c.value->>'Symbol')))) AS members" if include_members else ''
@@ -199,11 +199,13 @@ def card_pages(db, ids, query, offsets, limit, sizes=None, symbols=None, fields=
             COALESCE(jsonb_agg((SELECT jsonb_object_agg(f.key,f.value)
                 FROM jsonb_each(CASE WHEN c.strategy_id='breakoutScanner' AND jsonb_typeof(c.value->'criteria')='object'
                     THEN (c.value->'criteria')||c.value ELSE c.value END) AS f WHERE f.key=ANY(:fields)) ORDER BY c.n)
-                FILTER (WHERE c.pos > COALESCE((CAST(:pages AS jsonb)->>c.strategy_id)::int,0)
-                    AND ((CAST(:sizes AS jsonb)->>c.strategy_id)='all' OR c.pos <= COALESCE((CAST(:pages AS jsonb)->>c.strategy_id)::int,0)+COALESCE(NULLIF(CAST(:sizes AS jsonb)->>c.strategy_id,'all')::int,:limit))), '[]'::jsonb) AS rows {membership}
+                FILTER (WHERE (:selected_page OR c.pos > COALESCE((CAST(:pages AS jsonb)->>c.strategy_id)::int,0)
+                    AND ((CAST(:sizes AS jsonb)->>c.strategy_id)='all' OR c.pos <= COALESCE((CAST(:pages AS jsonb)->>c.strategy_id)::int,0)+COALESCE(NULLIF(CAST(:sizes AS jsonb)->>c.strategy_id,'all')::int,:limit)))
+                    AND (:all_row_symbols OR upper(btrim(COALESCE(c.value->>'symbol',c.value->>'Symbol'))) = ANY(:row_symbols))), '[]'::jsonb) AS rows {membership}
         FROM candidates c GROUP BY c.strategy_id
     """), {'ids':ids,'query':query,'fields':CARD_SOURCE_FIELDS if fields is None else fields,'pages':json.dumps(offsets),'limit':limit,'sizes':json.dumps(sizes or {}),
            'all_symbols':symbols is None,'symbols':list(symbols or ()),'ratings':json.dumps(ratings or {}),
+           'selected_page':row_symbols is not None,'all_row_symbols':row_symbols is None,'row_symbols':list(row_symbols or ()),
            'minimum_rs':minimum_rs,'rs_above':-1 if rs_above is None else rs_above,'unique_symbols':unique_symbols,
            'qualified_base_only':qualified_base_only,'pattern_checks':json.dumps({identity:{key:{'passed':True} for key in checks} for identity,checks in [('tightBaseBreakout',TIGHT_BASE_CHECKS),('leaderPullback21',PULLBACK_CHECKS)]})}).all()
     result=({row.strategy_id:row.rows for row in rows}, {row.strategy_id:row.total for row in rows})

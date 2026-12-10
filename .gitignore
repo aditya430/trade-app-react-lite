@@ -16,3 +16,9 @@ react-dashboard/dist/
 .DS_Store
 
 .instrument-master-cache.json.gz
+
+.definedge-master.json.gz
+.definedge-master.json.tmp
+react-dashboard/node_modules
+
+.definedge-master.sqlite3*

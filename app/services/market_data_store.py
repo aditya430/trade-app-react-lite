@@ -263,7 +263,7 @@ class FeedBuffer:
             price=float(ltpc.get('ltp'))
             if not math.isfinite(price) or price<=0:return
             node={'instrument_token':key,'last_price':price,'timestamp':int(provider_at*1000),'last_trade_time':ltpc.get('ltt'),
-                  'ohlc':{'close':ltpc.get('cp')},'open_interest':feed.get('oi'),'volume':feed.get('volume'),'source':'upstox_websocket_v3'}
+                  'ohlc':{'close':ltpc.get('cp')},'open_interest':feed.get('oi'),'volume':feed.get('volume'),'source':feed.get('source') or 'upstox_websocket_v3'}
             # No local-receipt timestamp or old last-trade time is passed off as BBO time.
             if all(float(feed.get(k) or 0)>0 for k in ('bid','ask','bid_size','ask_size')):
                 bid,ask=float(feed['bid']),float(feed['ask'])

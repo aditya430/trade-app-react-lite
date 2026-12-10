@@ -64,6 +64,7 @@ def pending_cash_quotes():
 
 def jobs():
     from app.lite_accounts.worker import cycle as accounts
+    from app.lite_telegram import cycle as telegram
     from app.lite_market import divergence
     from app.lite_market import refresh as analysis
     from app.lite_read_models import publish
@@ -80,18 +81,19 @@ def jobs():
     from app.services.weekly_momentum.service import run_cycle as weekly
 
     def market(fn):
-        from app.lite_accounts.service import data_token
+        from app.services.upstox_client import UpstoxClient
 
-        return lambda: fn() if is_market_hours() and data_token() else None
+        return lambda: fn() if is_market_hours() and UpstoxClient().is_authenticated() else None
 
     def leader_live():
-        from app.lite_accounts.service import data_token
+        from app.services.upstox_client import UpstoxClient
 
-        active = run_live_cycle() if is_market_hours() and data_token() else False
+        active = run_live_cycle() if is_market_hours() and UpstoxClient().is_authenticated() else False
         return 2 if active else 30
 
     return [
         Job("account-dispatch-and-risk", accounts, 3, "accounts"),
+        Job("demo-telegram", telegram, 30, dynamic_interval=True),
         Job("monthly-option-risk", market(monthly_options_data.run_monitor_cycle), 10, "risk"),
         Job("nifty-ema-otm", market(nifty_ema_option_service.run_cycle), 60, "risk"),
         Job("ema21-live-fills", leader_live, 30, "risk", dynamic_interval=True),
@@ -147,6 +149,8 @@ async def lifespan(app):
     try:
         yield
     finally:
+        from app.lite_telegram import stop as stop_telegram
+        stop_telegram()
         scheduler.stop.set()
         thread.join(timeout=2)
         # Keep the ownership lock and its guard until active account/risk work

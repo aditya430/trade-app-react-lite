@@ -1,0 +1,15 @@
+.chartReadout{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:9px 11px;margin:8px 0;border:1px solid var(--theme-border,#293b4e);border-radius:8px;background:var(--theme-raised,#182a3a);font-size:var(--app-table-font-size,11px);font-variant-numeric:tabular-nums}
+.chartReadoutTime{min-width:145px;line-height:1.5;color:var(--theme-ink,#e4edf5)}
+.chartReadoutTime>small{display:block;color:var(--theme-muted,#a4b4c6);font-size:var(--app-small-font-size,10px)}
+.chartReadoutPrices{display:flex;align-items:baseline;gap:10px 16px;flex-wrap:wrap;min-width:0}
+.chartReadoutPrices>span{display:flex;align-items:baseline;gap:5px;white-space:nowrap}
+.chartReadoutPrices small{color:var(--theme-muted,#a4b4c6)}
+.chartReadoutPrices b{font-weight:650}
+.chartPanel.stockChart,.terminalChart{background:var(--theme-surface,#0e1823);border-color:var(--theme-border,#293b4e)}
+.stockChart .chartTitle,.terminalChart>.panelHead{gap:12px;align-items:flex-start}
+.stockChart .chartTitle>div:first-child,.terminalChart>.panelHead>div{min-width:0;overflow-wrap:anywhere}
+.stockChart .chartTitle .quote{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.stockChart .chartToolbar{border-radius:8px;padding:8px;background:var(--theme-surface,#0e1823);border:1px solid var(--theme-border,#293b4e)}
+.chartCanvas{border-radius:8px;overflow:hidden}
+.chartNavigationHint{color:var(--theme-muted,#a4b4c6);line-height:1.5}
+@media(max-width:600px){.chartReadout{gap:6px;padding:8px}.chartReadoutTime{flex-basis:100%}.chartReadoutPrices{gap:6px 11px}.stockChart .chartTitle{flex-wrap:wrap}.stockChart .chartTitle .quote{justify-content:flex-start}}

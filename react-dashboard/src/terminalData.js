@@ -1,7 +1,8 @@
 // At most three bounded chart datasets per mounted Terminal/account.
 export function createTerminalCache(max=3,maxBars=6000){const values=new Map();return {get(key){const data=values.get(key);if(data){values.delete(key);values.set(key,data);}return data;},set(key,data){values.delete(key);values.set(key,{...data,candles:(data.candles||[]).slice(-maxBars)});while(values.size>max)values.delete(values.keys().next().value);},clear(){values.clear();},get size(){return values.size;}};}
-export function terminalBoardPath({universe='nifty500',market='all',rsAbove='',focused='',search='',offsets={},pageSizes={},version='',force=false}={}){
- const params=new URLSearchParams({group:'cash',universe,market,...(rsAbove!==''?{rs_above:rsAbove}:{}),query:search,limit:20,offsets:JSON.stringify(offsets),sizes:JSON.stringify(pageSizes),...(focused?{source:focused}:{}),...(version?{version}:{}),...(force?{refresh:true}:{})});
+export const terminalCandleCacheKey=({symbol,instrument,exactKey,tf,years,identity})=>instrument==='cash'?JSON.stringify(['cash',symbol,exactKey||'',tf,years]):identity;
+export function terminalBoardPath({universe='nifty500',market='all',rsAbove='',focused='',search='',offsets={},pageSizes={},version='',force=false,combined=false,matchOffset=0,matchLimit=20,detailSymbols=null}={}){
+ const params=new URLSearchParams({group:'cash',universe,market,...(detailSymbols!==null?{detail_symbols:JSON.stringify(detailSymbols)}:{}),...(combined?{combined:true,match_offset:matchOffset,match_limit:matchLimit}:{}),...(rsAbove!==''?{rs_above:rsAbove}:{}),query:search,limit:20,offsets:JSON.stringify(offsets),sizes:JSON.stringify(pageSizes),...(focused?{source:focused}:{}),...(version?{version}:{}),...(force?{refresh:true}:{})});
  return '/screeners/terminal/board?'+params;
 }
 export const terminalMembershipContext=(universe,rs,search,market='all')=>market==='all'?[universe,rs,search]:[universe,rs,search,market];

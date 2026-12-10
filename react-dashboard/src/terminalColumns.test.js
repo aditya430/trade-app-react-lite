@@ -82,3 +82,10 @@ test('Leader Pullback keeps the saved EMA touch and reclaim evidence without pap
  assert(!columns.some(k=>/entry|stop|target|status|pnl|rank|score|contract/.test(k)));
  assert.match(terminalSchemas.leaderPullback21.note,/independent of paper fills/);
 });
+
+
+test('combined latest saved timestamps use India display time without changing sort evidence',()=>{
+ const column={datetime:true};
+ assert.match(terminalDisplayValue('2026-12-09T12:30:00Z',column),/09.*Dec.*2026.*06:00/i);
+ assert.equal(terminalDisplayValue('invalid',column),'—');
+});

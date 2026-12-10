@@ -16,7 +16,7 @@ from sqlalchemy import delete, select, text
 from app.db import SessionLocal
 from app.lite_access import RESEARCH
 
-from .domain import CASH, FUTURES
+from .domain import CASH, FUTURES, STRATEGY_DEFAULT
 from .models import Account, Audit, Intent, Position
 
 DEFAULTS = dict(
@@ -30,10 +30,9 @@ DEFAULTS = dict(
     static_ip_verified=False,
     egress_route="default",
     data_account=False,
+    prevent_duplicate_stocks=True,
+    new_trades_only=False,
     strategies={},
-)
-STRATEGY_DEFAULT = dict(
-    enabled=False, mode="approval", amount=25000.0, lots=1, max_positions=1, cost_per_roundtrip=150.0
 )
 TERMINAL = {"closed", "rejected", "expired", "skipped"}
 
@@ -158,7 +157,7 @@ def save(payload, actor, aid=None):
                 if key in {"max_positions", "signal_age_seconds", "limit_timeout_seconds"} and v != int(v):
                     raise ValueError("Counts and durations must be whole numbers")
                 cfg[key] = v
-        for key in ("static_ip_verified", "data_account"):
+        for key in ("static_ip_verified", "data_account", "prevent_duplicate_stocks", "new_trades_only"):
             if key in changes:
                 if type(changes[key]) is not bool:
                     raise ValueError("Confirmation must be true or false")
@@ -189,6 +188,13 @@ def save(payload, actor, aid=None):
                     raise ValueError("Invalid strategy sizing")
                 if field in {"lots", "max_positions"} and v != int(v):
                     raise ValueError("Lots and positions must be whole numbers")
+            if merged["sizing_mode"] not in {"amount", "lots", "lot_fraction"}:
+                raise ValueError("Choose amount, whole lots or lot fraction")
+            fraction = merged["lot_fraction"]
+            if type(fraction) not in (int, float) or not 0 < fraction <= 20:
+                raise ValueError("Lot fraction must be greater than zero and at most 20")
+            if (a.broker != "demo" or sid not in FUTURES) and merged["sizing_mode"] != "lots":
+                raise ValueError("Flexible futures sizing is available for demo futures only")
             if merged["enabled"] and not prior["enabled"]:
                 merged["enabled_at"] = now().isoformat()
             strategies[sid] = merged

@@ -13,7 +13,7 @@ const parts=(children,prefix='')=>Children.toArray(children).flatMap(c=>{if(!isV
 const text=node=>node==null||typeof node==='boolean'?'':typeof node==='string'||typeof node==='number'?String(node):Array.isArray(node)?node.map(text).join(' '):isValidElement(node)?text(node.props['data-sort-value']??node.props.value??node.props.children):'';
 const cellValue=cell=>text(cell?.props?.['data-sort-value']??cell?.props?.children);
 const read=key=>{try{return JSON.parse(localStorage.getItem(key)||'{}');}catch{return {};}};
-export default function SmartTable({children,tableId='table',pageSize:requestedPageSize=100,paginate=true,plain=false,activityGroup=false,scannerChanges,...props}){
+export default function SmartTable({children,tableId='table',pageSize:requestedPageSize=100,paginate=true,plain=false,activityGroup=false,scannerChanges,defaultSort=null,...props}){
  const [page,setPage]=useState(0),[pageSize,setPageSize]=useState(requestedPageSize),[monthChoice,setMonthChoice]=useState({key:null,value:'all'});
  const policy=useContext(StrategyTableContext),user=useContext(TablePreferencesContext),nodes=parts(children),head=nodes.find(n=>n.type==='thead'),headRows=parts(head?.props.children).filter(n=>n.type==='tr'),headers=parts(headRows.at(-1)?.props.children).filter(n=>n.type==='th');
  const scannerActivity=useScannerChanges(scannerChanges,user);
@@ -57,7 +57,8 @@ export default function SmartTable({children,tableId='table',pageSize:requestedP
  const exitIndex=exitDateColumn(labels),pnlIndex=pnlColumn(labels);
  const monthly=!activityGroup&&exitIndex>=0&&hasPnl&&(/\b(date|time|at|exited)\b/i.test(labels[exitIndex])||nodes.filter(n=>n.type==='tbody').some(body=>Children.toArray(body.props.children).some(row=>exitTimestamp(row.props?.['data-exit-at']??cellValue(cellsFor(row)[exitIndex]))!=null)));
  const sort=monthly&&preferences.closedExitSort!==1?null:savedSort;
- const shownSort=sort||(monthly?{id:ids[exitIndex],direction:'desc'}:null);
+ const defaultIndex=defaultSort?labels.indexOf(defaultSort.column):-1,fallbackSort=defaultIndex>=0?{id:ids[defaultIndex],direction:defaultSort.direction||'desc'}:null;
+ const shownSort=sort||(monthly?{id:ids[exitIndex],direction:'desc'}:fallbackSort),rowSort=sort||(!monthly?fallbackSort:null);
  const month=monthChoice.key===key?monthChoice.value:'all';
  const renderBody=node=>{
   const rows=Children.toArray(node.props.children),dataRows=[],other=[];
@@ -90,7 +91,7 @@ export default function SmartTable({children,tableId='table',pageSize:requestedP
    const summary=closedRows(data,{dateValue:row=>row.props['data-exit-at']??cellValue(cellsFor(row)[exitIndex]),pnlValue:row=>cellValue(cellsFor(row)[pnlIndex])});
    monthControls=<div className="watchlistFilters" role="group" aria-label="Closed trade month filter"><label>Exit month<select aria-label="Closed trade month" value={month} onChange={event=>{setMonthChoice({key,value:event.target.value});setPage(0);}}><option value="all">All months</option>{availableMonths.map(value=><option key={value} value={value}>{monthLabel(value)}</option>)}</select></label><span>{data.length} closed trades</span><button type="button" onClick={()=>update({sort:null})}>Newest exits first</button>{summary.priced>0&&<span className={`pnlChip ${summary.pnl>0?'positive':summary.pnl<0?'negative':''}`}>{month==='all'?'Closed':'Monthly'} P&amp;L ₹{summary.pnl.toLocaleString('en-IN',{maximumFractionDigits:2})}</span>}{summary.unpriced>0&&<span>{summary.unpriced} with unavailable P&amp;L</span>}</div>;
   }
-  if(sort&&ids.includes(sort.id)){const i=ids.indexOf(sort.id);data=data.map((r,j)=>({r,j})).sort((a,b)=>compareCells(cellValue(cellsFor(a.r)[i]),cellValue(cellsFor(b.r)[i]),sort.direction)||a.j-b.j).map(v=>v.r);}
+  if(rowSort&&ids.includes(rowSort.id)){const i=ids.indexOf(rowSort.id);data=data.map((r,j)=>({r,j})).sort((a,b)=>compareCells(cellValue(cellsFor(a.r)[i]),cellValue(cellsFor(b.r)[i]),rowSort.direction)||a.j-b.j).map(v=>v.r);}
   if(paginate&&data.length>pageSize){
    const pages=Math.ceil(data.length/pageSize),current=Math.min(page,pages-1),start=current*pageSize;
    pagination=<div className="tablePagination" role="group" aria-label="Table pages"><span>{start+1}–{Math.min(start+pageSize,data.length)} of {data.length}</span><button disabled={current===0} onClick={()=>setPage(0)}>First</button><button disabled={current===0} onClick={()=>setPage(current-1)}>Previous</button><span>Page {current+1} / {pages}</span><button disabled={current===pages-1} onClick={()=>setPage(current+1)}>Next</button><button disabled={current===pages-1} onClick={()=>setPage(pages-1)}>Last</button><label>Rows <select aria-label="Rows per page" value={pageSize} onChange={event=>{setPageSize(Number(event.target.value));setPage(0);}}>{[50,100,200].map(size=><option key={size} value={size}>{size}</option>)}</select></label></div>;
