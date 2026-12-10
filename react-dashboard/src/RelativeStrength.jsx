@@ -4,7 +4,6 @@ import RsDataContext,{RsDataContextTarget} from './RsDataContext.jsx';
 import RsToday from './RsToday.jsx';
 import RsTradingShortlist from './RsTradingShortlist.jsx';
 import {readAnalysis} from './analysisSnapshots';
-import {useDisplayNames} from './displayNames';
 import React, {useContext,useEffect, useRef, useState, lazy, Suspense} from 'react';
 import './gannResearch.css';
 import RotationMonitor from './RotationMonitor';
@@ -143,7 +142,7 @@ function PeerComparison({rows, summary, dimension, group, onGroupChange,at,unive
 }
 
 export default function RelativeStrength({apiFetch, isLive=false}) {
-  const naming = useDisplayNames(),user=useContext(TablePreferencesContext),viewKey=`rs-view:v1:${user}`;
+  const user=useContext(TablePreferencesContext),viewKey=`rs-view:v1:${user}`;
   const readView=()=>{try{return savedRsView(localStorage,viewKey,RS_VIEW_TABS.map(([id])=>id));}catch{return {tab:'groups',mode:'completed'};}};
   const [end, setEnd] = useState(() => day(new Date()));
   const [start, setStart] = useState(() => day(new Date(Date.now()-91*86400000)));
@@ -205,11 +204,11 @@ export default function RelativeStrength({apiFetch, isLive=false}) {
     const url = URL.createObjectURL(new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8'}));
     const a = document.createElement('a'); a.href=url; a.download=`relative-strength-${dimension || 'stocks'}-${result.universe}-${result.start_date}-${result.end_date}.csv`; a.click(); URL.revokeObjectURL(url);
   }
-  return <RsDataContextTarget.Provider value={dataContextTarget}><section className="current panel rsPanel">
-    <div className="panelHead"><div><p className="eyebrow">{naming.workspace('otherAnalysis')}</p><h3>{naming.scanner('relativeStrength')}</h3>
-      </div><button aria-expanded={showHelp} onClick={()=>setShowHelp(value=>!value)}>{showHelp?'Hide RS help':'How to read RS'}</button></div>
+  return <RsDataContextTarget.Provider value={dataContextTarget}><section className="current panel rsPanel" aria-label="Relative Strength">
+
     {showHelp&&<Suspense fallback={<p className="muted" role="status">Loading RS help…</p>}><RelativeStrengthGuide initialTab={dataMode==='today'?'today':dataMode==='shortlist'?'shortlist':tab} onClose={()=>setShowHelp(false)} onNavigate={id=>{setShowHelp(false);openView(id);}}/></Suspense>}
     <div className="rsContextBar"><div className="stateTabs" aria-label="RS data mode"><button className={dataMode==='completed'?'selected':''} aria-pressed={dataMode==='completed'} onClick={()=>setDataMode('completed')}>Completed sessions</button><button className={dataMode==='today'?'selected':''} aria-pressed={dataMode==='today'} onClick={()=>setDataMode('today')}>Today · Live</button><button className={dataMode==='shortlist'?'selected':''} aria-pressed={dataMode==='shortlist'} onClick={()=>setDataMode('shortlist')}>Trading shortlist · Live</button></div>
+    <button aria-expanded={showHelp} onClick={()=>setShowHelp(value=>!value)}>{showHelp?'Hide RS help':'How to read RS'}</button>
     <div className="watchlistFilters rsUniverseContext">
       <label>Universe<select value={universe} onChange={e => {setUniverse(e.target.value); if (dataMode==='completed'&&!['rotation','groups','overview','stocks'].includes(tab)) calculate(e.target.value);}}>
         <option value="nifty50">Nifty 50</option><option value="nifty500">Nifty 500</option><option value="nifty750">Nifty Total Market 750</option><option value="fno">F&amp;O stocks</option>

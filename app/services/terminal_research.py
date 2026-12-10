@@ -91,7 +91,7 @@ def profile(user, source, symbol):
         from .terminal_display_snapshot import read as read_display
         classification=classify_stock(symbol)
         display=read_display(db,symbol,classification['sector'],(snapshot or {}).get('as_of'),
-            terminal.number(((snapshot or {}).get('ratings') or {}).get(symbol)))
+            terminal.number(((snapshot or {}).get('ratings') or {}).get(symbol)),classification.get('industry'))
     rows = {}
     for row in reversed(saved):
         values = [terminal.number(value) for value in (row.open,row.high,row.low,row.close)]

@@ -39,16 +39,25 @@ def publish_strength(snapshot):
 def publish_rotation(snapshot):
     try:
         _save(ROTATION,{'as_of':snapshot['as_of'],'sectors':{row['name']:{key:row.get(key) for key in ('state','rank','coverage_pct')}
-            for row in snapshot['groups'].get('sector',[])}})
+            for row in snapshot['groups'].get('sector',[])},
+            'industries':{row['name']:{key:row.get(key) for key in ('state','rank','coverage_pct')}
+            for row in snapshot['groups'].get('industry',[])}})
     except SQLAlchemyError as exc:LOG.warning('Compact sector display unavailable (%s)',type(exc).__name__)
 
 
-def read(db,symbol,sector,rating_as_of,rating):
+STATES=('leading','improving','weakening','lagging','neutral')
+
+
+def read(db,symbol,sector,rating_as_of,rating,industry=None):
     rows=db.execute(select(AppRuntimeState.key,AppRuntimeState.payload['as_of'].as_string(),
-        AppRuntimeState.payload['stocks'][symbol],AppRuntimeState.payload['sectors'][sector]).where(
+        AppRuntimeState.payload['stocks'][symbol],AppRuntimeState.payload['sectors'][sector],
+        AppRuntimeState.payload['industries'][industry or '']).where(
         AppRuntimeState.key.in_([STRENGTH,ROTATION]))).all()
-    result={'rs_horizons':{},'rs_change_1w':None,'sector_state':None}
-    for key,as_of,stock,group in rows:
+    result={'rs_horizons':{},'rs_change_1w':None,'sector_state':None,'industry_state':None}
+    for key,as_of,stock,group,industry_group in rows:
+        if key==ROTATION and industry_group:
+            result.update(industry_state=industry_group.get('state') if industry_group.get('state') in STATES else None,
+                          industry_rank=industry_group.get('rank'))
         if key==STRENGTH and stock and as_of==rating_as_of and stock.get('rating')==rating:
             result.update(rs_horizons=stock.get('horizon_ratings') or {},rs_change_1w=stock.get('rating_change_1w'),
                 rs_change_from=stock.get('change_1w_date'),rs_change_source=stock.get('change_1w_source'))

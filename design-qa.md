@@ -46,3 +46,19 @@ Seven synthetic desktop/mobile Admin scenarios covered Main and Lite data select
 The Main/Lite reference board and focused Dark/mobile boards were opened together and reviewed at final capture sizes. Existing Lite themes, source-specific columns and required strategy chart overlays remain. Only the six existing Lite Terminal sources are exposed. New controls are lazy modules; neither inactive data providers nor disabled Telegram setup start network connections.
 
 Security checks cover admin-only settings, encrypted and redacted credentials, exact contracts, cross-account isolation, idempotent replies, missing/ambiguous receipts, and real net-position verification. These functional checks use mocked providers and a synthetic Demo browser, so live DefineEdge login, Telegram channel permissions and real Demo ticket behaviour still need deployment-machine validation.
+
+## Latest Main parity and compact section headings — 10 December 2026
+
+final result: passed
+
+User-directed changes: larger and bolder Research strategy titles, without the repeated standalone Index Details / Terminal-universe / Screeners–Relative Strength / Screeners–Smart Money headings. Relevant filter, help, refresh and export controls remain. Research headings scale to 140% of the existing account heading font with weight 800; smaller panel headings retain their prior typography. Modal Index Details titles remain where they identify the dialog.
+
+Lite also carries Main commits b694ba0, 13506b3 and 3e5919c: epoch-second/millisecond chart normalization, named sector and industry rotation chips, a single RS/change card, bold trend and static setup tags. Single-source Lite views retain one setup tag. Sector/industry data is a compact saved projection in one SELECT; no new evaluation, history request, timer, worker or retention was added.
+
+Six synthetic Chrome scenarios covered Main and Lite at 1440, 390 and 320 CSS pixels, with density 1 and the Dark/Midnight, White and Cream themes. Assertions covered the retained screener controls, visible Research title hierarchy, static scanner tags, unified RS card, one chart and no profile request when clicking an informational tag. Missing analytical data is shown as an error/unavailable state, rather than triggering strategy evaluation. API fixtures submit no trades.
+
+**P2, resolved:** a long industry chip clipped on a 320px viewport. A scoped wrap/max-width rule now keeps it inside the dialog. The before/after board and current Main/Lite popup comparison were opened together for visual review. No actionable P0/P1/P2 findings remain.
+
+Evidence: [popup comparison](outputs/terminal_sections_20261210/main-lite-research.png), [narrow-label fix](outputs/terminal_sections_20261210/mobile-label-fix.png), desktop/mobile captures and the browser report.
+
+Checks: 361 Lite backend tests, including compact projection, legacy-cache, idempotency and mixed-timestamp regressions; 287 frontend tests. Both production builds and whitespace checks passed. Backend strategy conditions, accounts and recorded positions are unchanged. Older compact snapshots without industry metadata remain unavailable until the next normal RS publication; the UI does not launch a repair job.

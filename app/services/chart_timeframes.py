@@ -8,6 +8,9 @@ from __future__ import annotations
 
 from datetime import datetime
 from typing import Any
+from zoneinfo import ZoneInfo
+
+_IST = ZoneInfo("Asia/Kolkata")
 
 # tf -> (Upstox interval, days of history, resample bucket minutes or None)
 TIMEFRAMES: dict[str, tuple[str, int, int | None]] = {
@@ -34,7 +37,13 @@ def candles_from_payload(rows: list) -> list[dict[str, Any]]:
     for row in rows or []:
         if not isinstance(row, (list, tuple)) or len(row) < 5:
             continue
-        candles.append({"time": str(row[0]), "open": float(row[1]), "high": float(row[2]), "low": float(row[3]),
+        stamp = row[0]
+        if isinstance(stamp, (int, float)) or str(stamp).isdigit():
+            # Live minute timestamps may be seconds or milliseconds. Convert
+            # once at the chart boundary; stored bars and rules stay unchanged.
+            value = float(stamp)
+            stamp = datetime.fromtimestamp(value / 1000 if value > 1e11 else value, _IST).isoformat()
+        candles.append({"time": str(stamp), "open": float(row[1]), "high": float(row[2]), "low": float(row[3]),
                         "close": float(row[4]), "volume": float(row[5]) if len(row) > 5 and row[5] is not None else 0.0})
     return sorted({c["time"]: c for c in candles}.values(), key=lambda c: c["time"])
 

@@ -1,0 +1,5 @@
+/* Primary Research title follows the account font setting, with clearer hierarchy. */
+.appShell .researchScannerHeading{align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 12px;padding:8px 0 10px;border-bottom:1px solid var(--theme-border,#29414f)}
+.appShell .researchScannerHeading h2{font-family:inherit;font-size:calc(var(--app-heading-font-size,15px) * 1.4);font-weight:800;line-height:1.25;letter-spacing:-.02em;margin:0;overflow-wrap:anywhere;min-width:0}
+.screenerViewToolbar{justify-content:flex-end}
+.terminalDeskHeading.screenerViewToolbar{justify-content:flex-end;margin-bottom:8px}

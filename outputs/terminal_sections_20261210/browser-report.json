@@ -1,0 +1,89 @@
+{
+  "scenarios": [
+    {
+      "app": "lite",
+      "theme": "dark",
+      "width": 1440,
+      "rotation": true,
+      "static_badges": true,
+      "combined_rs": true,
+      "compact_screeners": true,
+      "research_title": {
+        "size": 19.6,
+        "weight": 800,
+        "base": 14
+      }
+    },
+    {
+      "app": "lite",
+      "theme": "white",
+      "width": 390,
+      "rotation": true,
+      "static_badges": true,
+      "combined_rs": true,
+      "compact_screeners": true,
+      "research_title": {
+        "size": 19.6,
+        "weight": 800,
+        "base": 14
+      }
+    },
+    {
+      "app": "lite",
+      "theme": "cream",
+      "width": 320,
+      "rotation": true,
+      "static_badges": true,
+      "combined_rs": true,
+      "compact_screeners": true,
+      "research_title": {
+        "size": 19.6,
+        "weight": 800,
+        "base": 14
+      }
+    },
+    {
+      "app": "main",
+      "theme": "midnight",
+      "width": 1440,
+      "rotation": true,
+      "static_badges": true,
+      "combined_rs": true,
+      "compact_screeners": true,
+      "research_title": {
+        "size": 19.6,
+        "weight": 800,
+        "base": 14
+      }
+    },
+    {
+      "app": "main",
+      "theme": "white",
+      "width": 390,
+      "rotation": true,
+      "static_badges": true,
+      "combined_rs": true,
+      "compact_screeners": true,
+      "research_title": {
+        "size": 19.6,
+        "weight": 800,
+        "base": 14
+      }
+    },
+    {
+      "app": "main",
+      "theme": "cream",
+      "width": 320,
+      "rotation": true,
+      "static_badges": true,
+      "combined_rs": true,
+      "compact_screeners": true,
+      "research_title": {
+        "size": 19.6,
+        "weight": 800,
+        "base": 14
+      }
+    }
+  ],
+  "errors": []
+}
