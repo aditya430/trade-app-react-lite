@@ -51,6 +51,9 @@ def position(a,sid='cash',now=None,**updates):
 @pytest.fixture
 def browser(monkeypatch):
     env=SimpleNamespace(books={},receipts={},clicks=[],price=100.,timeout=False)
+    # Existing transport tests supply source rows directly. Dedicated source
+    # tests exercise the real saved-view recheck against PostgreSQL.
+    monkeypatch.setattr(w,'verify_demo_source',lambda *a:None)
     @contextmanager
     def session(a):yield SimpleNamespace(account=a.id)
     monkeypatch.setattr(demo,'session',session)

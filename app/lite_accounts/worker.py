@@ -440,16 +440,18 @@ def reserve(a, p, side, quantity, price, exit_reason=None):
             latest = max(existing, key=lambda i: i.created_at)
             if (
                 latest.status == "rejected"
+                and latest.payload.get('exit')
                 and stamp(latest.updated_at)
-                and (s.now() - stamp(latest.updated_at)).total_seconds() < 60
+                and (s.now() - stamp(latest.updated_at)).total_seconds() < 30
             ):
                 return None
         if existing:
             latest = max(existing, key=lambda i: i.created_at)
             if (
                 latest.payload.get("deferred")
+                and bool(latest.payload.get('exit')) == bool(exit_reason)
                 and stamp(latest.updated_at)
-                and (s.now() - stamp(latest.updated_at)).total_seconds() < 15
+                and (s.now() - stamp(latest.updated_at)).total_seconds() < (30 if exit_reason else 15)
             ):
                 return None
         # Every attempt has a durable unique tag. A new exit attempt is allowed
@@ -486,6 +488,30 @@ def reserve(a, p, side, quantity, price, exit_reason=None):
         db.flush()
         db.expunge(intent)
         return intent
+
+
+def verify_demo_source(position, account, now):
+    """Recheck the selected futures source after ticket preparation; no downloads."""
+    from .domain import FUTURES
+    if position.scanner_id not in FUTURES:
+        return
+    with SessionLocal() as db:
+        opened = StrategyReadModel.open_rows
+        if db.bind.dialect.name == 'postgresql':
+            opened = func.jsonb_path_query_array(cast(opened, JSONB),
+                cast('$[*] ? (@.id == $id || @.trade_id == $id || @.position_id == $id)', JSONPATH),
+                cast({'id':position.source_id}, JSONB))
+        saved = db.execute(select(opened, StrategyReadModel.updated_at).where(
+            StrategyReadModel.strategy_id == position.scanner_id)).first()
+    if not saved or not stamp(saved.updated_at) or not 0 <= (now-stamp(saved.updated_at)).total_seconds() <= 120:
+        raise DeferredSubmission('Current source position unavailable; no demo entry')
+    row = next((row for row in saved[0] if identity(row) == position.source_id), None)
+    setting = account.config['strategies'].get(position.scanner_id,{})
+    if not row or not fresh_signal(row,setting.get('enabled_at'),now,account.config['signal_age_seconds']):
+        raise DeferredSubmission('Source position closed, expired or unavailable; no demo entry')
+    current = plan(position.scanner_id,row,setting)
+    if any(current.get(field)!=position.payload.get(field) for field in ('symbol','instrument_key','expiry','lot_size','direction')):
+        raise DeferredSubmission('Source contract or direction changed; no substitute demo entry')
 
 
 def submit(adapter, intent):

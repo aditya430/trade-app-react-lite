@@ -235,7 +235,7 @@ class Demo:
         from . import service as s
         from .demo_market import instrument
         from .domain import executable, fresh_signal, positive
-        from .worker import quotes, risk
+        from .worker import quotes, risk, verify_demo_source
 
         with SessionLocal() as db:
             account = db.get(Account, self.account.id)
@@ -264,6 +264,7 @@ class Demo:
                     p.payload["source"], setting.get("enabled_at"), s.now(), account.config["signal_age_seconds"]
                 ):
                     raise DeferredSubmission("Demo source entry expired while preparing its ticket")
+                verify_demo_source(p, account, s.now())
                 if (
                     not positive(price)
                     or abs(price / p.payload["reference_price"] - 1) * 100 > account.config["entry_drift_pct"]
