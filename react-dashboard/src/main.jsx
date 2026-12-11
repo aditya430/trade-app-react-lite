@@ -17,6 +17,7 @@ import {startVisiblePolling} from './visiblePolling.js';
 import {marketProbeNeeded} from './liteMarketClock.js';
 import OperationsBoundary from './OperationsBoundary.jsx';
 import {invalidateAnalysis} from './analysisSnapshots.js';
+import {invalidateStrategyViews} from './strategyViewSnapshots.js';
 import {clearTradingCaches,syncAccessScope} from './terminalAccess.js';
 const Terminal=lazy(()=>import('./ScreenerTerminal.jsx'));
 const Index=lazy(()=>import('./IndexDetails.jsx'));
@@ -43,12 +44,15 @@ function Workspace({token,logout}){
   const method=options.method||'GET',key=method+path;
   if(method==='GET'&&!options.signal&&flights.current.has(key))return flights.current.get(key);
   const task=fetch('/api'+path,{...options,headers:{'Content-Type':'application/json',Authorization:'Bearer '+token,...options.headers}}).then(async r=>{
-   const scope=r.headers.get('X-App-Access');if(scope){syncAccessScope(localStorage,scope);const changed=accessScope.current&&accessScope.current!==scope;accessScope.current=scope;apiFetch.analysisScope='lite:'+scope;if(changed){invalidateAnalysis(apiFetch,{persisted:false});window.dispatchEvent(new Event('lite-access-changed'));}}
+   const scope=r.headers.get('X-App-Access');if(scope){syncAccessScope(localStorage,scope);const changed=accessScope.current&&accessScope.current!==scope;if(changed)invalidateStrategyViews(apiFetch);accessScope.current=scope;apiFetch.analysisScope='lite:'+scope;if(changed){invalidateAnalysis(apiFetch,{persisted:false});window.dispatchEvent(new Event('lite-access-changed'));}}
    if(r.status===401){logout();throw Error('Session expired. Sign in again.');}
-   const result=await r.json();if(!r.ok)throw Error(typeof result.detail==='string'?result.detail:result.message||`Request failed (${r.status})`);return result;
+   const result=await r.json();if(!r.ok)throw Error(typeof result.detail==='string'?result.detail:result.message||`Request failed (${r.status})`);
+   if(method!=='GET'&&options.invalidateSnapshots!==false&&result?.status!=='error')invalidateStrategyViews(apiFetch);
+   return result;
   }).finally(()=>{if(flights.current.get(key)===task)flights.current.delete(key);});
   if(method==='GET'&&!options.signal)flights.current.set(key,task);return task;
  },[token,logout]);
+ useEffect(()=>()=>invalidateStrategyViews(apiFetch),[apiFetch]);
  useEffect(()=>{let alive=true;apiFetch('/auth/me').then(data=>{if(alive){const u=data.user||data;setUser(u);const saved=JSON.parse(localStorage.getItem('trade-app-lite:workspace:'+u.id)||'null');if(u.is_admin&&saved){setSection(saved.section);setActive(saved.active);}}}).catch(e=>setError(e.message));apiFetch('/display-names').then(data=>{if(alive)setNames(createNaming(data));}).catch(()=>{});return()=>{alive=false;};},[apiFetch]);
  useEffect(()=>{const refresh=()=>{setAccessVersion(value=>value+1);apiFetch('/auth/me').then(d=>setUser(d.user||d)).catch(e=>setError(e.message));};window.addEventListener('lite-access-changed',refresh);return()=>window.removeEventListener('lite-access-changed',refresh);},[apiFetch]);
  useEffect(()=>{const wake=()=>{marketProbe.current=null;};document.addEventListener('visibilitychange',wake);const stop=startVisiblePolling(async()=>{if(!marketProbeNeeded(marketProbe.current))return;try{const data=await apiFetch('/market-status');marketProbe.current={at:Date.now(),open:!!data.is_market_hours};setMarket(!!data.is_market_hours);}catch{}},{intervalMs:60000});return()=>{stop();document.removeEventListener('visibilitychange',wake);};},[apiFetch]);

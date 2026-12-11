@@ -205,7 +205,8 @@ def relative_strength(start: date | None = None, end: date | None = None, univer
     from app.services.rs_classification import classify_stock
     wanted = sorted({classify_stock(symbol)['sector'] for symbol in histories} & set(SECTOR_INDICES))
     with ThreadPoolExecutor(6) as pool:
-        fetched = pool.map(lambda sector: _daily_candles('NSE_INDEX|' + SECTOR_INDICES[sector], start-timedelta(days=10), cutoff), wanted)
+        # Context variables do not cross ThreadPoolExecutor boundaries.
+        fetched = pool.map(display_read(lambda sector: _daily_candles('NSE_INDEX|' + SECTOR_INDICES[sector], start-timedelta(days=10), cutoff)), wanted)
         sector_indices = dict(zip(wanted, fetched))
     try:
         result = compare(histories, benchmarks, start.isoformat(), cutoff.isoformat(), sector_indices)
@@ -605,7 +606,10 @@ def strength_snapshot(*, end=None, universe='fno', refresh=False, now=None, payl
     expected = _completed_rotation_session(now)
     desired = min(end, expected)
     live_request = payload is None
+    from app.services.instrument_master import display_mode
+    # Browsing must not wait behind the collector's rating publication.
     archive_enabled = live_request or archive_observed
+    publish_enabled = archive_observed or live_request and not display_mode()
     payload = payload if payload is not None else load_rs_history()
     saved = payload.get('histories') or {}
     reference = canonical_symbols()
@@ -654,7 +658,7 @@ def strength_snapshot(*, end=None, universe='fno', refresh=False, now=None, payl
     fresh = result['as_of'] == expected.isoformat() and actual_count >= .95*len(reference)
     result['reference_symbols'] = reference
     archive_status = 'Historical preview — not stored'
-    if fresh and archive_enabled and result['reference_eligible'] >= 2:
+    if fresh and publish_enabled and result['reference_eligible'] >= 2:
         try:
             save_snapshot(result)
             archive_status = 'Daily snapshot stored'
@@ -665,6 +669,8 @@ def strength_snapshot(*, end=None, universe='fno', refresh=False, now=None, payl
         archive_status = 'Insufficient eligible reference stocks — not stored'
     elif not fresh:
         archive_status = 'Incomplete or historical data — not stored'
+    elif archive_enabled and not publish_enabled:
+        archive_status = 'Daily snapshot publication is handled by the collector'
     result.update(universe=universe, universe_label=UNIVERSES[universe], requested_end=end.isoformat(), expected_session=expected.isoformat(),
                   fresh=fresh, history_refresh=history_refresh, archive_status=archive_status, archive_warning=archive_warning,
                   warning=None if fresh else f"As of {result['as_of']}; latest completed session {expected.isoformat()}. Reference stocks with as-of close: {actual_count}/{len(reference)}. No incomplete daily rating is archived.",

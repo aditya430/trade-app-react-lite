@@ -78,8 +78,10 @@ def rs_version():
 
 
 def cached_rs(fn):
+    from .instrument_master import display_read
     signature=inspect.signature(fn)
     @wraps(fn)
+    @display_read
     def read(*args,**kwargs):
         values=signature.bind(*args,**kwargs);values.apply_defaults()
         key=(fn.__name__,repr(sorted(values.arguments.items())))

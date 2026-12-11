@@ -297,6 +297,10 @@ _FNO_EXPIRY_SESSION_CACHE: dict[tuple[str, str], date] = {}
 def _daily_candles(instrument_key: str, start: date, end: date) -> list[dict[str, Any]]:
     """Read daily candles for expiry scheduling and missed-session recovery."""
     try:
+        from app.services.instrument_master import display_mode
+        if display_mode():
+            from app.services.market_context_reads import daily_candles
+            return daily_candles(instrument_key, start, end)
         from app.services.candle_cache import get_historical_candles_cached
         from app.services.chart_timeframes import candles_from_payload
         from app.services.upstox_client import UpstoxClient
