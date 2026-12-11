@@ -1,0 +1,10 @@
+/* All selected-strategy demo controls share one horizontal row. */
+.demoSizingShortcutRow{display:grid;grid-template-columns:repeat(3,minmax(260px,1fr));gap:8px;align-items:start;overflow-x:auto;padding:2px 0 8px;max-width:100%}
+.demoSizingShortcutRow>.current.panel{margin:0;min-width:0;height:100%}
+.demoSizingShortcutRow>.demoScannerGrid{display:block;min-width:0}
+.demoSizingShortcutRow>.demoScannerGrid>article{height:100%;box-sizing:border-box}
+.demoSizingShortcutRow .panelHead{gap:8px}
+.demoSizingShortcutRow .demoSizing{grid-template-columns:1fr 1fr}
+.liteAccountSettings.liteDemoSizingRow{display:flex;flex-wrap:nowrap;gap:8px;align-items:end;max-width:100%;overflow-x:auto;padding-bottom:8px}
+.liteDemoSizingRow>label{flex:1 0 130px;min-width:130px}
+.liteDemoSizingRow>button{flex:0 0 auto;white-space:nowrap}

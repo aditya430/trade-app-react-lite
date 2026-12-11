@@ -194,7 +194,7 @@ def _track_scanner_snapshot(scanner_id: str, *, background: bool = False):
         @wraps(endpoint)
         def wrapped(*args, **kwargs):
             payload = endpoint(*args, **kwargs)
-            from app.services.futures_revaluation import overlay
+            from app.services.strategy_display import overlay
             payload = overlay(payload, SCANNER_ROUTE_IDS.get(scanner_id,scanner_id))
             try:
                 from app.services.admin_system_health import record_scanner_snapshot

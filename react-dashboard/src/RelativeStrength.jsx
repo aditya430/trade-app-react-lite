@@ -1,3 +1,4 @@
+import './rsReadability.css';
 import SmartTable,{TablePreferencesContext} from './SmartTable.jsx';
 import {savedRsView} from './deskPresentation.js';
 import RsDataContext,{RsDataContextTarget} from './RsDataContext.jsx';

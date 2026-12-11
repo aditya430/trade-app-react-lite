@@ -1,0 +1,19 @@
+/* Presentation only: the RS calculations and refresh schedule are unchanged. */
+.rsPanel{--rs-blue:var(--theme-link,#2064a4);--rs-blue-soft:var(--theme-link-soft,#e7eff8);--rs-purple:var(--theme-purple,#7946a5);--rs-purple-soft:var(--theme-purple-soft,#eee7f7);--rs-green:var(--theme-positive,#167344);--rs-green-soft:var(--theme-positive-soft,#e6f3e9);--rs-red-soft:var(--theme-negative-soft,#fbe9e8)}
+:root[data-theme-tone="dark"] .rsPanel{--rs-blue:var(--theme-link,#8abfff);--rs-blue-soft:var(--theme-link-soft,#1c304d);--rs-purple:var(--theme-purple,#c4a8ef);--rs-purple-soft:var(--theme-purple-soft,#30263e);--rs-green:var(--theme-positive,#63dcb6);--rs-green-soft:var(--theme-positive-soft,#16372f);--rs-red-soft:var(--theme-negative-soft,#3a222d)}
+.rsPanel h3,.rsPanel h4,.rsPanel .metricCard strong,.rsPanel .rsStatValue{font-weight:800}
+.rsPanel .watchlistFilters label,.rsPanel .stateTabs button,.rsPanel .rsStatLabel,.rsPanel .rsGroupLink,.rsPanel .tableWrap td{font-weight:700}
+.rsPanel .panelHead:has(h3),.rsPanel .panelHead:has(h4){padding:8px 10px;border-inline-start:3px solid var(--rs-blue);border-radius:6px;background:var(--rs-blue-soft);gap:8px;flex-wrap:wrap}
+.rsPanel .panelHead h3,.rsPanel .panelHead h4{color:var(--rs-blue);margin:0}
+.rsPanel .rsOverviewGrid>.panel:nth-child(2)>.panelHead{border-color:var(--rs-purple);background:var(--rs-purple-soft)}
+.rsPanel .rsOverviewGrid>.panel:nth-child(2)>.panelHead h4{color:var(--rs-purple)}
+.rsPanel .rsUniverseContext{border-inline-start:3px solid var(--rs-purple);background:var(--rs-purple-soft)}
+.rsPanel .metricCard,.rsPanel .rsStatChip{background:var(--rs-blue-soft)}
+.rsPanel .metricCard:has(.positive),.rsPanel .rsStatHighlight{background:var(--rs-green-soft)}
+.rsPanel .metricCard:has(.negative){background:var(--rs-red-soft)}
+.rsPanel .stateTabs .selected,.rsPanel .stateTabs [aria-pressed="true"]{background:var(--rs-blue-soft);border-color:var(--rs-blue);color:var(--rs-blue)}
+.rsPanel [aria-label="RS data mode"]>button:nth-child(2).selected{background:var(--rs-green-soft);border-color:var(--rs-green);color:var(--rs-green)}
+.rsPanel [aria-label="RS data mode"]>button:nth-child(3).selected{background:var(--rs-purple-soft);border-color:var(--rs-purple);color:var(--rs-purple)}
+.rsPanel .tableWrap td.positive:not(.rsCellLead),.rsPanel .tableWrap td.pos:not(.rsCellLead){background:var(--rs-green-soft);font-weight:800}
+.rsPanel .tableWrap td.negative:not(.rsCellLag),.rsPanel .tableWrap td.neg:not(.rsCellLag){background:var(--rs-red-soft);font-weight:800}
+.rsPanel .rsGroupLink{color:var(--rs-blue)}

@@ -11,7 +11,7 @@ def register(app):
 def register_book(app,scanner,slug):
     def snapshot():
         from .service import read_payload
-        from app.services.futures_revaluation import overlay
+        from app.services.strategy_display import overlay
         return overlay(read_payload(scanner),scanner)
     def export(format:str='csv'):
         from .service import ledger

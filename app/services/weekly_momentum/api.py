@@ -10,7 +10,7 @@ def register(app):
     @app.get('/api/scanners/weekly-momentum-12m')
     def snapshot():
         from .service import read_payload
-        from app.services.futures_revaluation import overlay
+        from app.services.strategy_display import overlay
         try:return overlay(read_payload(),'weeklyMomentum12m')
         except Exception:raise HTTPException(503,'Weekly Momentum database unavailable; check PostgreSQL and strategy tables')
 
