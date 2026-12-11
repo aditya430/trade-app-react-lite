@@ -99,18 +99,18 @@ export function indexDetailSections(g = {}, d = {}) {
       ['Confidence', conf.confidence != null ? conf.confidence : '—'],
     ] : [];
     const sections = [
-      {title: 'Spot · Futures · Prices', rows: spotPrice},
-      {title: 'OI Analysis · PCR · Market Bias', rows: oiAnalysis, narrative: ch.oi_narrative, interpretation:oiInterpretation(ch)},
-      {title: 'EMA Status · Momentum · Trend', rows: emaStatus},
-      {title: 'Index PnF · LTF + HTF', rows: pnfSection},
+      {kind:'prices', title: 'Spot · Futures · Prices', rows: spotPrice},
+      {kind:'positioning', title: 'OI Analysis · PCR · Market Bias', rows: oiAnalysis, narrative: ch.oi_narrative, interpretation:oiInterpretation(ch)},
+      {kind:'technicals', title: 'EMA Status · Momentum · Trend', rows: emaStatus},
+      {kind:'pnf', title: 'Index PnF · LTF + HTF', rows: pnfSection},
     ];
-    sections.push({title: 'Confidence · Signal', rows: confidenceRows});
-    sections.push({title: 'Volume Divergence', rows: divRows.map(e => [e.timeframe, `${fmtLabel(e.price_trend)} price · ${fmtLabel(e.chain_bias)} chain · ${fmtLabel(e.divergence_label)}${e.volume_confirmation ? ' · vol ✓' : ''}`])});
-    sections.push({title: 'OI Buildup · Support + Resistance Zones', rows: [
+    sections.push({kind:'signals', title: 'Confidence · Signal', rows: confidenceRows});
+    sections.push({kind:'divergence', title: 'Volume Divergence', rows: divRows.map(e => [e.timeframe, `${fmtLabel(e.price_trend)} price · ${fmtLabel(e.chain_bias)} chain · ${fmtLabel(e.divergence_label)}${e.volume_confirmation ? ' · vol ✓' : ''}`])});
+    sections.push({kind:'levels', title: 'OI Buildup · Support + Resistance Zones', rows: [
       ...(oib.support || []).map(s => [`Support ${formatNumber(s.strike)}`, `Put OI ${fmtOI(s.put_oi)}${s.oi_change != null ? ` (Δ ${fmtOI(s.oi_change)})` : ''}`]),
       ...(oib.resistance || []).map(r => [`Resistance ${formatNumber(r.strike)}`, `Call OI ${fmtOI(r.call_oi)}${r.oi_change != null ? ` (Δ ${fmtOI(r.oi_change)})` : ''}`]),
     ]});
-    sections.push({title: 'Crossovers · Signals', rows: [...(te.ema_crossovers || []), ...(te.rsi_crossovers || [])].map((s, i) => [`Signal ${i+1}`, s])});
+    sections.push({kind:'signals', title: 'Crossovers · Signals', rows: [...(te.ema_crossovers || []), ...(te.rsi_crossovers || [])].map((s, i) => [`Signal ${i+1}`, s])});
   return sections;
 }
 export const detailTone = value => /✓|▲|^bullish$/i.test(String(value)) ? 'gatePass' : /✗|▼|^bearish$/i.test(String(value)) ? 'gateFail' : '';
@@ -119,15 +119,15 @@ export function indexOverviewSections(sections) {
   const prices=sections.find(section=>section.title.startsWith('Spot'));
   const confidence=sections.find(section=>section.title.startsWith('Confidence'));
   return [
-    {title:'Prices & signal',rows:[...(prices?.rows||[]),...(confidence?.rows||[])]},
+    {kind:'prices',title:'Prices & signal',rows:[...(prices?.rows||[]),...(confidence?.rows||[])]},
     ...sections.filter(section=>!['Spot','Confidence','Index PnF'].some(prefix=>section.title.startsWith(prefix))),
   ];
 }
 
 export function indexPnfSections(sections,gate={}){
   const rows=sections.find(section=>section.title.startsWith('Index PnF'))?.rows||[];
-  return [{title:'LTF · Entry chart',rows:rows.filter(([label])=>!label.startsWith('HTF'))},
-    {title:'HTF · Confirmation',rows:[...rows.filter(([label])=>label.startsWith('HTF')),['Timeframe',gate.htf?.timeframe||'—'],['PnF EMA',gate.htf?.pnf_ema??'—'],['PnF Supertrend',gate.htf?.pnf_supertrend??'—']]}];
+  return [{kind:'pnf',title:'LTF · Entry chart',rows:rows.filter(([label])=>!label.startsWith('HTF'))},
+    {kind:'positioning',title:'HTF · Confirmation',rows:[...rows.filter(([label])=>label.startsWith('HTF')),['Timeframe',gate.htf?.timeframe||'—'],['PnF EMA',gate.htf?.pnf_ema??'—'],['PnF Supertrend',gate.htf?.pnf_supertrend??'—']]}];
 }
 
 export function indexValueTone(label,value,spot) {

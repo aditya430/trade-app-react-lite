@@ -2,3 +2,33 @@
 .indexAnalysisActions.watchlistFilters{max-width:100%;min-width:0;margin-top:0}
 
 .indexGannReference{margin-bottom:10px}.indexGannLevels{display:flex;align-items:center;gap:26px;flex-wrap:wrap}.indexGannLevels>div{display:flex;align-items:center;gap:10px}.indexGannLevels span{color:var(--theme-muted,#9badb5)}.indexGannLevels p{margin-left:auto}.indexGannReference .panelHead{margin-bottom:6px}
+
+/* Category accents separate saved index sections; value colours keep their meaning. */
+.indexAnalysis{--index-blue:var(--theme-link,#2064a4);--index-blue-soft:var(--theme-link-soft,#e7eff8);--index-purple:var(--theme-purple,#7946a5);--index-purple-soft:var(--theme-purple-soft,#eee7f7);--index-green:var(--theme-positive,#167344);--index-green-soft:var(--theme-positive-soft,#e6f3e9);--index-amber:var(--theme-warning,#8c5d0a);--index-amber-soft:var(--theme-warning-soft,#fff0d2)}
+:root[data-theme-tone="dark"] .indexAnalysis{--index-blue:var(--theme-link,#8abfff);--index-blue-soft:var(--theme-link-soft,#1c304d);--index-purple:var(--theme-purple,#c4a8ef);--index-purple-soft:var(--theme-purple-soft,#30263e);--index-green:var(--theme-positive,#63dcb6);--index-green-soft:var(--theme-positive-soft,#16372f);--index-amber:var(--theme-warning,#ebc477);--index-amber-soft:var(--theme-warning-soft,#392f20)}
+
+.indexDataGrid>.indexDetailCard{margin:0;min-width:0;--index-accent:var(--index-blue);--index-accent-soft:var(--index-blue-soft)}
+.indexAnalysis .indexDetailCard--positioning,.indexAnalysis .indexDetailCard--levels{--index-accent:var(--index-purple);--index-accent-soft:var(--index-purple-soft)}
+.indexDataGrid>.indexDetailCard--technicals,.indexDataGrid>.indexDetailCard--pnf{--index-accent:var(--index-green);--index-accent-soft:var(--index-green-soft)}
+.indexDataGrid>.indexDetailCard--divergence,.indexDataGrid>.indexDetailCard--signals{--index-accent:var(--index-amber);--index-accent-soft:var(--index-amber-soft)}
+.indexAnalysis .indexDetailCardHeader{margin:0 0 8px;padding:8px 10px;background:var(--index-accent-soft);border-inline-start:3px solid var(--index-accent);border-radius:6px;align-items:center;gap:8px}
+.indexAnalysis .indexDetailCardHeader h3{margin:0;color:var(--index-accent);font-weight:800;line-height:1.4;overflow-wrap:anywhere}
+.indexDetailCard .indexMeasure{font-weight:700;color:var(--theme-ink,#e4edf5)}
+.indexDetailCard .indexDetailValue{font-weight:800;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.indexDetailCard td:not(.positive):not(.negative):not(.valueWarning):not(.muted) .indexDetailValue{color:var(--theme-ink,#e4edf5)}
+.indexDetailCard .indexValueBadge{display:inline-block;padding:2px 6px;border-radius:5px;line-height:1.5}
+.indexDetailCard td.positive .indexValueBadge{background:var(--theme-positive-soft,#16372f)}
+.indexDetailCard td.negative .indexValueBadge{background:var(--theme-negative-soft,#3a222d)}
+.indexDetailCard td.valueWarning .indexValueBadge{background:var(--theme-warning-soft,#392f20)}
+.indexAnalysis .indexOiConclusion[data-tone="positive"]{border-color:var(--theme-positive,#63dcb6);background:var(--theme-positive-soft,#16372f)}
+.indexAnalysis .indexOiConclusion[data-tone="negative"]{border-color:var(--theme-negative,#ff8794);background:var(--theme-negative-soft,#3a222d)}
+.indexAnalysis .indexOiConclusion[data-tone="valueWarning"]{border-color:var(--theme-warning,#ebc477);background:var(--theme-warning-soft,#392f20)}
+.indexAnalysis .indexOiConclusion strong,.indexAnalysis .stateTabs button strong{font-weight:800}
+.indexAnalysis>.stateTabs [aria-selected="true"]{background:var(--theme-link-soft,#1c304d);border-color:var(--theme-link-edge,#405f89);color:var(--theme-link,#8abfff)}
+.indexAnalysis>.scannerMetaLine{font-weight:600}
+.indexAnalysis .indexGannLevel{padding:8px 12px;border:1px solid var(--theme-border,#293b4e);border-radius:6px;flex-wrap:wrap}
+.indexAnalysis .indexGannLevel span{font-weight:700;color:var(--theme-ink,#e4edf5)}
+.indexAnalysis .indexGannLevel strong{font-weight:800;font-variant-numeric:tabular-nums}
+.indexAnalysis .indexGannLevel--support{background:var(--theme-positive-soft,#16372f);border-color:var(--theme-positive-edge,#376e62)}
+.indexAnalysis .indexGannLevel--resistance{background:var(--theme-negative-soft,#3a222d);border-color:var(--theme-negative-edge,#74404d)}
+@media(max-width:650px){.indexAnalysis .indexDetailCardHeader{flex-wrap:wrap}.indexAnalysis .indexDetailCardHeader .scannerMetaLine{margin:0}.indexGannLevels{gap:8px}.indexGannLevels>div{flex:1}.indexGannLevels p{width:100%;margin:0}}
