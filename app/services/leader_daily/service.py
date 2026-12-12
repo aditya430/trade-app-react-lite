@@ -87,6 +87,21 @@ def thin(row):
     return out
 
 
+def rs_watchlist(watch, evaluations, session, minimum):
+    """Display current verified RS only; leave saved setups and books untouched."""
+    if not session:return {}
+    result={}
+    for symbol,row in watch.items():
+        current=evaluations.get(symbol,{})
+        source=current if current.get('signal_date')==session else row
+        rating=source.get('rs_rating')
+        verified=(source.get('checks') or {}).get('rs',{}).get('passed') is True
+        as_of=source.get('rs_as_of') or ((source.get('selection_session') or source.get('signal_date')) if verified else None)
+        if type(rating) in (int,float) and minimum<=rating<=99 and as_of==session:
+            result[symbol]={**row,'rs_rating':rating,'rs_as_of':as_of}
+    return result
+
+
 def read_payload(scanner):
     from app.services.daily_trend.service import analytics
     from .rules import rules
@@ -97,6 +112,8 @@ def read_payload(scanner):
     watch={r['symbol']:thin(r) for r in state.get('evaluations',{}).values() if r['signal_date']==latest}
     for r in decisions:
         if r['signal_date']==latest or r['status']=='Armed' or r.get('entry_mode')=='same_day_ema_reclaim' and r.get('selection_session')==latest:watch[r['symbol']]=r
+    checked_count=len(watch)
+    if scanner=='leaderPullback21':watch=rs_watchlist(watch,state.get('evaluations',{}),latest,c.rs_floor)
     opened=[thin(p) for p in state.get('open_positions',[])];closed=sorted((thin(p) for p in state.get('closed_trades',[])),key=lambda r:r['exit_at'],reverse=True)
     return {'scanner_id':scanner,'title':BOOKS[scanner][0],'version':VERSION,'mode':'paper_only',
         'status':'unavailable' if state.get('last_error') else 'partial' if state.get('data_errors') else 'ok' if latest else 'not_started',
@@ -109,7 +126,7 @@ def read_payload(scanner):
         'manual_actions':[a for a in state.get('manual_actions',{}).values() if a['status']=='pending'],
         'live_checked_at':state.get('live_checked_at'),
         'research':research_summary() if scanner=='leaderPullback21' else None,
-        'health':{'error':state.get('last_error'),'data_errors':state.get('data_errors',[]),'preparation':state.get('preparation',{}),'symbols_checked':len(watch)},
+        'health':{'error':state.get('last_error'),'data_errors':state.get('data_errors',[]),'preparation':state.get('preparation',{}),'symbols_checked':checked_count},
         'message':('EMA50 gate · two stock closes below EMA21 · 6% stop. Fresh live ask/bid fills only; final-minute entry uses a provisional live market gate. Missing fills require attention.' if scanner=='leaderPullback21' else 'Completed daily signals; fresh final-minute ask entry in the next session, provisional live SMA50 market gate, and live bid exits. Daily candles set ATR/chandelier levels; they never fill trades. No broker or demo orders.')}
 
 

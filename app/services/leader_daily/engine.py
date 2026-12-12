@@ -150,7 +150,7 @@ def evaluate(scanner,symbol,snapshot,day,rs,gate,c,holidays=(),session_dates=Non
     row={'setup_id':ident(scanner,symbol,day,LIVE_VERSION) if scanner=='leaderPullback21' and c.market_ema else ident(scanner,symbol,day),'scanner_id':scanner,'symbol':symbol,'sector':snapshot.get('sector'),
          'side':'LONG','signal_date':day,'scheduled_entry_date':next_session(day,holidays),'version':VERSION,
          'parameters':asdict(c),'settings_version':ident(json.dumps(asdict(c),sort_keys=True)),
-         'checks':checks,'status':'Not qualified','reason':'','rs_rating':(rs or {}).get('rating')}
+         'checks':checks,'status':'Not qualified','reason':'','rs_rating':(rs or {}).get('rating'),'rs_as_of':(rs or {}).get('as_of')}
     needed=max(c.high_sessions,c.slow_sma,c.volume_sessions+1,c.base_sessions+1) if scanner=='tightBaseBreakout' else max(c.high_sessions,c.slow_sma+c.sma_rise_sessions,c.pullback_ema+c.touch_sessions)
     required=([d for d in session_dates if d<=day] if session_dates is not None else sessions((date.fromisoformat(day)-timedelta(days=needed*2)).isoformat(),day,holidays))[-needed:]
     check('history',len(required)==needed and [r['time'] for r in history[-needed:]]==required,'Exact consecutive completed stock sessions required; no stale or compressed history')
