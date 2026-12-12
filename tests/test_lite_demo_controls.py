@@ -88,3 +88,14 @@ def test_settings_reject_fraction_on_live_and_invalid_fraction():
     for value in (-1, 0, float("nan"), True):
         with pytest.raises(ValueError):
             s.save({"config": {"strategies": {"futuresMomentum": {"lot_fraction": value}}}}, "test", a.id)
+
+
+def test_same_day_reclaim_demo_admission_ends_at_1530_even_for_fresh_signal():
+    from datetime import datetime,timedelta
+    from zoneinfo import ZoneInfo
+    from app.lite_accounts.domain import fresh_signal
+    t=datetime(2026,11,19,15,29,40,tzinfo=ZoneInfo('Asia/Kolkata'))
+    row={'entry_at':t.isoformat(),'entry_mode':'same_day_ema_reclaim','execution_basis':'live_quote_paper'}
+    enabled=(t-timedelta(minutes=2)).isoformat()
+    assert fresh_signal(row,enabled,t+timedelta(seconds=5),90)
+    assert not fresh_signal(row,enabled,t.replace(minute=30,second=0),90)

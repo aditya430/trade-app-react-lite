@@ -10,6 +10,7 @@ from zoneinfo import ZoneInfo
 IST=ZoneInfo('Asia/Kolkata')
 VERSION='leader-daily-v2'
 LIVE_VERSION='leader-pullback-ema50-live-v2'
+RECLAIM_VERSION='leader-pullback-same-day-reclaim-v3'
 BOOKS={'leaderPullback21':('Leader Pullback to 21 EMA','leader-pullback-21')}
 
 @dataclass(frozen=True)
@@ -42,6 +43,7 @@ class Settings:
     ema_exit_closes:int=1
     quote_max_age_seconds:int=15
     entry_window_seconds:int=60
+    same_day_reclaim:bool=False
     estimated_margin_pct:float=30
     margin_budget_pct:float=90
     brokerage_per_lot:float=500
@@ -53,13 +55,13 @@ class Settings:
 
 
 def defaults(scanner):
-    return replace(Settings(),market_ema=50,ema_exit_closes=2,hard_stop_pct=6) if scanner=='leaderPullback21' else Settings()
+    return replace(Settings(),market_ema=50,ema_exit_closes=2,hard_stop_pct=6,same_day_reclaim=True) if scanner=='leaderPullback21' else Settings()
 
 
 def validate(c):
     for k,v in asdict(c).items():
         if not isinstance(v,(bool,int,float)) or not math.isfinite(v) or v<0:raise ValueError(f'{k} must be finite and nonnegative')
-    for k in ('enabled','kill_switch'):
+    for k in ('enabled','kill_switch','same_day_reclaim'):
         if type(getattr(c,k)) is not bool:raise ValueError(f'{k} must be true or false')
     for k in ('max_positions','rs_floor','base_sessions','volume_sessions','fast_sma','slow_sma','sma_rise_sessions','high_sessions','pullback_ema','touch_sessions','ema_exit_after_sessions','atr_sessions','max_holding_sessions','market_sma','ema_exit_closes','quote_max_age_seconds','entry_window_seconds'):
         if type(getattr(c,k)) is not int or getattr(c,k)<1:raise ValueError(f'{k} must be a positive integer')
@@ -142,7 +144,7 @@ def market_gate(rows,day,c,holidays=(),session_dates=None):
             'reason':f'Nifty 500 close above {label}' if available and values[-1]>avg else f'Nifty 500 close not above {label}' if available else 'Exact completed Nifty 500 history unavailable'}
 
 
-def evaluate(scanner,symbol,snapshot,day,rs,gate,c,holidays=(),session_dates=None):
+def evaluate(scanner,symbol,snapshot,day,rs,gate,c,holidays=(),session_dates=None,*,selection_only=False):
     validate(c);history=bars(snapshot.get('daily',[]),day);checks={}
     def check(key,value,reason):checks[key]={'passed':value,'reason':reason}
     row={'setup_id':ident(scanner,symbol,day,LIVE_VERSION) if scanner=='leaderPullback21' and c.market_ema else ident(scanner,symbol,day),'scanner_id':scanner,'symbol':symbol,'sector':snapshot.get('sector'),
@@ -179,8 +181,8 @@ def evaluate(scanner,symbol,snapshot,day,rs,gate,c,holidays=(),session_dates=Non
         touches=[history[i]['time'] for i in range(len(history)-c.touch_sessions,len(history)) if line[i] is not None and history[i]['low']<=line[i]*(1+c.touch_tolerance_pct/100) and history[i]['high']>=line[i]*(1-c.touch_tolerance_pct/100)]
         row.update(ema21=ema,touch_dates=touches,prior_high=history[-2]['high'])
         check('rising_averages',fast>sma(values[:-c.sma_rise_sessions],c.fast_sma) and slow>sma(values[:-c.sma_rise_sessions],c.slow_sma),f'Both SMAs rising versus {c.sma_rise_sessions} sessions earlier')
-        check('touch',bool(touches),f'Last {c.touch_sessions} sessions (including signal) traded within {c.touch_tolerance_pct}% of their own EMA')
-        check('reclaim',last['close']>ema and last['close']>history[-2]['high'] and last['close']>values[-2],'Close above EMA, prior day high and prior close')
+        if not selection_only:check('touch',bool(touches),f'Last {c.touch_sessions} sessions (including signal) traded within {c.touch_tolerance_pct}% of their own EMA')
+        if not selection_only:check('reclaim',last['close']>ema and last['close']>history[-2]['high'] and last['close']>values[-2],'Close above EMA, prior day high and prior close')
     passed=all(v['passed'] for v in checks.values());row['status']='Qualified' if passed else 'Not qualified'
     row['reason']='Qualified; waiting for next-session futures close' if passed else '; '.join(v['reason'] for v in checks.values() if not v['passed'])
     if passed:row['source_candles']=history[-needed:]

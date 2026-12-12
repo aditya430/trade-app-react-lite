@@ -172,31 +172,42 @@ def live_inputs(state,now,scanner='leaderPullback21'):
     if not ok or not session_open(now,holidays):return {},holidays,ok
     held=state.get('open_positions',[]);keys={p['futures_instrument_key'] for p in held}
     keys.update(p['rollover_contract']['instrument_key'] for p in held if p.get('rollover_due') and p.get('rollover_contract'))
-    from .engine import entry_due
-    due=entry_due(now.date())
-    if due-timedelta(minutes=2)<=now<due:
-        armed=[s for s in state.get('setups',{}).values() if s['status']=='Armed' and s['scheduled_entry_date']==str(now.date())]
-        keys.update(s['entry_contract']['instrument_key'] for s in armed if s.get('entry_contract'))
-        if armed:keys.add(INDEX)
+    from .reclaim import MODE, window
+    candidates=[s for s in state.get('setups',{}).values()
+                if s['status'] in {'Armed','Watching reclaim'} and s['scheduled_entry_date']==str(now.date())
+                and window(s)[0]-timedelta(minutes=1)<=now<window(s)[1]]
+    keys.update(s['entry_contract']['instrument_key'] for s in candidates if s.get('entry_contract'))
+    cash_keys={s['cash_key'] for s in candidates if s.get('entry_mode')==MODE and s.get('cash_key')}
+    keys.update(cash_keys)
+    if candidates:keys.add(INDEX)
     if not keys:return {},holidays,ok
     from app.services.market_data_store import STORE
     held_keys={p['futures_instrument_key'] for p in held}|{p['rollover_contract']['instrument_key'] for p in held if p.get('rollover_due') and p.get('rollover_contract')}
     STORE.demand(held_keys,'ema21_live_held',priority=200,ttl=120)
     STORE.demand(keys-held_keys,'ema21_live_armed',priority=150,ttl=120)
+    def normalized(key,node):
+        return {**quote_node(node),'instrument_key':key,'session_ohlc':dict(node.get('ohlc') or {})}
     raw=collect_stream_market_quote_nodes(keys);latest={}
     for key,node in raw.items():
         if key not in keys:continue
-        try:latest[key]={**quote_node(node),'instrument_key':key}
+        try:latest[key]=normalized(key,node)
         except (ValueError,TypeError,KeyError):continue
     c=settings(scanner)
-    missing=[k for k in keys if quote_price(latest.get(k),k,now,c,index=k==INDEX)[1] or k!=INDEX and not (latest.get(k,{}).get('bid_qty',0)>0 and latest.get(k,{}).get('ask_qty',0)>0)]
+    def incomplete(key):
+        q=latest.get(key,{})
+        if quote_price(q,key,now,c,index=key==INDEX or key in cash_keys)[1]:return True
+        if key in cash_keys:
+            try:return not 0<float(q['session_ohlc']['low'])<=q['ltp']<=float(q['session_ohlc']['high'])
+            except (KeyError,TypeError,ValueError):return True
+        return key!=INDEX and not (q.get('bid_qty',0)>0 and q.get('ask_qty',0)>0)
+    missing=[k for k in keys if incomplete(k)]
     if missing and time.monotonic()-_LIVE_QUOTE_AT>=10:
         _LIVE_QUOTE_AT=time.monotonic()
         try:
             payload=UpstoxClient().get_market_quotes(sorted(missing))
             for name,node in (payload.get('data') or {}).items():
                 key=node.get('instrument_token') or name
-                if key in keys:_LIVE_QUOTE_CACHE[key]={**quote_node(node),'instrument_key':key}
+                if key in keys:_LIVE_QUOTE_CACHE[key]=normalized(key,node)
         except Exception:pass # The engine reports missing/stale quotes; no price fallback.
     for key in missing:
         if key in _LIVE_QUOTE_CACHE:latest[key]=_LIVE_QUOTE_CACHE[key]

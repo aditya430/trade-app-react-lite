@@ -2,7 +2,7 @@ from .engine import BOOKS
 
 def rules(scanner):
     shared=[
-      'Independent long-only current NSE stock F&O paper book, ₹25 lakh reference capital, exactly one official current-month futures lot per trade and five positions. No broker or demo orders.',
+      'Independent long-only current NSE stock F&O paper book, ₹25 lakh reference capital, exactly one official current-month futures lot per trade and five positions. The paper engine submits no orders; supported demo copies are configured separately.',
       'Use the existing app 1–99 RS percentile on the exact signal session, relative to its full installed reference universe. Default RS ≥85. Missing/stale RS blocks qualification; candidates are not reranked within this strategy.',
       'Completed cash-stock daily OHLC defines signals. Default close above SMA50 and SMA200, within 15% of the trailing 252-session high. Exact sessions required; no forward-fill of missing prices.',
       'Nifty 500 completed close must be above SMA50 on the signal session; final-minute entry requires the live index above its provisional SMA50. Equality and missing market history block new entries, not existing exits.',
@@ -15,14 +15,14 @@ def rules(scanner):
     ]
     if scanner=='leaderPullback21':
         return [shared[0],shared[1],shared[2],
-          'Stock SMA50 and SMA200 rising versus five sessions earlier; near-high uses the 252-session closing high. Touch own EMA21 within ±1% during the last three sessions, then close above EMA21, prior high and prior close. No volume gate.',
-          'Completed signal-session Nifty 500 close above EMA50. The next session’s final-minute entry also requires the current index quote above its provisional EMA50. This is an entry gate only; there is no forced market EMA exit.',
-          'Exactly one frozen monthly futures lot, filled only at a fresh observed ask between 15:14 and 15:15 IST on the next exchange session. Quote age ≤15 seconds, correct contract, valid bid/ask and whole-lot displayed quantity. No later-session, historical-candle or future-dated fills.',
+          'Stock SMA50 and SMA200 rising versus five sessions earlier; near-high uses the 252-session closing high. Keep the recent EMA21 touch window (±1%); include today’s touch or a prior close below EMA followed by a reclaim. No prior-high, prior-close gain, candle-colour or volume confirmation is required.',
+          'Completed signal-session Nifty 500 close above EMA50. The same-day entry also requires the current index quote above its provisional EMA50. This is an entry gate only; there is no forced market EMA exit.',
+          'Exactly one frozen monthly futures lot, filled at a fresh observed ask during 15:15–15:30 IST on the reclaim day. The fresh cash price must be strictly above its provisional daily EMA21; a red candle or doji is allowed. Daily stock selection and RS use the latest completed session. The final daily close is not known before 15:30; the signal is labelled provisional. Quote age ≤15 seconds, correct contract, valid bid/ask and whole-lot displayed quantity. No later-session, historical-candle or future-dated fills.',
           'Stock exit requires two consecutive completed post-entry closes below EMA21 after at least three sessions held. Equality resets the count. The exit fills at the next fresh tradable bid; a completed candle supplies the signal, never its execution price.',
           'Protective stop is 6% below actual futures entry, rounded down to tick. Monitor fresh live bids after entry; if triggered, record the current executable bid, including any gap, rather than inventing a fill at the stop.',
           'Rollover needs simultaneous fresh old-contract bid and successor ask with whole-lot depth. Missing quotes leave an explicit pending action. Original trade rules and holding age remain frozen.',
           'Missing / stale executable prices create an attention popup. Admin may attest a current observed price and note during market hours, stored as a manual price with actor and timestamp. No backdated manual fill or late entry is accepted. Repair missing signal history through Admin Data Archive.',
-          'The attached ten-year cash-data ledger is isolated research: EMA50 gate, two-close EMA21 exit, 6% stop, next-session close model, current F&O members/lots and modeled costs. Live final-minute quotes, provisional entry gate and next-tradable-bid exits differ from the historical approximation.',
+          'The attached ten-year cash-data ledger is isolated research: EMA50 gate, two-close EMA21 exit, 6% stop, next-session close model, current F&O members/lots and modeled costs. The attached legacy confirmation / next-session backtest does not represent the new same-day reclaim entry. Live provisional reclaim signals and next-tradable-bid exits differ from that historical approximation.',
           shared[8],shared[9]]
     if scanner=='tightBaseBreakout':
         return [shared[0],
@@ -36,10 +36,11 @@ def rules(scanner):
        'Exit on a completed cash close below EMA21 after at least three exchange sessions held; an 8% protective stop on the actual futures entry applies from the next session. No additional 40-day time exit is imposed on this book.',*shared[1:]]
 
 HELP={
+ 'same_day_reclaim':'Enter on a live daily-EMA reclaim during 15:15–15:30 IST, using prepared completed-session selection. Existing positions keep their frozen exits.',
  'market_ema':'Nifty 500 EMA period for the completed signal gate and provisional final-minute entry gate.',
  'ema_exit_closes':'Consecutive completed stock closes below EMA21; evaluated after the minimum holding age.',
  'quote_max_age_seconds':'Maximum provider quote age; receipt time and historical candles cannot substitute.',
- 'entry_window_seconds':'Seconds before 15:15 IST when next-session live ask entries are allowed. No late fills.',
+ 'entry_window_seconds':'Legacy next-session entry window only. Same-day reclaim entries use 15:15–15:30 IST; no late fills.',
  'hard_stop_pct':'Protective stop below the actual futures entry; live bid exits can gap beyond this level.',
  'rs_floor':'Existing app percentile RS floor on the exact completed session, not a Nifty RS ratio.',
  'base_sessions':'Prior N cash sessions, excluding the breakout candle.',

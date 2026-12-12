@@ -3,7 +3,7 @@ from copy import deepcopy
 from dataclasses import asdict
 from datetime import datetime,timedelta
 import math
-from .engine import (IST,LIVE_VERSION,Settings,bars,close_at,entry_due,costs,emas,evaluate,ident,
+from .engine import (IST,LIVE_VERSION,RECLAIM_VERSION,Settings,bars,close_at,entry_due,costs,emas,evaluate,ident,
                      mark,market_gate,next_session,previous_session,valid_contract,validate,atr)
 
 SCANNER='leaderPullback21';BASE_VERSION='tight-base-live-v1';INDEX='NSE_INDEX|Nifty 500'
@@ -41,7 +41,7 @@ def quote_price(q,key,now,c,*,buy=False,quantity=0,index=False):
 
 
 def daily(state,inputs,now,c,*,holidays=(),calendar_ok=True,scanner=SCANNER):
- version=LIVE_VERSION if scanner==SCANNER else BASE_VERSION
+ version=RECLAIM_VERSION if scanner==SCANNER and c.same_day_reclaim else LIVE_VERSION if scanner==SCANNER else BASE_VERSION
  validate(c);state=initialized(state,c);state.update(checked_at=now.isoformat(),version=version,scanner_id=scanner)
  if not calendar_ok:state['last_error']='Verified exchange calendar unavailable; no automatic fills';return state
  day=inputs.get('session')
@@ -51,7 +51,7 @@ def daily(state,inputs,now,c,*,holidays=(),calendar_ok=True,scanner=SCANNER):
  snapshots=inputs.get('stocks',{})
  for p in state['open_positions']:
   frozen=Settings(**p['parameters']);cash=bars(snapshots.get(p['symbol'],{}).get('daily',[]),day);byday={r['time']:i for i,r in enumerate(cash)}
-  if p.get('version') not in {LIVE_VERSION,BASE_VERSION}:p.setdefault('accounting_note','Legacy modeled entry; verify it in Admin Accounting Review. All subsequent fills require live quotes.')
+  if p.get('version') not in {LIVE_VERSION,RECLAIM_VERSION,BASE_VERSION}:p.setdefault('accounting_note','Legacy modeled entry; verify it in Admin Accounting Review. All subsequent fills require live quotes.')
   for session in [d for d in calendar if p.get('last_processed_session',str(p['entry_at'])[:10])<d<=day]:
    if session not in byday:
     p['signal_data_pending']=session;issue(state,'data',p,f'Missing completed stock candle {session}; repair it in Admin Data Archive. No later candle substitutes for it.',now);break
@@ -81,6 +81,11 @@ def daily(state,inputs,now,c,*,holidays=(),calendar_ok=True,scanner=SCANNER):
    p['rollover_due']=True;p['rollover_contract']=deepcopy(successors[0]) if successors else None
  for setup in state['setups'].values():
   if setup['status'] in {'Armed','Waiting data'} and setup.get('version')!=version:setup.update(status='Superseded',reason='Unentered setup superseded by live-price execution; no historical fill')
+ if scanner==SCANNER and c.same_day_reclaim:
+  from .reclaim import prepare
+  prepare(state,inputs,now,c,gate,holidays=holidays)
+  state.update(updated_at=now.isoformat(),data_through=day,last_error=None)
+  return state
  for symbol,snapshot in sorted(snapshots.items()):
   row=evaluate(scanner,symbol,snapshot,day,inputs.get('ratings',{}).get(symbol),gate,c,holidays,session_dates=calendar)
   row.update(version=version,signal_market_gate=deepcopy(gate),market_sma_tail=[r['close'] for r in index[-max(0,c.market_sma-1):]])
@@ -109,8 +114,8 @@ def open_live(state,setup,contract,price,now,c,evidence,*,root=None,rolled_from=
   'futures_contract':contract['contract'],'contract':deepcopy(contract),'futures_instrument_key':contract['instrument_key'],'futures_expiry':contract['expiry'],
   'lot_size':contract['lot_size'],'quantity':contract['lot_size'],'lots':1,'stop_price':stop,'initial_stop':stop,'highest_close':price,'atr':None,
   'last_processed_session':str(now.date()),'holding_sessions':0,'ema_below_closes':0,'parameters':setup['parameters'],'settings_version':setup['settings_version'],
-  'signal_at_entry':deepcopy(setup),'entry_quote':deepcopy(evidence),'entry_price_basis':evidence.get('basis','live_ask'),'execution_basis':'live_quote_paper',
-  'version':BASE_VERSION if scanner=='tightBaseBreakout' else LIVE_VERSION,'mode':'paper_only','rolled_from':rolled_from,'price_stale':False,'price_at':now.isoformat()}
+  'entry_mode':setup.get('entry_mode'),'signal_at_entry':deepcopy(setup),'entry_quote':deepcopy(evidence),'entry_price_basis':evidence.get('basis','live_ask'),'execution_basis':'live_quote_paper',
+  'version':setup.get('version') or (BASE_VERSION if scanner=='tightBaseBreakout' else LIVE_VERSION),'mode':'paper_only','rolled_from':rolled_from,'price_stale':False,'price_at':now.isoformat()}
  mark(p,price);state['open_positions'].append(p);state['events'].append({'id':ident(p['trade_id'],'opened'),'type':'opened','trade_id':p['trade_id'],'time':p['entry_at']})
  return p
 
@@ -122,10 +127,13 @@ def close_live(state,p,price,now,reason,evidence):
 
 def live(state,quotes,now,c,*,holidays=(),calendar_ok=True):
  state=initialized(state,c);state.update(checked_at=now.isoformat(),live_checked_at=now.isoformat())
+ from .reclaim import window, refresh
+ if c.same_day_reclaim and state.get('scanner_id',SCANNER)==SCANNER and calendar_ok and session_open(now,holidays):
+  refresh(state,quotes,now,c,holidays=holidays)
  for setup in state['setups'].values():
-  if setup['status']=='Armed' and now>=entry_due(setup['scheduled_entry_date']):
-   setup.update(status='Expired',reason='Final-minute entry missed; no later or historical fill');resolved(state,setup)
-   issue(state,'missed_entry',setup,setup['reason'],now)
+  if setup['status'] in {'Armed','Watching reclaim'} and now>=window(setup)[1]:
+   setup.update(status='Expired',reason='Entry window missed; no later or historical fill');resolved(state,setup)
+   if setup.get('entry_mode')!='same_day_ema_reclaim' or setup.get('armed_at'):issue(state,'missed_entry',setup,setup['reason'],now)
  if not calendar_ok:
   state['last_error']='Verified exchange calendar unavailable; no automatic fills'
   for row in state['open_positions']:
@@ -167,8 +175,8 @@ def live(state,quotes,now,c,*,holidays=(),calendar_ok=True):
    new.update(stop_price=round(max(target['tick_size'],math.floor((p['stop_price']+ask-sale)/target['tick_size'])*target['tick_size']),8),holding_sessions=p.get('holding_sessions',0),ema_below_closes=p.get('ema_below_closes',0))
  pending=sorted((s for s in state['setups'].values() if s['status']=='Armed'),key=lambda s:(s['scheduled_entry_date'],-s['rs_rating'],s['symbol']))
  for setup in pending:
-  due=entry_due(setup['scheduled_entry_date']);frozen=Settings(**setup['parameters'])
-  if not due-timedelta(seconds=frozen.entry_window_seconds)<=now<due:continue
+  start,due=window(setup);frozen=Settings(**setup['parameters'])
+  if not start<=now<due:continue
   if not c.enabled or c.kill_switch:setup.update(status='Rejected',reason='New entries disabled');resolved(state,setup);continue
   if any(p['symbol']==setup['symbol'] for p in state['open_positions']):setup.update(status='Rejected',reason='A position is already open');continue
   if len(state['open_positions'])>=c.max_positions:setup.update(status='Rejected',reason='Maximum positions open; entry consumed');resolved(state,setup);continue
@@ -186,7 +194,7 @@ def live(state,quotes,now,c,*,holidays=(),calendar_ok=True):
   if error:issue(state,'entry',setup,error,now);continue
   value=state['equity']+sum(p.get('net_pnl',0) for p in state['open_positions']);used=sum(p['entry_price']*p['quantity']*p['parameters']['estimated_margin_pct']/100 for p in state['open_positions'])
   if used+ask*contract['lot_size']*frozen.estimated_margin_pct/100>max(0,value)*frozen.margin_budget_pct/100:setup.update(status='Rejected',reason='One lot exceeds estimated margin');resolved(state,setup);continue
-  open_live(state,setup,contract,ask,now,c,{'basis':'live_ask',**deepcopy(q)});setup.update(status='Entered',reason='One lot filled at observed final-minute ask');resolved(state,setup)
+  open_live(state,setup,contract,ask,now,c,{'basis':'live_ask',**deepcopy(q)});setup.update(status='Entered',reason='One lot filled at observed same-day reclaim ask' if setup.get('entry_mode')=='same_day_ema_reclaim' else 'One lot filled at observed final-minute ask');resolved(state,setup)
  state['updated_at']=now.isoformat();return state
 
 
@@ -211,8 +219,10 @@ def manual_fill(state,action_id,price,note,now,c,actor,request_id,*,index_price=
   'quoted_at':now.isoformat(),'basis':'manual_current_price','manual':True,'actor':actor,'note':note.strip(),'attested_at':now.isoformat(),'depth_basis':'user-attested one lot'}
  if action['kind']=='entry':
   if type(index_price) not in (int,float) or not math.isfinite(index_price) or index_price<=0:raise ValueError('Also enter the current Nifty 500 price for the provisional entry gate')
-  due=entry_due(record['scheduled_entry_date'])
-  if not due-timedelta(seconds=Settings(**record['parameters']).entry_window_seconds)<=now<due:raise ValueError('The original final-minute entry window is closed; no late entry is permitted')
+  from .reclaim import window
+  start,due=window(record)
+  if not start<=now<due:raise ValueError('The original entry window is closed; no late entry is permitted')
+  if record.get('entry_mode')=='same_day_ema_reclaim':raise ValueError('Same-day reclaim entries require a fresh cash quote and automatic validation; manual price alone cannot confirm the reclaim')
   quotes={contract['instrument_key']:evidence,INDEX:{'instrument_key':INDEX,'quoted_at':now.isoformat(),'ltp':index_price,'basis':'manual_current_price','actor':actor}}
   result=live(state,quotes,now,c,holidays=holidays,calendar_ok=calendar_ok)
   filled=next((p for p in result['open_positions'] if p['setup_id']==record['setup_id']),None)

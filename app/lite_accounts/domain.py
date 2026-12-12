@@ -95,6 +95,10 @@ def fresh_signal(row, enabled_at, now, max_age):
     enabled = stamp(enabled_at)
     if not at or not enabled or at <= enabled or not 0 <= (now - at).total_seconds() <= max_age:
         return False
+    if row.get("entry_mode") == "same_day_ema_reclaim":
+        local = now.astimezone(IST)
+        if not 915 <= local.hour * 60 + local.minute < 930 or local.date() != at.astimezone(IST).date():
+            return False
     if any(word in str(row.get("price_basis") or "").lower() for word in ("user-entered", "manual")):
         return False
     basis = str(row.get("execution_basis") or row.get("execution_evidence") or "").lower()

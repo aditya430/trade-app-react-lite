@@ -74,8 +74,8 @@ def persist(scanner,transform):
         for p in after.get('closed_trades',[]):
             if p.get('signal_at_entry'):p['signal_at_entry']={k:v for k,v in p['signal_at_entry'].items() if k!='source_candles'}
         cutoff=(now.date()-timedelta(days=60)).isoformat()
-        after['setups']={sid:({k:v for k,v in value.items() if k!='source_candles'} if value['status'] not in {'Armed','Waiting data'} else value)
-            for sid,value in after.get('setups',{}).items() if value['signal_date']>=cutoff or value['status'] in {'Armed','Waiting data'}}
+        after['setups']={sid:({k:v for k,v in value.items() if k!='source_candles'} if value['status'] not in {'Armed','Waiting data','Watching reclaim'} else value)
+            for sid,value in after.get('setups',{}).items() if value['signal_date']>=cutoff or value['status'] in {'Armed','Waiting data','Watching reclaim'}}
         if record:record.payload=after
         else:db.add(AppRuntimeState(key=key,payload=after))
     return after
@@ -96,7 +96,7 @@ def read_payload(scanner):
     latest=state.get('data_through')
     watch={r['symbol']:thin(r) for r in state.get('evaluations',{}).values() if r['signal_date']==latest}
     for r in decisions:
-        if r['signal_date']==latest or r['status']=='Armed':watch[r['symbol']]=r
+        if r['signal_date']==latest or r['status']=='Armed' or r.get('entry_mode')=='same_day_ema_reclaim' and r.get('selection_session')==latest:watch[r['symbol']]=r
     opened=[thin(p) for p in state.get('open_positions',[])];closed=sorted((thin(p) for p in state.get('closed_trades',[])),key=lambda r:r['exit_at'],reverse=True)
     return {'scanner_id':scanner,'title':BOOKS[scanner][0],'version':VERSION,'mode':'paper_only',
         'status':'unavailable' if state.get('last_error') else 'partial' if state.get('data_errors') else 'ok' if latest else 'not_started',
@@ -230,9 +230,11 @@ def run_live_cycle(now=None,scanner='leaderPullback21'):
     supplied_now=now;now=now or datetime.now(IST)
     ensure_pullback_settings();c=settings(scanner);state=read_state(scanner)
     from .engine import entry_due
-    # Poll quickly from two minutes before the 15:15 entry deadline.
-    due_today=entry_due(now.date());near_entry=due_today-timedelta(minutes=2)<=now<due_today+timedelta(minutes=1)
-    overdue=any(s['status']=='Armed' and now>=entry_due(s['scheduled_entry_date']) for s in state.get('setups',{}).values())
+    from .engine import close_at
+    from .reclaim import window
+    due_today=entry_due(now.date());end_today=close_at(now.date()) if scanner=='leaderPullback21' and c.same_day_reclaim else due_today
+    near_entry=due_today-timedelta(minutes=1 if c.same_day_reclaim else 2)<=now<end_today+timedelta(minutes=1)
+    overdue=any(s['status'] in {'Armed','Watching reclaim'} and now>=window(s)[1] for s in state.get('setups',{}).values())
     if not state.get('open_positions') and not near_entry and not overdue:return False
     try:quotes,holidays,ok=live_inputs(state,now,scanner=scanner)
     except Exception:
