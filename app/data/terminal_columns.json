@@ -42,13 +42,27 @@
       "numeric": true,
       "percent": true,
       "help": "High \u00f7 low \u2212 1 over the last 50 completed cash sessions."
+    },
+    "tier": {
+      "key": "tier",
+      "label": "Tier",
+      "help": "Saved Weekly Cash / Weekly Leadership ranking: Leadership = score \u2265 0.15 and weekly rank \u2264 20; Trend = score \u2265 0.15 outside the top 20; Noise = score < 0.15. Other strategy scores are not substituted."
+    },
+    "score": {
+      "key": "score",
+      "label": "Score",
+      "numeric": true,
+      "decimals": 4,
+      "help": "Original weekly annualized momentum score, shared by Weekly Cash and Weekly Leadership; not an RS rating or a percentage. Unavailable without a permitted saved weekly ranking."
     }
   },
   "scanners": {
     "momentumLeaders": {
-      "description": "Top 25 from the merged momentum pool, with return, participation and range metrics.",
+      "description": "Top 25 from the merged momentum pool, with the saved weekly ranking\u2019s Tier and Score, return, participation and range metrics. Membership and RS ordering are unchanged.",
       "columns": [
         "rs_rating",
+        "tier",
+        "score",
         "price",
         "change_pct",
         "momentum_3m_pct",

@@ -6,6 +6,8 @@ import math
 from .engine import (IST,LIVE_VERSION,RECLAIM_VERSION,Settings,bars,close_at,entry_due,costs,emas,evaluate,ident,
                      mark,market_gate,next_session,previous_session,valid_contract,validate,atr)
 
+from .candle_stop import VERSION as CANDLE_VERSION, active as cash_stop, completed_closes, fields as cash_stop_fields, valid as valid_cash_stop
+
 SCANNER='leaderPullback21';BASE_VERSION='tight-base-live-v1';INDEX='NSE_INDEX|Nifty 500'
 
 def initialized(state,c):
@@ -41,7 +43,7 @@ def quote_price(q,key,now,c,*,buy=False,quantity=0,index=False):
 
 
 def daily(state,inputs,now,c,*,holidays=(),calendar_ok=True,scanner=SCANNER):
- version=RECLAIM_VERSION if scanner==SCANNER and c.same_day_reclaim else LIVE_VERSION if scanner==SCANNER else BASE_VERSION
+ version=CANDLE_VERSION if scanner==SCANNER and c.same_day_reclaim else LIVE_VERSION if scanner==SCANNER else BASE_VERSION
  validate(c);state=initialized(state,c);state.update(checked_at=now.isoformat(),version=version,scanner_id=scanner)
  if not calendar_ok:state['last_error']='Verified exchange calendar unavailable; no automatic fills';return state
  day=inputs.get('session')
@@ -51,7 +53,12 @@ def daily(state,inputs,now,c,*,holidays=(),calendar_ok=True,scanner=SCANNER):
  snapshots=inputs.get('stocks',{})
  for p in state['open_positions']:
   frozen=Settings(**p['parameters']);cash=bars(snapshots.get(p['symbol'],{}).get('daily',[]),day);byday={r['time']:i for i,r in enumerate(cash)}
-  if p.get('version') not in {LIVE_VERSION,RECLAIM_VERSION,BASE_VERSION}:p.setdefault('accounting_note','Legacy modeled entry; verify it in Admin Accounting Review. All subsequent fills require live quotes.')
+  if p.get('version') not in {LIVE_VERSION,RECLAIM_VERSION,CANDLE_VERSION,BASE_VERSION}:p.setdefault('accounting_note','Legacy modeled entry; verify it in Admin Accounting Review. All subsequent fills require live quotes.')
+  if cash_stop(p):
+   problem=completed_closes(p,cash,day,now,holidays)
+   if problem:
+    p['signal_data_pending']=problem;issue(state,'data',p,problem,now);continue
+   p['signal_data_pending']=None;resolved(state,p,'data')
   for session in [d for d in calendar if p.get('last_processed_session',str(p['entry_at'])[:10])<d<=day]:
    if session not in byday:
     p['signal_data_pending']=session;issue(state,'data',p,f'Missing completed stock candle {session}; repair it in Admin Data Archive. No later candle substitutes for it.',now);break
@@ -80,7 +87,7 @@ def daily(state,inputs,now,c,*,holidays=(),calendar_ok=True,scanner=SCANNER):
   if day>=previous_session(p['futures_expiry'],holidays) and not p.get('pending_exit'):
    p['rollover_due']=True;p['rollover_contract']=deepcopy(successors[0]) if successors else None
  for setup in state['setups'].values():
-  if setup['status'] in {'Armed','Waiting data'} and setup.get('version')!=version:setup.update(status='Superseded',reason='Unentered setup superseded by live-price execution; no historical fill')
+  if setup['status'] in {'Armed','Waiting data','Watching reclaim'} and setup.get('version')!=version:setup.update(status='Superseded',reason='Unentered setup superseded by live-price execution; no historical fill')
  if scanner==SCANNER and c.same_day_reclaim:
   from .reclaim import prepare
   prepare(state,inputs,now,c,gate,holidays=holidays)
@@ -107,8 +114,12 @@ def daily(state,inputs,now,c,*,holidays=(),calendar_ok=True,scanner=SCANNER):
 
 def open_live(state,setup,contract,price,now,c,evidence,*,root=None,rolled_from=None):
  frozen=Settings(**setup['parameters']);tick=contract['tick_size'];scanner=setup.get('scanner_id',SCANNER)
- raw=price-frozen.chandelier_atr*setup['entry_atr'] if scanner=='tightBaseBreakout' else price*(1-frozen.hard_stop_pct/100)
- stop=round(math.floor(raw/tick+1e-9)*tick,8)
+ closing=cash_stop(setup)
+ if setup.get('version')==CANDLE_VERSION and not valid_cash_stop(setup):raise ValueError('Verified qualifying cash candle low required')
+ if closing:stop=None
+ else:
+  raw=price-frozen.chandelier_atr*setup['entry_atr'] if scanner=='tightBaseBreakout' else price*(1-frozen.hard_stop_pct/100)
+  stop=round(math.floor(raw/tick+1e-9)*tick,8)
  p={'trade_id':ident(setup['setup_id'],contract['instrument_key']),'setup_id':setup['setup_id'],'scanner_id':scanner,'symbol':setup['symbol'],'sector':setup.get('sector'),
   'side':'LONG','direction':1,'status':'open','entry_at':now.isoformat(),'entry_observed_at':now.isoformat(),'entry_price':price,'root_entry_date':root or str(now.date()),
   'futures_contract':contract['contract'],'contract':deepcopy(contract),'futures_instrument_key':contract['instrument_key'],'futures_expiry':contract['expiry'],
@@ -116,6 +127,7 @@ def open_live(state,setup,contract,price,now,c,evidence,*,root=None,rolled_from=
   'last_processed_session':str(now.date()),'holding_sessions':0,'ema_below_closes':0,'parameters':setup['parameters'],'settings_version':setup['settings_version'],
   'entry_mode':setup.get('entry_mode'),'signal_at_entry':deepcopy(setup),'entry_quote':deepcopy(evidence),'entry_price_basis':evidence.get('basis','live_ask'),'execution_basis':'live_quote_paper',
   'version':setup.get('version') or (BASE_VERSION if scanner=='tightBaseBreakout' else LIVE_VERSION),'mode':'paper_only','rolled_from':rolled_from,'price_stale':False,'price_at':now.isoformat()}
+ if closing:p.update(cash_stop_fields(setup,now))
  mark(p,price);state['open_positions'].append(p);state['events'].append({'id':ident(p['trade_id'],'opened'),'type':'opened','trade_id':p['trade_id'],'time':p['entry_at']})
  return p
 
@@ -128,6 +140,9 @@ def close_live(state,p,price,now,reason,evidence):
 def live(state,quotes,now,c,*,holidays=(),calendar_ok=True):
  state=initialized(state,c);state.update(checked_at=now.isoformat(),live_checked_at=now.isoformat())
  from .reclaim import window, refresh
+ for setup in state['setups'].values():
+  if c.same_day_reclaim and setup.get('scanner_id')==SCANNER and setup.get('entry_mode')=='same_day_ema_reclaim' and setup.get('version')!=CANDLE_VERSION and setup['status'] in {'Armed','Waiting data','Watching reclaim'}:
+   setup.update(status='Superseded',reason='Unentered setup superseded by the candle-low closing rule');resolved(state,setup)
  if c.same_day_reclaim and state.get('scanner_id',SCANNER)==SCANNER and calendar_ok and session_open(now,holidays):
   refresh(state,quotes,now,c,holidays=holidays)
  for setup in state['setups'].values():
@@ -153,7 +168,7 @@ def live(state,quotes,now,c,*,holidays=(),calendar_ok=True):
   if error:
    p['price_stale']=True;issue(state,'exit' if p.get('pending_exit') else 'quote',p,error,now);continue
   mark(p,bid);p.update(price_stale=False,price_at=q['quoted_at'],last_quote=deepcopy(q));resolved(state,p,'quote')
-  if bid<=p['stop_price']:p.setdefault('pending_exit',{'reason':'protective_stop','created_at':now.isoformat()})
+  if not cash_stop(p) and p.get('stop_price') is not None and bid<=p['stop_price']:p.setdefault('pending_exit',{'reason':'protective_stop','created_at':now.isoformat()})
   if c.kill_switch:p.setdefault('pending_exit',{'reason':'admin_kill_switch','created_at':now.isoformat()})
   if p.get('pending_exit'):
    price,error=quote_price(q,p['futures_instrument_key'],now,c,quantity=p['quantity'])
@@ -172,7 +187,10 @@ def live(state,quotes,now,c,*,holidays=(),calendar_ok=True):
    state['setups'][setup['setup_id']]=setup
    close_live(state,p,sale,now,'rollover',{'basis':'live_bid',**deepcopy(q)})
    new=open_live(state,setup,target,ask,now,c,{'basis':'live_ask',**deepcopy(newq)},root=p['root_entry_date'],rolled_from=p['trade_id'])
-   new.update(stop_price=round(max(target['tick_size'],math.floor((p['stop_price']+ask-sale)/target['tick_size'])*target['tick_size']),8),holding_sessions=p.get('holding_sessions',0),ema_below_closes=p.get('ema_below_closes',0))
+   new.update(holding_sessions=p.get('holding_sessions',0),ema_below_closes=p.get('ema_below_closes',0))
+   if cash_stop(p):
+    new.update(cash_stop_fields(p,now),last_candle_stop_session=p['last_candle_stop_session'])
+   else:new['stop_price']=round(max(target['tick_size'],math.floor((p['stop_price']+ask-sale)/target['tick_size'])*target['tick_size']),8)
  pending=sorted((s for s in state['setups'].values() if s['status']=='Armed'),key=lambda s:(s['scheduled_entry_date'],-s['rs_rating'],s['symbol']))
  for setup in pending:
   start,due=window(setup);frozen=Settings(**setup['parameters'])
@@ -190,6 +208,7 @@ def live(state,quotes,now,c,*,holidays=(),calendar_ok=True):
    provisional=(sum(tail)+iv)/length
   setup['entry_market_gate']={'label':f"{'EMA' if frozen.market_ema else 'SMA'}{length}",'provisional':True,'index_price':iv,'average':provisional,'quote':deepcopy(iq),'passed':iv>provisional,'checked_at':now.isoformat()}
   if iv<=provisional:setup.update(status='Rejected',reason='Final-minute live Nifty 500 market gate failed; entry consumed');resolved(state,setup);continue
+  if setup.get('version')==CANDLE_VERSION and not valid_cash_stop(setup):issue(state,'entry',setup,'Qualifying cash candle low unavailable; no entry or percentage-stop fallback',now);continue
   contract=setup['entry_contract'];q=quotes.get(contract['instrument_key'],{});ask,error=quote_price(q,contract['instrument_key'],now,c,buy=True,quantity=contract['lot_size'])
   if error:issue(state,'entry',setup,error,now);continue
   value=state['equity']+sum(p.get('net_pnl',0) for p in state['open_positions']);used=sum(p['entry_price']*p['quantity']*p['parameters']['estimated_margin_pct']/100 for p in state['open_positions'])
@@ -232,7 +251,7 @@ def manual_fill(state,action_id,price,note,now,c,actor,request_id,*,index_price=
   mark(record,price);record.update(price_at=now.isoformat(),price_stale=False,last_quote=evidence)
   reason=(record.get('pending_exit') or {}).get('reason')
   if action['kind']=='exit' and not reason:raise ValueError('There is no confirmed pending exit to fill')
-  if price<=record['stop_price']:reason=reason or 'protective_stop'
+  if not cash_stop(record) and record.get('stop_price') is not None and price<=record['stop_price']:reason=reason or 'protective_stop'
   if reason:close_live(state,record,price,now,reason,evidence)
   resolved(state,record,'quote')
  state['manual_actions'][action_id]['status']='resolved'

@@ -8,9 +8,9 @@ test('every visible scanner has its own stable ordered columns and shared RS',()
  for(const id of ids){
   assert.equal(keys(id)[0],'rs_rating');
   assert.deepEqual(keys(id),keys(id,[{watchlist:{unrelated:'ignored',base_high:20,Status:'Different page'}}]));
-  assert(!keys(id).some(key=>/rank|score|watchlists/.test(key)&&!(id==='vcp'&&key==='watchlist:VCP score')));
+  assert(!keys(id).some(key=>/rank|score|watchlists/.test(key)&&!(id==='vcp'&&key==='watchlist:VCP score')&&!(id==='momentumLeaders'&&key==='score')));
  }
- assert.deepEqual(keys('momentumLeaders'),['rs_rating','price','change_pct','momentum_3m_pct','volume_10d_vs_avg_pct','range_10w_pct']);
+ assert.deepEqual(keys('momentumLeaders'),['rs_rating','tier','score','price','change_pct','momentum_3m_pct','volume_10d_vs_avg_pct','range_10w_pct']);
 });
 test('VCP preserves its own analytical watchlist, with no generic momentum columns',()=>{
  const columns=terminalColumns({source:{group:'cash',id:'vcp'},rows:[]});

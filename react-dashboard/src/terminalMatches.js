@@ -12,9 +12,9 @@ export function combinedTerminalRows(cards=[],page={}){
  const ordered=page.symbols||[...stocks.keys()];
  return ordered.map(symbol=>stocks.get(symbol)).filter(Boolean).map(stock=>{
   stock.matches.sort((a,b)=>String(b.source_at||'').localeCompare(String(a.source_at||''))||a.source.id.localeCompare(b.source.id));
-  const primary=stock.matches[0];
+  const primary=stock.matches[0],weekly=stock.matches.find(match=>match.source.id==='momentumLeaders')?.row;
   const states=[...new Map(stock.matches.map(match=>{const state=terminalMatchState(match);return [state.label,{state,source:match.source}];})).values()];
-  return {...primary.row,...stock,source:primary.source,primary,states,setups:terminalSetups(stock.matches)};
+  return {...primary.row,...stock,tier:weekly?.tier??null,score:weekly?.score??null,score_as_of:weekly?.score_as_of??null,score_source:weekly?.score_source??null,source:primary.source,primary,states,setups:terminalSetups(stock.matches)};
  });
 }
 export function terminalSetups(matches){
@@ -49,6 +49,8 @@ export function combinedResearchSelection(rows,index){
 }
 export const TERMINAL_MATCH_COLUMNS=[
  {key:'rs_rating',label:'RS',numeric:true,decimals:0},
+ {key:'tier',label:'Tier',help:'Momentum Leaders · saved weekly ranking tier; unavailable for stocks outside that scanner'},
+ {key:'score',label:'Score',numeric:true,decimals:4,help:'Momentum Leaders · original weekly annualized momentum score, not a percentage'},
  {key:'price',label:'Cash price',numeric:true},
  {key:'change_pct',label:'Day %',numeric:true,percent:true,signed:true},
  {key:'rsi14',label:'RSI (14)',numeric:true,decimals:1,help:'Wilder RSI 14 · completed daily cash candles'},

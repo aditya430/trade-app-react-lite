@@ -99,3 +99,14 @@ def test_same_day_reclaim_demo_admission_ends_at_1530_even_for_fresh_signal():
     enabled=(t-timedelta(minutes=2)).isoformat()
     assert fresh_signal(row,enabled,t+timedelta(seconds=5),90)
     assert not fresh_signal(row,enabled,t.replace(minute=30,second=0),90)
+
+
+def test_cash_candle_sl_is_display_metadata_not_an_intraday_futures_stop():
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    from app.lite_accounts.domain import mark_and_reason
+    now=datetime(2026,12,14,10,tzinfo=ZoneInfo('Asia/Kolkata'))
+    p={'symbol':'TEST','scanner_id':'leaderPullback21','option':False,'future':True,'direction':1,'instrument_key':'NSE_FO|TEST','source':{},'sizing':{'cost_per_roundtrip':0,'lots':1},'entry_quantity':50,'exit_quantity':0,'entry_value':10000,'exit_value':0,'cash_stop_price':97,'stop_rule':'cash_candle_low_close_v1','lot_size':50}
+    q={'instrument_key':'NSE_FO|TEST','bid':90,'ask':90.1,'quoted_at':now.isoformat()}
+    assert mark_and_reason(p,q,None,now) is None
+    assert mark_and_reason(p,q,{'exit_reason':'bounce_candle_low_close'},now)=='SOURCE_bounce_candle_low_close'

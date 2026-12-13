@@ -185,3 +185,18 @@ def test_admin_routes_and_no_secret_response(client):
     assert client.get("/api/admin/market-data").status_code == 200
     result = client.patch("/api/admin/lite-telegram", json={"bot_token": "private-bot"})
     assert result.status_code == 200 and "private-bot" not in result.text
+
+
+def test_lite_demo_alert_preserves_cash_closing_stop_basis_and_candle_date():
+    a,p,i=failed_alert()
+    with SessionLocal.begin() as db:
+        saved=db.get(Position,p.id)
+        payload=deepcopy(saved.payload)
+        payload['source']={**payload.get('source',{}),'stop_rule':'cash_candle_low_close_v1','cash_stop_price':97.25,'stop_anchor':{'date':'2026-12-11'}}
+        saved.payload=payload
+        tg.enqueue(db,db.get(Intent,i.id),saved,'unknown')
+    with SessionLocal() as db:
+        messages=[r.payload['text'] for r in db.scalars(select(Outbox))]
+    message=next(text for text in messages if 'Closing SL (cash)' in text)
+    assert 'Trade App Lite' in message
+    assert 'Closing SL (cash): ₹97.25 · candle 2026-12-11 · confirmed daily close only' in message

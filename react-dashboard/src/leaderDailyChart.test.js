@@ -17,3 +17,20 @@ test('Home charts use the exact trade segment after a rollover',async()=>{
  const row={_scannerId:'tightBaseBreakout',symbol:'TEST',setup_id:'root-setup',trade_id:'successor-segment'};
  assert.equal(homeTradeSelection(row).setup_id,'successor-segment');assert.equal(row.setup_id,'root-setup');
 });
+
+test('cash closing SL is labelled in cash charts and never plotted on the futures axis',()=>{
+ const trade={entry_at:'2026-11-19T15:20:00+05:30',entry_price:205,stop_price:null,stop_rule:'cash_candle_low_close_v1',cash_stop_price:97,stop_anchor:{date:'2026-11-18'},signal_at_entry:setup};
+ const cash=leaderDailyOverlay(rows,trade,'cash'),future=leaderDailyOverlay(rows,trade,'futures');
+ assert.equal(cash.levels.find(r=>r.label==='Closing SL — cash').value,97);
+ assert.deepEqual(future.levels.map(r=>r.value),[205]);
+});
+test('inspectors distinguish new cash closing stops from legacy futures stops',async()=>{
+ const {leaderDailySelection}=await import('./leaderDailyStop.js');
+ const {presentedTrade}=await import('./tradePresentation.js');
+ const trade={symbol:'TEST',trade_id:'test',stop_rule:'cash_candle_low_close_v1',cash_stop_price:97,stop_anchor:{date:'2026-11-18'},stop_price:null};
+ const selected=leaderDailySelection(trade);
+ assert.equal(selected.stopPrice,undefined);assert.equal(selected._viewStop,97);assert.equal(selected._viewStopLabel,'Closing SL — cash');
+ assert.equal(presentedTrade(trade,'leaderPullback21')._viewStop,97);
+ assert.equal(leaderDailySelection({stop_price:190}).stopPrice,190);
+ assert.equal(trade.stop_price,null);
+});

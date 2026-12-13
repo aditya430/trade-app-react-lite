@@ -127,7 +127,7 @@ def read_payload(scanner):
         'live_checked_at':state.get('live_checked_at'),
         'research':research_summary() if scanner=='leaderPullback21' else None,
         'health':{'error':state.get('last_error'),'data_errors':state.get('data_errors',[]),'preparation':state.get('preparation',{}),'symbols_checked':checked_count},
-        'message':('EMA50 gate · two stock closes below EMA21 · 6% stop. Fresh live ask/bid fills only; final-minute entry uses a provisional live market gate. Missing fills require attention.' if scanner=='leaderPullback21' else 'Completed daily signals; fresh final-minute ask entry in the next session, provisional live SMA50 market gate, and live bid exits. Daily candles set ATR/chandelier levels; they never fill trades. No broker or demo orders.')}
+        'message':('EMA50 gate · two stock closes below EMA21 · new entries: frozen candle-low closing SL (cash). Existing trades retain their recorded stops. Confirmed closing exits fill at the next fresh executable futures bid.' if scanner=='leaderPullback21' else 'Completed daily signals; fresh final-minute ask entry in the next session, provisional live SMA50 market gate, and live bid exits. Daily candles set ATR/chandelier levels; they never fill trades. No broker or demo orders.')}
 
 
 def detail(scanner,key):
@@ -179,10 +179,11 @@ def run_cycle(now=None):
     except Exception as exc:
         LOG.exception('Leader daily input cycle unavailable')
         from app.services.daily_trend.data import input_error
+        reason=input_error(exc)
         for scanner in BOOKS:
             def fail(state):
                 for p in state.get('open_positions',[]):p['price_stale']=True
-                state.update(checked_at=now.isoformat(),last_error=input_error(exc));return state
+                state.update(checked_at=now.isoformat(),last_error=reason);return state
             persist(scanner,fail)
     finally:
         try:

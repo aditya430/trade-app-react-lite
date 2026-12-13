@@ -227,6 +227,10 @@ def enqueue(db, intent, position, status):
         if price and not failure
         else f"Attempted limit: ₹{intent.payload['price']:,.2f} (not a fill)\n"
     )
+    source=payload.get("source",{})
+    if source.get("stop_rule")=="cash_candle_low_close_v1":
+        level=source.get("cash_stop_price")
+        if type(level) in (int,float):message+=f"Closing SL (cash): ₹{level:,.2f} · candle {(source.get('stop_anchor') or {}).get('date')} · confirmed daily close only\n"
     message += f"Recorded (IST): {accounts.now().astimezone(ZoneInfo('Asia/Kolkata')).strftime('%d %b %Y %H:%M:%S')}\n"
     message += f"{safe(intent.payload.get('error'))}\n{retry}\nReply “Manually entered” or “Manually exited” to this alert after taking the exact trade. Retries pause; only a verified Demo receipt updates the book."
     db.add(

@@ -1,3 +1,4 @@
+import {leaderDailyStop,CASH_CANDLE_STOP} from './leaderDailyStop.js';
 import {STRATEGY_BY_ID} from './strategyCatalog.js';
 import {monthlyMomentumHome} from './homeMonthlyMomentum.js';
 const first=(row,keys)=>{for(const key of keys)if(row[key]!=null&&row[key]!=='')return row[key];return null;};
@@ -6,6 +7,7 @@ export function presentedTrade(row,scanner){
  if(!row)return row;
  scanner=row._scannerId||scanner;
  const meta=STRATEGY_BY_ID[scanner];if(!meta?.positions)return row;
+ if(row.stop_rule===CASH_CANDLE_STOP){const stop=leaderDailyStop(row);row={...row,_viewStop:stop.value??NaN,_viewStopLabel:stop.label,_viewStopNote:stop.note};}
  const kind=meta.execution_instrument;
  const legacyFuture=['index003','futuresIndexPnf','fnoLeadership','ibrScanner','breakoutScanner'].includes(scanner);
  let entry,mark;

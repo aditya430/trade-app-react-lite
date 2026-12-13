@@ -28,7 +28,8 @@ def momentum_page(db,members,query,offset,limit,ratings,symbols,minimum_rs=0,rs_
                 upper(btrim(COALESCE(e.value->>'symbol',e.value->>'Symbol'))) AS symbol,
                 {saved_rating()} AS saved_rating,
                 COALESCE((SELECT jsonb_object_agg(f.key,f.value) FROM jsonb_each(e.value) f
-                    WHERE f.key=ANY(:fields)),'{{}}'::jsonb) AS value
+                    WHERE f.key=ANY(:fields) OR (m.strategy_id IN ('cash','fnoLeadership')
+                        AND f.key=ANY(:weekly_fields))),'{{}}'::jsonb) AS value
             FROM source_lists s JOIN members m ON m.strategy_id=s.strategy_id
             CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(s.items)='array'
                 THEN s.items ELSE '[]'::jsonb END) WITH ORDINALITY AS e(value,n)
@@ -55,10 +56,28 @@ def momentum_page(db,members,query,offset,limit,ratings,symbols,minimum_rs=0,rs_
         ) SELECT count(*) AS total,COALESCE(jsonb_agg(jsonb_build_object('symbol',symbol,'origins',origins)
             ORDER BY pos) FILTER(WHERE pos>:offset AND (:limit<0 OR pos<=:offset+:limit)),'[]'::jsonb) AS rows FROM ordered
     """),{'members':json.dumps([{'strategy_id':identity,'priority':i} for i,identity in enumerate(members)]),
-        'fields':public_fields(),'query':query,'offset':offset,'limit':limit,'ratings':json.dumps(ratings),
+        'fields':public_fields(),'weekly_fields':['rank','score','tier'],'query':query,'offset':offset,'limit':limit,'ratings':json.dumps(ratings),
         'minimum_rs':minimum_rs,'rs_above':-1 if rs_above is None else rs_above,'symbols':list(symbols),
         'ids':list(members),'cash_keys':ranking_parameters(members)}).one()
     return value.total,value.rows
+
+
+def weekly_ranking(origins):
+    """One comparable saved weekly score; never mix other strategies' scales."""
+    from .screener_terminal import number
+    from .pnf_breakout_leadership_shortlist import LEADERSHIP_RANK_CUTOFF,NOISE_SCORE_CUTOFF
+    ranked=[]
+    for origin in origins:
+        identity=origin['source_id']
+        if identity not in ('cash','fnoLeadership'):continue
+        value=origin['value'];score=number(value.get('score'))
+        if score is None:continue
+        rank=number(value.get('rank'))
+        tier=('Leadership' if rank is not None and 0<rank<=LEADERSHIP_RANK_CUTOFF else 'Trend') if score>=NOISE_SCORE_CUTOFF else 'Noise'
+        ranked.append((origin.get('source_at') or '',identity=='cash',score,tier,identity))
+    selected=max(ranked,key=lambda row:row[:2]) if ranked else None
+    return {'tier':selected[3] if selected else None,'score':selected[2] if selected else None,
+        'score_as_of':selected[0] if selected else None,'score_source':selected[4] if selected else None}
 
 
 def merged_stock(raw,ratings,as_of):
@@ -84,6 +103,7 @@ def merged_stock(raw,ratings,as_of):
     return terminal.enrich_rating({'id':hashlib.sha256(('momentumLeaders:'+symbol).encode()).hexdigest()[:24],
         'source_id':'momentumLeaders','symbol':symbol,'price':known[1] if known else None,
         'change_pct':known[2] if known else None,'price_as_of':known[3] if known else None,'rs_rating':fallback_rating,
+        **weekly_ranking(raw['origins']),
         'origins':origins,'source_count':len(origins),'watchlists':' · '.join(o['name'] for o in origins)},ratings,as_of)
 
 

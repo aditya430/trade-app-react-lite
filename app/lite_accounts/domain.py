@@ -174,6 +174,8 @@ def plan(scanner, row, setting):
         raise ValueError("Exact option contract and lot size are required")
     if option and str(row.get("entry_type") or "LONG").upper() in ("SHORT", "SELL"):
         raise ValueError("Short options are unavailable in this release")
+    if future and row.get("stop_rule")=="cash_candle_low_close_v1":
+        p.update(stop_rule=row["stop_rule"],stop_basis="cash_daily_close",cash_stop_price=row.get("cash_stop_price"),stop_anchor=deepcopy(row.get("stop_anchor")))
     # Weekly Momentum and Pullback store their actual futures fill in
     # entry_price; Monthly Momentum publishes futures_entry_price separately.
     p["reference_price"] = positive(

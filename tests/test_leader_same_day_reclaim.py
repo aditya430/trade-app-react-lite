@@ -69,7 +69,8 @@ def test_same_day_touch_enters_without_prior_high_close_or_candle_colour(colour)
     assert p['entry_mode'] == MODE and p['signal_at_entry']['signal_date'] == ENTRY
     assert p['signal_at_entry']['signal_provisional'] and p['signal_at_entry']['same_day_touch']
     assert p['signal_at_entry']['cash_signal_quote'] == qs[CASH]
-    assert p['initial_stop'] == 188.05 and p['parameters']['ema_exit_closes'] == 2
+    assert p['initial_stop'] is None and p['stop_price'] is None
+    assert p['cash_stop_price'] == qs[CASH]['session_ohlc']['low'] and p['parameters']['ema_exit_closes'] == 2
     assert p['signal_at_entry']['source_candles'][-1]['time'] == DAY
     assert len(p['signal_at_entry']['source_candles']) <= CONFIG.touch_sessions
 
@@ -133,6 +134,7 @@ def test_new_entries_are_idempotent_and_same_day_reentry_is_consumed():
     state = live.live(state, quotes(state,at('15:16:00')),at('15:16:00'),CONFIG)
     assert len(state['open_positions'])==1 and len(state['events'])==count
     assert state['open_positions'][0]['parameters']==before['parameters']
+    state['open_positions'][0]['pending_exit']={'reason':'bounce_candle_low_close'}
     qs=quotes(state,at('15:17:00'));qs[CONTRACT['instrument_key']].update(bid=180,ask=180.1,ltp=180)
     state=live.live(state,qs,at('15:17:00'),CONFIG)
     state=live.live(state,quotes(state,at('15:18:00')),at('15:18:00'),CONFIG)
@@ -196,7 +198,8 @@ def test_restart_and_concurrent_ticks_persist_one_fill_with_frozen_exits(monkeyp
         p=restored['open_positions'][0]
         assert p['signal_at_entry']['cash_signal_quote']['instrument_key']==CASH
         assert len(p['signal_at_entry']['source_candles'])<=CONFIG.touch_sessions
-        assert p['parameters']['hard_stop_pct']==6 and p['parameters']['ema_exit_closes']==2
+        assert p['stop_rule']=='cash_candle_low_close_v1' and p['stop_price'] is None
+        assert p['parameters']['ema_exit_closes']==2
         with SessionLocal() as db:
             assert len(list(db.scalars(select(LeaderDailyTrade).where(LeaderDailyTrade.symbol==symbol))))==1
             assert len(list(db.scalars(select(TradeEvent).where(TradeEvent.symbol==symbol))))==1

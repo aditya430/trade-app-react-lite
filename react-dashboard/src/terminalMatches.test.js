@@ -52,3 +52,11 @@ test('cash candle datasets are shared across pattern tabs while contract identit
  assert.notEqual(terminalCandleCacheKey({...base,exactKey:'NSE_EQ|CORRECTED'}),flag);
  assert.notEqual(terminalCandleCacheKey({...base,instrument:'futures',identity:'TEST:DEC'}),terminalCandleCacheKey({...base,instrument:'futures',identity:'TEST:JAN'}));
 });
+
+test('weekly Tier and Score survive a newer pattern and never fall back to another model',()=>{
+ const momentum=card('momentumLeaders',['TEST']);momentum.rows[0]={...momentum.rows[0],tier:'Noise',score:0,score_as_of:'2026-12-11',score_source:'cash'};
+ const newer=card('vcp',['TEST','OTHER'],'2026-12-12');newer.rows[0].score=999;
+ const rows=combinedTerminalRows([momentum,newer],{symbols:['TEST','OTHER']});
+ assert.equal(rows[0].primary.source.id,'vcp');assert.equal(rows[0].tier,'Noise');assert.equal(rows[0].score,0);assert.equal(rows[0].score_as_of,'2026-12-11');
+ assert.equal(rows[1].tier,null);assert.equal(rows[1].score,null);
+});
