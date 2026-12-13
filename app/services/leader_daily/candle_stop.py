@@ -64,6 +64,8 @@ def fields(setup, now, holidays=()):
 
 def completed_closes(position, cash, day, now, holidays=()):
     """Process every required close, including entry day, without inventing fills."""
+    from . import trailing_stop
+    if trailing_stop.active(position):return trailing_stop.completed_closes(position,cash,day,now,holidays)
     if not valid(position):
         return 'Frozen qualifying cash candle low unavailable; no substitute stop can be reconstructed'
     entry_day = position.get('root_entry_date') or str(position['entry_at'])[:10]

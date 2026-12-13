@@ -110,3 +110,14 @@ def test_cash_candle_sl_is_display_metadata_not_an_intraday_futures_stop():
     q={'instrument_key':'NSE_FO|TEST','bid':90,'ask':90.1,'quoted_at':now.isoformat()}
     assert mark_and_reason(p,q,None,now) is None
     assert mark_and_reason(p,q,{'exit_reason':'bounce_candle_low_close'},now)=='SOURCE_bounce_candle_low_close'
+
+
+def test_atr_trailing_exit_follows_the_verified_source_not_intraday_cash_levels():
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    from app.lite_accounts.domain import mark_and_reason
+    now=datetime(2026,12,14,10,tzinfo=ZoneInfo('Asia/Kolkata'))
+    p={'symbol':'TEST','scanner_id':'leaderPullback21','option':False,'future':True,'direction':1,'instrument_key':'NSE_FO|TEST','source':{'trailing_rule':'cash_atr_2r_close_v1'},'sizing':{'cost_per_roundtrip':0,'lots':1},'entry_quantity':50,'exit_quantity':0,'entry_value':10000,'exit_value':0,'cash_stop_price':95,'cash_trailing_stop_price':111,'stop_rule':'cash_candle_low_close_v1','lot_size':50}
+    q={'instrument_key':'NSE_FO|TEST','bid':90,'ask':90.1,'quoted_at':now.isoformat()}
+    assert mark_and_reason(p,q,None,now) is None
+    assert mark_and_reason(p,q,{'exit_reason':'atr_trailing_close'},now)=='SOURCE_atr_trailing_close'

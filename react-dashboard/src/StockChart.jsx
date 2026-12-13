@@ -1,4 +1,4 @@
-import {CASH_CANDLE_STOP} from './leaderDailyStop.js';
+import {CASH_CANDLE_STOP,leaderDailyStop} from './leaderDailyStop.js';
 import {ema as studyEma,rsi as studyRsi,atr as studyAtr,dmi as studyDmi,macd as studyMacd,rvol as studyRvol} from './chartStudies.js';
 import {sma as studySma,sessionVwap as studyVwap,supertrend as studySupertrend} from './displayStudies.js';
 import {createSeriesReconciler} from './persistentCharts.js';
@@ -474,7 +474,7 @@ function CandlestickChart({api, apiFetch, selected: selectedRow, isLive, scanner
     </div>
     {futureCash&&cashRepair?.message&&<p className="priceNote" role="status">{cashRepair.message}{!cashRepair.pending&&['failed','partial','no_history','waiting_login'].includes(cashRepair.state)&&<button onClick={()=>recoverCash.current?.()}>Retry cash history</button>}</p>}
     {(chartError || data?.warning) && <p className="priceNote warn" role="status">{rows.length?'Saved candles · update unavailable.':'Chart unavailable.'} <button className="miniAction" onClick={() => reloadChart.current?.()}>Retry chart</button></p>}
-    {selected.stop_rule===CASH_CANDLE_STOP&&selected.cash_stop_price!=null&&<div className="chartLegend"><span className="negative" title="Completed daily cash close only; this is not a futures-price stop">Closing SL (cash) <b>{fmt(Number(selected.cash_stop_price))}</b> · candle {selected.stop_anchor?.date||'unavailable'}</span></div>}
+    {selectedRow?.stop_rule===CASH_CANDLE_STOP&&leaderDailyStop(selectedRow).value!=null&&<div className="chartLegend"><span className="negative" title={leaderDailyStop(selectedRow).note}>{leaderDailyStop(selectedRow).active?'Trailing closing SL (cash)':'Closing SL (cash)'} <b>{fmt(leaderDailyStop(selectedRow).value)}</b> · {leaderDailyStop(selectedRow).active?'level as of':'candle'} {leaderDailyStop(selectedRow).date||'unavailable'}{leaderDailyStop(selectedRow).trailing&&!leaderDailyStop(selectedRow).active?(selectedRow.trailing_unavailable_reason?' · ATR trail unavailable':selectedRow.trailing_data_pending?' · ATR data pending':' · ATR trail waiting for +2R'):''}</span></div>}
     <div className="chartCanvas integratedChart" style={{height:fullscreen ? "calc(100vh - 250px)" : `${(isDivergence ? 540 : 360) + paneCount * (isDivergence ? 240 : 150)}px`}} ref={box}>
       {loading && <div className="chartOverlay">Loading {tf}…</div>}
       {!loading && data && !rows.length && <div className="chartOverlay">{data.reason || `No ${tf} data available for ${selected.symbol}.`}</div>}

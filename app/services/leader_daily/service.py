@@ -127,7 +127,7 @@ def read_payload(scanner):
         'live_checked_at':state.get('live_checked_at'),
         'research':research_summary() if scanner=='leaderPullback21' else None,
         'health':{'error':state.get('last_error'),'data_errors':state.get('data_errors',[]),'preparation':state.get('preparation',{}),'symbols_checked':checked_count},
-        'message':('EMA50 gate · two stock closes below EMA21 · new entries: frozen candle-low closing SL (cash). Existing trades retain their recorded stops. Confirmed closing exits fill at the next fresh executable futures bid.' if scanner=='leaderPullback21' else 'Completed daily signals; fresh final-minute ask entry in the next session, provisional live SMA50 market gate, and live bid exits. Daily candles set ATR/chandelier levels; they never fill trades. No broker or demo orders.')}
+        'message':('EMA50 gate · two stock closes below EMA21 · new entries: candle-low closing SL, then +2R full-position cash ATR14 trail at 2.5×, never lowered. Existing trades retain their recorded stops. Confirmed closing exits fill at the next fresh executable futures bid.' if scanner=='leaderPullback21' else 'Completed daily signals; fresh final-minute ask entry in the next session, provisional live SMA50 market gate, and live bid exits. Daily candles set ATR/chandelier levels; they never fill trades. No broker or demo orders.')}
 
 
 def detail(scanner,key):

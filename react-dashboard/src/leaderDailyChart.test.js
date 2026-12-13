@@ -34,3 +34,17 @@ test('inspectors distinguish new cash closing stops from legacy futures stops',a
  assert.equal(leaderDailySelection({stop_price:190}).stopPrice,190);
  assert.equal(trade.stop_price,null);
 });
+
+test('active cash ATR trail replaces the displayed level without changing the frozen anchor or futures axis',async()=>{
+ const {leaderDailyStop,leaderDailySelection}=await import('./leaderDailyStop.js');
+ const trade={symbol:'TEST',entry_price:205,stop_price:null,stop_rule:'cash_candle_low_close_v1',cash_stop_price:95,
+  trailing_rule:'cash_atr_2r_close_v1',cash_entry_reference:100,initial_risk_cash:5,trail_activation_r:2,
+  trail_atr_period:14,trail_atr_multiple:2.5,cash_trailing_stop_price:111,trailing_state:{active:true},
+  trailing_stop_session:'2026-11-19',stop_anchor:{date:'2026-11-18'},signal_at_entry:setup};
+ assert.equal(leaderDailyStop(trade).value,111);assert.equal(leaderDailyStop(trade).activation,110);
+ assert.equal(leaderDailySelection(trade)._viewStopLabel,'Trailing closing SL — cash');
+ assert.equal(leaderDailyOverlay(rows,trade,'cash').levels.find(level=>level.label==='Trailing closing SL — cash').value,111);
+ assert(!leaderDailyOverlay(rows,trade,'futures').levels.some(level=>level.value===111));
+ assert.equal(leaderDailyStop({...trade,cash_trailing_stop_price:null}).value,null);
+ assert.equal(trade.cash_stop_price,95);
+});

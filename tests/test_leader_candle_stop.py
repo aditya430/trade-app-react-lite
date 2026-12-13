@@ -4,7 +4,8 @@ from dataclasses import replace
 import pytest
 
 from app.services.leader_daily import engine as e, live_engine as live
-from app.services.leader_daily.candle_stop import RULE, VERSION
+from app.services.leader_daily.candle_stop import RULE
+from app.services.leader_daily.trailing_stop import VERSION
 from tests.test_leader_same_day_reclaim import CONFIG, CONTRACT, CASH, DAY, ENTRY, at, fixture, prepared, quote, quotes
 
 

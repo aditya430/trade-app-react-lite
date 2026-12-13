@@ -105,3 +105,20 @@ def test_versions_permissions_and_research_are_preserved():
         before=deepcopy(db.get(StrategyReadModel,'cash').open_rows)
     card(sizes={'momentumLeaders':'all'})
     with SessionLocal() as db:assert db.get(StrategyReadModel,'cash').open_rows==before
+
+
+@pytest.mark.parametrize('selection,count,canonical',[
+    ('leadership,trend',30,'leadership,trend'),('trend,leadership,trend',30,'leadership,trend'),
+    ('noise,unranked',4,'noise,unranked'),('leadership,noise',21,'leadership,noise'),
+    ('unranked,trend,leadership,noise',34,'all')])
+def test_multiple_tiers_use_union_before_paging_and_canonical_cache_identity(selection,count,canonical):
+    value=terminal.board(USER,'cash',source='momentumLeaders',momentum_tier=selection,sizes={'momentumLeaders':'all'})
+    assert value['cards'][0]['total']==len(value['cards'][0]['rows'])==count
+    assert value['cards'][0]['filters']['tier']==canonical
+    assert terminal.board(USER,'cash',source='momentumLeaders',momentum_tier=canonical,sizes={'momentumLeaders':'all'},version=value['version'])['status']=='unchanged'
+    assert card(momentum_tier='leadership,trend',rs_above=85)['total']==0
+
+
+@pytest.mark.parametrize('selection',['all,trend','trend,','bad,leadership',True,[], 'x'*81])
+def test_invalid_tier_combinations_are_rejected(selection):
+    with pytest.raises(ValueError):card(momentum_tier=selection)

@@ -64,6 +64,8 @@ def results(request: Request, source: str, version: str = '', offset: int = 0, l
 @router.get('/api/screeners/terminal/board')
 def board(request: Request, group: str, version: str = '', query: str = '', offsets: str = '{}', limit: int = 20, source: str | None = None, sizes: str = '{}', universe: str = 'nifty500',rs_above: int | None = None,refresh: bool = False,market: str = 'all',combined: bool=False,match_offset: int=0,match_limit: int=20,detail_symbols: str | None=None,momentum_tier: str='all'):
     try:
+        from app.services.terminal_boards import normalize_tiers
+        momentum_tier=normalize_tiers(momentum_tier)
         pages = json.loads(offsets)
         page_sizes = json.loads(sizes)
         if detail_symbols is not None and len(detail_symbols)>5000:raise ValueError("Too many detail symbols")

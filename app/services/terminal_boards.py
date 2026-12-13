@@ -17,7 +17,20 @@ def public_fields(*,vcp=False):
     return [key for key in CARD_SOURCE_FIELDS if (vcp and key=='VCP score') or 'rank' not in key.lower() and 'score' not in key.lower()]
 
 
+TIERS=('leadership','trend','noise','unranked')
+
+
+def normalize_tiers(value):
+    if not isinstance(value,str) or len(value)>80:raise ValueError('Invalid Momentum Leaders tiers')
+    value=value.strip().lower()
+    if value in ('','all'):return 'all'
+    selected=set(part.strip() for part in value.split(','))
+    if not selected or not selected<=set(TIERS):raise ValueError('Choose Leadership, Trend, Noise or Unranked tiers')
+    return 'all' if len(selected)==len(TIERS) else ','.join(tier for tier in TIERS if tier in selected)
+
+
 def momentum_page(db,members,query,offset,limit,ratings,symbols,minimum_rs=0,rs_above=None,*,tier='all',members_only=False,row_symbols=None,include_members=False):
+    tier=normalize_tiers(tier)
     # Qualify the whole saved universe in SQL, then return only a compact page.
     # RS-only stocks need no strategy row, candle scan or provider request.
     from .pnf_breakout_leadership_shortlist import LEADERSHIP_RANK_CUTOFF,NOISE_SCORE_CUTOFF
@@ -66,7 +79,7 @@ def momentum_page(db,members,query,offset,limit,ratings,symbols,minimum_rs=0,rs_
         ), ordered AS (
             SELECT *,row_number() OVER (ORDER BY rating DESC NULLS LAST,source_count DESC NULLS LAST,priority,symbol) AS pos
             FROM rated WHERE (tier IN ('Leadership','Trend') OR rating>85)
-                AND (:tier='all' OR lower(COALESCE(tier,'unranked'))=:tier)
+                AND (:all_tiers OR lower(COALESCE(tier,'unranked'))=ANY(:tiers))
                 AND (:minimum_rs=0 OR rating>=:minimum_rs) AND (:rs_above<0 OR rating>:rs_above)
         ) SELECT count(*) AS total,COALESCE(array_agg(symbol ORDER BY pos),ARRAY[]::text[]) AS members,
             COALESCE(jsonb_agg(jsonb_build_object('symbol',symbol,'origins',CASE WHEN :members_only THEN '[]'::jsonb ELSE origins END)
@@ -75,7 +88,7 @@ def momentum_page(db,members,query,offset,limit,ratings,symbols,minimum_rs=0,rs_
     """),{'members':json.dumps([{'strategy_id':identity,'priority':i} for i,identity in enumerate(members)]),
         'fields':public_fields(),'weekly_fields':['rank','score'],'query':query,'offset':offset,'limit':limit,'ratings':json.dumps(ratings),
         'minimum_rs':minimum_rs,'rs_above':-1 if rs_above is None else rs_above,'symbols':list(symbols),
-        'ids':list(members),'cash_keys':ranking_parameters(members),'tier':tier,'members_only':members_only,
+        'ids':list(members),'cash_keys':ranking_parameters(members),'all_tiers':tier=='all','tiers':list(TIERS) if tier=='all' else tier.split(','),'members_only':members_only,
         'all_rows':row_symbols is None,'row_symbols':row_symbols or [],'rank_cutoff':LEADERSHIP_RANK_CUTOFF,'score_cutoff':NOISE_SCORE_CUTOFF}).one()
     return (value.total,value.rows,value.members) if include_members else (value.total,value.rows)
 
@@ -131,6 +144,7 @@ def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,min
     from . import terminal_refresh
     definitions=[row for row in allowed(user) if source is None or row['id']==source]
     if group!='cash' or (source or detail_symbols is not None) and not definitions:raise PermissionError('Terminal analysis source is not enabled for this login')
+    momentum_tier=normalize_tiers(momentum_tier)
     offsets={} if offsets is None else offsets;sizes={} if sizes is None else sizes
     keys={row['id'] for row in definitions}
     if (not isinstance(offsets,dict) or not isinstance(sizes,dict) or type(limit) is not int or not 1<=limit<=200
@@ -139,7 +153,6 @@ def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,min
         or any(key not in keys or type(value) is not int or not 0<=value<=100000 for key,value in offsets.items())
         or any(key not in keys or not (value=='all' or type(value) is int and value in (20,25,50,100)) for key,value in sizes.items())
         or any(key!='momentumLeaders' and value=='all' and offsets.get(key,0)!=0 for key,value in sizes.items())
-        or momentum_tier not in ('all','leadership','trend','noise','unranked')
         or type(combined) is not bool or type(match_offset) is not int or not 0<=match_offset<=100000
         or type(match_limit) is not int or match_limit not in (20,50,100)
         or detail_symbols is not None and (not isinstance(detail_symbols,list) or len(detail_symbols)>100

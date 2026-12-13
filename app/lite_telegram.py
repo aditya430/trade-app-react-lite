@@ -231,6 +231,8 @@ def enqueue(db, intent, position, status):
     if source.get("stop_rule")=="cash_candle_low_close_v1":
         level=source.get("cash_stop_price")
         if type(level) in (int,float):message+=f"Closing SL (cash): ₹{level:,.2f} · candle {(source.get('stop_anchor') or {}).get('date')} · confirmed daily close only\n"
+    if source.get('trailing_rule')=='cash_atr_2r_close_v1':
+        message+='Initial cash anchor above; +2R activation, 2.5 × daily ATR14 closing trail; follows verified source exits.\n'
     message += f"Recorded (IST): {accounts.now().astimezone(ZoneInfo('Asia/Kolkata')).strftime('%d %b %Y %H:%M:%S')}\n"
     message += f"{safe(intent.payload.get('error'))}\n{retry}\nReply “Manually entered” or “Manually exited” to this alert after taking the exact trade. Retries pause; only a verified Demo receipt updates the book."
     db.add(

@@ -6,7 +6,8 @@ provisional; no intraday observation is persisted as a completed daily candle.
 from copy import deepcopy
 from datetime import timedelta
 
-from .candle_stop import RULE, VERSION, anchor
+from .candle_stop import RULE, anchor
+from .trailing_stop import VERSION,seed
 from .engine import (Settings, bars, close_at, emas, entry_due,
                      evaluate, ident, next_session, previous_session, valid_contract)
 
@@ -55,7 +56,7 @@ def prepare(state, inputs, now, config, gate, *, holidays=()):
                    ema21_previous=line[-1], previous_cash_close=history[-1]['close'],
                    recent_touch_dates=touches, signal_market_gate=deepcopy(gate),
                    market_sma_tail=[r['close'] for r in inputs.get('index', [])[-max(0, config.market_sma - 1):]],
-                   stop_rule=RULE, entry_contract=deepcopy(contract), status='Watching reclaim',
+                   stop_rule=RULE, trailing_seed=seed(history), entry_contract=deepcopy(contract), status='Watching reclaim',
                    reason='Waiting for a fresh cash price above daily EMA21 during 15:15–15:30 IST; no confirmation candle')
         if not config.enabled or config.kill_switch:
             row.update(status='Rejected', reason='New paper entries disabled')

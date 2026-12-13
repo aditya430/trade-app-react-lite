@@ -5,7 +5,7 @@ export function tradeSide(value){
 }
 export function tradeExitReason(value){
  const reason=String(value??'').trim(),key=reason.toLowerCase().replaceAll(' ','_');
- return ({stop:'Stopped',premium_stop:'Stopped',premium_target:'Target',stopped:'Stopped',sl:'Stopped',stop_loss:'Stopped',stop_hit:'Stopped',sl_hit:'Stopped',t1:'Target',t1_hit:'Target',target:'Target',target_1:'Target',target_hit:'Target',replaced:'Closed Manually',manual_exit:'Closed Manually'})[key]||reason.replaceAll('_',' ')||'—';
+ return ({atr_trailing_close:'ATR trailing closing stop (cash)',bounce_candle_low_close:'Cash candle-low closing SL',stop:'Stopped',premium_stop:'Stopped',premium_target:'Target',stopped:'Stopped',sl:'Stopped',stop_loss:'Stopped',stop_hit:'Stopped',sl_hit:'Stopped',t1:'Target',t1_hit:'Target',target:'Target',target_1:'Target',target_hit:'Target',replaced:'Closed Manually',manual_exit:'Closed Manually'})[key]||reason.replaceAll('_',' ')||'—';
 }
 export const POSITION_DETAIL_COLUMNS=['Gross ₹','Gross P&L ₹','Gross P&L (₹)','Cost ₹','Costs ₹','Costs (₹)','Quote time','Held sessions','Monitoring','Execution','Checks'];
 export function positionColumnOrder(labels){
