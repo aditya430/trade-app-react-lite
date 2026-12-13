@@ -26,5 +26,5 @@ export function watchlistChanges(storage,user,context,card){
 
 export function withWatchlistChanges(api,data,context){
  if(!data?.cards)return data;
- return {...data,cards:data.cards.map(card=>({...card,changes:watchlistChanges(localStorage,api.analysisScope,context,card)}))};
+ return {...data,cards:data.cards.map(card=>({...card,changes:watchlistChanges(localStorage,api.analysisScope,card.source.id==='momentumLeaders'?[...context,card.filters?.tier||'all',card.filters?.rules_version||'legacy']:context,card)}))};
 }

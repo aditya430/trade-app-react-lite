@@ -60,3 +60,10 @@ test('weekly Tier and Score survive a newer pattern and never fall back to anoth
  assert.equal(rows[0].primary.source.id,'vcp');assert.equal(rows[0].tier,'Noise');assert.equal(rows[0].score,0);assert.equal(rows[0].score_as_of,'2026-12-11');
  assert.equal(rows[1].tier,null);assert.equal(rows[1].score,null);
 });
+
+test('Momentum Leaders tier requests preserve stock/RS filters and pagination without a membership cap',()=>{
+ const params=new URL(terminalBoardPath({focused:'momentumLeaders',momentumTier:'trend',market:'cash',rsAbove:85,offsets:{momentumLeaders:100},pageSizes:{momentumLeaders:50}}),'http://test').searchParams;
+ assert.equal(params.get('momentum_tier'),'trend');assert.equal(params.get('rs_above'),'85');assert.equal(params.get('market'),'cash');
+ assert.deepEqual(JSON.parse(params.get('offsets')),{momentumLeaders:100});assert.deepEqual(JSON.parse(params.get('sizes')),{momentumLeaders:50});
+ assert.equal(new URL(terminalBoardPath(),'http://test').searchParams.has('momentum_tier'),false);
+});

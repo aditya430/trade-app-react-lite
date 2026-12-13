@@ -62,7 +62,7 @@ def results(request: Request, source: str, version: str = '', offset: int = 0, l
 
 
 @router.get('/api/screeners/terminal/board')
-def board(request: Request, group: str, version: str = '', query: str = '', offsets: str = '{}', limit: int = 20, source: str | None = None, sizes: str = '{}', universe: str = 'nifty500',rs_above: int | None = None,refresh: bool = False,market: str = 'all',combined: bool=False,match_offset: int=0,match_limit: int=20,detail_symbols: str | None=None):
+def board(request: Request, group: str, version: str = '', query: str = '', offsets: str = '{}', limit: int = 20, source: str | None = None, sizes: str = '{}', universe: str = 'nifty500',rs_above: int | None = None,refresh: bool = False,market: str = 'all',combined: bool=False,match_offset: int=0,match_limit: int=20,detail_symbols: str | None=None,momentum_tier: str='all'):
     try:
         pages = json.loads(offsets)
         page_sizes = json.loads(sizes)
@@ -74,7 +74,7 @@ def board(request: Request, group: str, version: str = '', query: str = '', offs
     # read cache. Only identical permitted analytical projections can share it.
     user=request.state.user
     allowed=service.allowed_sources(user)
-    options=dict(query=query,offsets=pages,limit=limit,source=source,sizes=page_sizes,universe=universe,rs_above=rs_above,market=market,combined=combined,match_offset=match_offset,match_limit=match_limit,detail_symbols=selected)
+    options=dict(query=query,offsets=pages,limit=limit,source=source,sizes=page_sizes,universe=universe,rs_above=rs_above,market=market,combined=combined,match_offset=match_offset,match_limit=match_limit,detail_symbols=selected,momentum_tier=momentum_tier)
     if version and not refresh:
         # The stored-source token check can return before reading or enriching
         # any watchlist rows. Keep that cheap path for minute-by-minute checks.

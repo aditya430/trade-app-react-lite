@@ -1,7 +1,7 @@
 """Page prepared memberships before loading stock details. No candles or providers."""
 
 
-def select_page(definitions, memberships, momentum_rows, saved, ratings, offset, limit, excluded=()):
+def select_page(definitions, memberships, momentum_rows, saved, ratings, offset, limit, excluded=(), momentum_at=None):
     stamps = {}
     for source in definitions:
         if source["id"] in excluded:
@@ -13,6 +13,7 @@ def select_page(definitions, memberships, momentum_rows, saved, ratings, offset,
             if source["id"] == "momentumLeaders"
             else memberships.get(source["id"], ())
         )
+        if source['id']=='momentumLeaders' and momentum_at is not None:at=max(at,str(momentum_at))
         for symbol in symbols:
             stamps[symbol] = max(stamps.get(symbol, ""), at)
     # This is explicitly "latest saved", not an inferred breakout/crossing time.

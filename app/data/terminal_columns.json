@@ -58,7 +58,7 @@
   },
   "scanners": {
     "momentumLeaders": {
-      "description": "Top 25 from the merged momentum pool, with the saved weekly ranking\u2019s Tier and Score, return, participation and range metrics. Membership and RS ordering are unchanged.",
+      "description": "All permitted saved weekly Leadership and Trend stocks, plus any other stock in the selected index with RS > 85. Weekly Tier and Score remain comparable; other strategy scores are not substituted.",
       "columns": [
         "rs_rating",
         "tier",
@@ -68,7 +68,8 @@
         "momentum_3m_pct",
         "volume_10d_vs_avg_pct",
         "range_10w_pct"
-      ]
+      ],
+      "note": "Leadership or Trend, plus RS > 85 outside those tiers \u00b7 no top-25 cap \u00b7 choose a tier, stock type or RS filter \u00b7 all qualifying stocks are available through pagination. No weekly ranking is invented for unranked stocks."
     },
     "leaderPullback21": {
       "description": "Saved completed daily cash signals passing the existing Leader Pullback to 21 EMA checks: history, signal-session RS and market gate, trend, proximity to the closing high, rising averages, recent EMA touch and bullish reclaim. Uses the strategy\u2019s saved parameters and existing stock universe; no new evaluation or paper trade is launched.",

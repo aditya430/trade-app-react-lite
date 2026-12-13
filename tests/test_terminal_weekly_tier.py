@@ -38,7 +38,7 @@ def test_page_projects_full_weekly_ranking_without_books_or_extra_queries(monkey
                 watchlist_rows=[{'symbol':'TIERTEST','score':777,'rank':1,'rs_rating':90}]))
         db.add(AppRuntimeState(key=key,payload={'generated_reports':{'2026-12-11':{'date':'2026-12-11','stocks':[
             {'symbol':'TIERTEST','score':0.2,'rank':23,'rs_rating':90,'entry_price':999999},
-            {'symbol':'TIEROTHER','score':0,'rank':99,'rs_rating':80}]}}}))
+            {'symbol':'TIEROTHER','score':0,'rank':99,'rs_rating':86}]}}}))
     sql=[]
     def capture(conn,cursor,statement,params,context,many):sql.append(statement)
     try:

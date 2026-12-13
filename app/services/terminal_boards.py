@@ -17,16 +17,18 @@ def public_fields(*,vcp=False):
     return [key for key in CARD_SOURCE_FIELDS if (vcp and key=='VCP score') or 'rank' not in key.lower() and 'score' not in key.lower()]
 
 
-def momentum_page(db,members,query,offset,limit,ratings,symbols,minimum_rs=0,rs_above=None):
-    # One row per symbol per permitted source; only the selected stock page and
-    # its compact provenance cross the database boundary, not seven ledgers.
+def momentum_page(db,members,query,offset,limit,ratings,symbols,minimum_rs=0,rs_above=None,*,tier='all',members_only=False,row_symbols=None,include_members=False):
+    # Qualify the whole saved universe in SQL, then return only a compact page.
+    # RS-only stocks need no strategy row, candle scan or provider request.
+    from .pnf_breakout_leadership_shortlist import LEADERSHIP_RANK_CUTOFF,NOISE_SCORE_CUTOFF
+    numeric=lambda key:f"CASE WHEN e.value->>'{key}' ~ '^[+-]?([0-9]{{1,32}}(\\.[0-9]{{0,32}})?|\\.[0-9]{{1,32}})([eE][+-]?[0-9]{{1,2}})?$' THEN (e.value->>'{key}')::double precision END"
     value=db.execute(text(f"""
         WITH {SOURCE_LISTS}, members AS (
             SELECT * FROM jsonb_to_recordset(CAST(:members AS jsonb)) AS m(strategy_id text,priority int)
         ), candidates AS (
             SELECT m.strategy_id,m.priority,e.n,s.source_at,s.updated_at,
                 upper(btrim(COALESCE(e.value->>'symbol',e.value->>'Symbol'))) AS symbol,
-                {saved_rating()} AS saved_rating,
+                {saved_rating()} AS saved_rating,{numeric('score')} AS weekly_score,{numeric('rank')} AS weekly_rank,
                 COALESCE((SELECT jsonb_object_agg(f.key,f.value) FROM jsonb_each(e.value) f
                     WHERE f.key=ANY(:fields) OR (m.strategy_id IN ('cash','fnoLeadership')
                         AND f.key=ANY(:weekly_fields))),'{{}}'::jsonb) AS value
@@ -40,26 +42,42 @@ def momentum_page(db,members,query,offset,limit,ratings,symbols,minimum_rs=0,rs_
               AND strpos(upper(COALESCE(e.value->>'symbol',e.value->>'Symbol')),upper(:query))>0
         ), deduplicated AS (
             SELECT DISTINCT ON (symbol,strategy_id) * FROM candidates ORDER BY symbol,strategy_id,n
+        ), weekly AS (
+            SELECT DISTINCT ON (symbol) symbol,CASE WHEN weekly_score>=:score_cutoff
+                THEN CASE WHEN weekly_rank>0 AND weekly_rank<=:rank_cutoff THEN 'Leadership' ELSE 'Trend' END
+                ELSE 'Noise' END AS tier
+            FROM deduplicated WHERE strategy_id IN ('cash','fnoLeadership') AND weekly_score IS NOT NULL
+            ORDER BY symbol,source_at DESC NULLS LAST,(strategy_id='cash') DESC
         ), stocks AS (
             SELECT symbol,count(*) AS source_count,min(priority) AS priority,
                 (array_agg(saved_rating ORDER BY source_at DESC NULLS LAST,priority,n)
                     FILTER (WHERE saved_rating BETWEEN 1 AND 99))[1] AS fallback_rating,
                 jsonb_agg(jsonb_build_object('source_id',strategy_id,'source_at',source_at,
-                    'value',value) ORDER BY priority,n) AS origins
+                    'value',value) ORDER BY priority,n) FILTER (WHERE NOT :members_only) AS origins
             FROM deduplicated GROUP BY symbol
+        ), scope AS (
+            SELECT unnest(CAST(:symbols AS text[])) AS symbol
         ), rated AS (
-            SELECT *,COALESCE(CASE WHEN jsonb_typeof(CAST(:ratings AS jsonb)->symbol)='number'
-                THEN (CAST(:ratings AS jsonb)->>symbol)::double precision END,fallback_rating) AS rating FROM stocks
+            SELECT u.symbol,w.tier,s.source_count,s.priority,COALESCE(s.origins,'[]'::jsonb) AS origins,
+                COALESCE(CASE WHEN jsonb_typeof(CAST(:ratings AS jsonb)->u.symbol)='number'
+                    THEN (CAST(:ratings AS jsonb)->>u.symbol)::double precision END,s.fallback_rating) AS rating
+            FROM scope u LEFT JOIN stocks s ON s.symbol=u.symbol LEFT JOIN weekly w ON w.symbol=u.symbol
+            WHERE strpos(u.symbol,upper(:query))>0
         ), ordered AS (
-            SELECT *,row_number() OVER (ORDER BY rating DESC NULLS LAST,source_count DESC,priority,symbol) AS pos
-            FROM rated WHERE (:minimum_rs=0 OR rating>=:minimum_rs) AND (:rs_above<0 OR rating>:rs_above)
-        ) SELECT count(*) AS total,COALESCE(jsonb_agg(jsonb_build_object('symbol',symbol,'origins',origins)
-            ORDER BY pos) FILTER(WHERE pos>:offset AND (:limit<0 OR pos<=:offset+:limit)),'[]'::jsonb) AS rows FROM ordered
+            SELECT *,row_number() OVER (ORDER BY rating DESC NULLS LAST,source_count DESC NULLS LAST,priority,symbol) AS pos
+            FROM rated WHERE (tier IN ('Leadership','Trend') OR rating>85)
+                AND (:tier='all' OR lower(COALESCE(tier,'unranked'))=:tier)
+                AND (:minimum_rs=0 OR rating>=:minimum_rs) AND (:rs_above<0 OR rating>:rs_above)
+        ) SELECT count(*) AS total,COALESCE(array_agg(symbol ORDER BY pos),ARRAY[]::text[]) AS members,
+            COALESCE(jsonb_agg(jsonb_build_object('symbol',symbol,'origins',CASE WHEN :members_only THEN '[]'::jsonb ELSE origins END)
+                ORDER BY pos) FILTER(WHERE pos>:offset AND (:limit<0 OR pos<=:offset+:limit)
+                    AND (:all_rows OR symbol=ANY(:row_symbols))),'[]'::jsonb) AS rows FROM ordered
     """),{'members':json.dumps([{'strategy_id':identity,'priority':i} for i,identity in enumerate(members)]),
-        'fields':public_fields(),'weekly_fields':['rank','score','tier'],'query':query,'offset':offset,'limit':limit,'ratings':json.dumps(ratings),
+        'fields':public_fields(),'weekly_fields':['rank','score'],'query':query,'offset':offset,'limit':limit,'ratings':json.dumps(ratings),
         'minimum_rs':minimum_rs,'rs_above':-1 if rs_above is None else rs_above,'symbols':list(symbols),
-        'ids':list(members),'cash_keys':ranking_parameters(members)}).one()
-    return value.total,value.rows
+        'ids':list(members),'cash_keys':ranking_parameters(members),'tier':tier,'members_only':members_only,
+        'all_rows':row_symbols is None,'row_symbols':row_symbols or [],'rank_cutoff':LEADERSHIP_RANK_CUTOFF,'score_cutoff':NOISE_SCORE_CUTOFF}).one()
+    return (value.total,value.rows,value.members) if include_members else (value.total,value.rows)
 
 
 def weekly_ranking(origins):
@@ -107,7 +125,7 @@ def merged_stock(raw,ratings,as_of):
         'origins':origins,'source_count':len(origins),'watchlists':' · '.join(o['name'] for o in origins)},ratings,as_of)
 
 
-def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,minimum_rs=0,compact=True,sizes=None,universe='nifty500',rs_above=None,market='all',combined=False,match_offset=0,match_limit=20,detail_symbols=None):
+def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,minimum_rs=0,compact=True,sizes=None,universe='nifty500',rs_above=None,market='all',combined=False,match_offset=0,match_limit=20,detail_symbols=None,momentum_tier='all'):
     from . import screener_terminal as terminal
     from . import high_breakouts as highs
     from . import terminal_refresh
@@ -121,13 +139,12 @@ def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,min
         or any(key not in keys or type(value) is not int or not 0<=value<=100000 for key,value in offsets.items())
         or any(key not in keys or not (value=='all' or type(value) is int and value in (20,25,50,100)) for key,value in sizes.items())
         or any(key!='momentumLeaders' and value=='all' and offsets.get(key,0)!=0 for key,value in sizes.items())
+        or momentum_tier not in ('all','leadership','trend','noise','unranked')
         or type(combined) is not bool or type(match_offset) is not int or not 0<=match_offset<=100000
         or type(match_limit) is not int or match_limit not in (20,50,100)
         or detail_symbols is not None and (not isinstance(detail_symbols,list) or len(detail_symbols)>100
             or any(not isinstance(s,str) or not s.strip() or len(s)>40 for s in detail_symbols))):
         raise ValueError('Invalid Terminal page size or filter')
-    if 'momentumLeaders' in keys:
-        offsets={**offsets,'momentumLeaders':0};sizes={**sizes,'momentumLeaders':25}
     ids=list(dict.fromkeys(member for definition in definitions for member in definition['members']))
     symbols,universe_version=constituents(universe)
     universe_count=len(symbols)
@@ -147,7 +164,7 @@ def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,min
         full_stamps=ranking_stamps(db,ids)
         high_ids=[key for key in highs.IDS if key in keys]
         high_stamp=db.scalar(select(AppRuntimeState.updated_at).where(AppRuntimeState.key==highs.STATE)) if query.strip() and high_ids else None
-        representation=['lite-patterns-v10',SCHEMA_VERSION,ids,source,query,sorted(offsets.items()),sorted(sizes.items()),limit,minimum_rs,rs_above,universe,universe_version,market,market_version,fno_version,combined,match_offset,match_limit,detail_symbols,
+        representation=['lite-patterns-v11',SCHEMA_VERSION,ids,source,query,sorted(offsets.items()),sorted(sizes.items()),limit,minimum_rs,rs_above,universe,universe_version,market,market_version,fno_version,combined,match_offset,match_limit,detail_symbols,momentum_tier,
             int(datetime.now(timezone.utc).timestamp()//300),
             [(key,row.versions.get('watchlist_rows'),row.versions.get('metadata_json') if key in ('futuresMomentum','flagPole') or key in highs.IDS else None,str(row.source_at)) for key,row in sorted(saved.items())],
             sorted((key,str(stamp)) for key,stamp in full_stamps.items()),
@@ -177,11 +194,11 @@ def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,min
             from .terminal_match_page import select_page
             momentum=next((row for row in definitions if row['id']=='momentumLeaders'),None)
             if momentum:
-                momentum_data=momentum_page(db,momentum['members'],query,0,25,ratings,symbols,minimum_rs,rs_above)
+                momentum_data=momentum_page(db,momentum['members'],query,0,-1,ratings,symbols,minimum_rs,rs_above,tier=momentum_tier,members_only=True)
             from .flag_pole import RULES as FLAG_RULES
             excluded={'flagPole'} if flag_rules and flag_rules!=FLAG_RULES else set()
             match_page=select_page(definitions,memberships,(momentum_data or (0,[]))[1],saved,ratings,
-                                   match_offset,match_limit,excluded)
+                                   match_offset,match_limit,excluded,momentum_at=rs.updated_at if rs else None)
             if detail_symbols is not None:
                 requested=list(dict.fromkeys(s.strip().upper() for s in detail_symbols))
                 permitted=set(symbols)
@@ -199,9 +216,9 @@ def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,min
             present=[saved[member] for member in definition['members'] if member in saved]
             missing=[BY_ID[member]['name'] for member in definition['members'] if member not in saved]
             if key=='momentumLeaders':
-                total,raw=momentum_data if momentum_data is not None else momentum_page(db,definition['members'],query,offset,-1 if page_size=='all' else page_size,ratings,symbols,minimum_rs,rs_above)
-                momentum_members=[row['symbol'] for row in raw]
-                if combined or detail_symbols is not None:raw=[row for row in raw if row['symbol'] in match_page['symbols']]
+                total,raw,momentum_members=momentum_page(db,definition['members'],query,0 if match_page is not None else offset,
+                    -1 if match_page is not None or page_size=='all' else page_size,ratings,symbols,minimum_rs,rs_above,
+                    tier=momentum_tier,row_symbols=match_page['symbols'] if match_page is not None else None,include_members=True)
                 rows=[merged_stock(row,ratings,as_of) for row in raw]
             else:
                 total=totals.get(key,0)
@@ -221,15 +238,16 @@ def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,min
                     row['stock_type']='Unavailable' if fno_symbols is None else 'F&O' if row['symbol'] in fno_symbols else 'Cash'
             stamps=[row.source_at or row.updated_at for row in present]
             matching_total=total
-            if key=='momentumLeaders':total=min(total,25)
-            cards.append({'source':definition,'status':'unavailable' if not present else 'partial' if missing else 'ok',
+            if key=='momentumLeaders' and rs:stamps.append(rs.updated_at)
+            cards.append({'source':definition,'status':'partial' if missing and (present or key=='momentumLeaders' and rs) else 'unavailable' if not present else 'ok',
                 'source_at':max(stamps).isoformat() if stamps else None,'rows':rows,'total':total,'offset':offset,
                 'page_size':page_size,'has_more':page_size!='all' and offset+page_size<total,'rs_as_of':as_of,'missing_sources':missing,
                 'available_sources':len(present),'source_count':len(definition['members']),
                 'matching_total':matching_total,'members':momentum_members if key=='momentumLeaders' else memberships.get(key,[]),
-                'reason':'No prepared watchlist has been saved yet' if not present else
+                'reason':'No prepared watchlist has been saved yet' if not present and not (key=='momentumLeaders' and rs) else
                     'No saved candidates pass every recorded Tight Base criterion and the selected filters.' if key=='tightBaseBreakout' and not total else
                     'No saved candidates pass every recorded Leader Pullback to 21 EMA check and the selected filters.' if key=='leaderPullback21' and not total else None})
+            if key=='momentumLeaders':cards[-1]['filters']={'tier':momentum_tier,'rules_version':'weekly-tiers-or-rs85-v1'}
             if key in high_ids:
                 if (high_diagnostics.get(key) or {}).get('complete') is False:cards[-1]['status']='partial'
                 cards[-1]['coverage_message']=highs.coverage_message(key,high_diagnostics.get(key))
@@ -279,5 +297,5 @@ def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,min
                     row['price']=row['cash_close'];row['change_pct']=row.get('cash_change_pct');row['price_as_of']=row.get('metrics_as_of')
     return {'status':'ok','group':'cash','cards':cards,'version':token,'rs_as_of':as_of,
         'universe':universe,'universe_label':LABELS[universe],'universe_count':universe_count,'rs_above':rs_above,
-        'market':market,'market_label':MARKET_LABELS[market],'market_universe_count':len(symbols),'refresh':refresh,
+        'momentum_tier':momentum_tier,'market':market,'market_label':MARKET_LABELS[market],'market_universe_count':len(symbols),'refresh':refresh,
         **({'matches':match_page} if combined else {}),**({'stock_details':stock_details} if detail_symbols is not None else {})}

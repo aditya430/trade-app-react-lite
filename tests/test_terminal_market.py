@@ -36,10 +36,10 @@ def test_all_stock_default_keeps_cash_only_ath_candidates_and_fno_filter_is_opti
     with pytest.raises(ValueError):terminal.board(ADMIN,"cash",market="unsupported")
 
 
-def test_fno_filter_applies_before_momentum_top_25(monkeypatch):
+def test_fno_filter_applies_before_momentum_pagination(monkeypatch):
     monkeypatch.setattr(terminal,"passive_instruments",lambda:({}, {"ALLOWED":[{}]}, {}))
-    save("cash",[{"symbol":f"C{i:03d}","rs_rating":95} for i in range(30)]+[{"symbol":"ALLOWED","rs_rating":60}])
+    save("cash",[{"symbol":f"C{i:03d}","rs_rating":95} for i in range(30)]+[{"symbol":"ALLOWED","rs_rating":60,"score":.2,"rank":31}])
     unfiltered=terminal.board(ADMIN,"cash",source="momentumLeaders")["cards"][0]
-    assert len(unfiltered["rows"])==25 and "ALLOWED" not in {r["symbol"] for r in unfiltered["rows"]}
+    assert len(unfiltered["rows"])==20 and "ALLOWED" not in {r["symbol"] for r in unfiltered["rows"]}
     selected=terminal.board(ADMIN,"cash",source="momentumLeaders",market="fno")["cards"][0]
     assert selected["matching_total"]==1 and [row["symbol"] for row in selected["rows"]]==["ALLOWED"]

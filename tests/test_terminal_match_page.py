@@ -56,7 +56,6 @@ def prepared(monkeypatch):
             "members": ["cash"],
             "group": "cash",
             "terminal": True,
-            "fixed_limit": 25,
             "chart_instrument": "cash",
             "chart_timeframe": "1D",
         },
@@ -148,13 +147,13 @@ def prepared(monkeypatch):
 
 def test_global_pagination_retains_all_memberships_and_enriches_only_twenty_visible_stocks(prepared):
     first = terminal.board(USER, "cash", combined=True)
-    assert first["matches"]["total"] == 45 and len(first["matches"]["symbols"]) == 20
+    assert first["matches"]["total"] == 55 and len(first["matches"]["symbols"]) == 20
     assert first["matches"]["symbols"] == [f"SYM{i:02d}" for i in range(20)]
     assert len(prepared[-1]) == 20
     vcp = next(c for c in first["cards"] if c["source"]["id"] == "vcp")
     momentum = next(c for c in first["cards"] if c["source"]["id"] == "momentumLeaders")
     assert vcp["total"] == 30 and len(vcp["members"]) == 30 and len(vcp["rows"]) == 20
-    assert momentum["total"] == 25 and len(momentum["members"]) == 25 and not momentum["rows"]
+    assert momentum["total"] == 35 and len(momentum["members"]) == 35 and not momentum["rows"]
     assert all(
         r["stock_type"] == ("F&O" if int(r["symbol"][-2:]) % 2 == 0 else "Cash")
         for c in first["cards"]
@@ -167,8 +166,8 @@ def test_global_pagination_retains_all_memberships_and_enriches_only_twenty_visi
     assert shared[0]["members"] == vcp["members"]  # paging cannot manufacture Dropped
     assert len(set(r["symbol"] for c in second["cards"] for r in c["rows"])) == 20
     third = terminal.board(USER, "cash", combined=True, match_offset=40)
-    assert third["matches"]["symbols"] == [f"SYM{i:02d}" for i in range(40, 45)]
-    assert not third["matches"]["has_more"] and len(prepared[-1]) == 5
+    assert third["matches"]["symbols"] == [f"SYM{i:02d}" for i in range(40, 55)]
+    assert not third["matches"]["has_more"] and len(prepared[-1]) == 15
     assert "secret" not in str(first) and "fills" not in str(first)
 
 
@@ -208,7 +207,7 @@ def test_combined_projection_reduces_visible_metrics_and_never_expands_all_patte
 
     monkeypatch.setattr(terminal, "card_pages", capture)
     combined = terminal.board(USER, "cash", combined=True)
-    assert old_metrics == 45 and len(prepared[-1]) == 20
+    assert old_metrics == 40 and len(prepared[-1]) == 20
     assert len(json.dumps(combined)) < len(json.dumps(legacy))
     assert calls[0][1]["row_symbols"] == []  # memberships/counts, no wide row projection
     assert calls[0][0][7] == []
@@ -244,14 +243,14 @@ def test_current_partial_matches_remain_visible_and_old_rules_are_excluded(prepa
             )
         )
     current = terminal.board(USER, "cash", combined=True, match_limit=50)
-    assert current["matches"]["total"] == 46 and "SYM54" in current["matches"]["symbols"]
+    assert current["matches"]["total"] == 55 and "SYM54" in current["matches"]["symbols"]
     flag = next(c for c in current["cards"] if c["source"]["id"] == "flagPole")
     assert flag["status"] == "partial" and flag["coverage"]["pending_count"] == 10
     with SessionLocal.begin() as db:
         row = db.get(StrategyReadModel, "flagPole")
         row.metadata_json = {**row.metadata_json, "rules": {"lookback": 40}}
     stale = terminal.board(USER, "cash", combined=True, match_limit=50)
-    assert stale["matches"]["total"] == 45 and "SYM54" not in stale["matches"]["symbols"]
+    assert stale["matches"]["total"] == 55 and "SYM54" not in stale["matches"]["symbols"]
 
 
 @pytest.mark.parametrize("options", [{"match_limit": 5000}, {"match_offset": -1}, {"combined": 1}, {"match_limit": 1}])
@@ -267,7 +266,7 @@ def test_activity_details_load_only_requested_symbols_and_keep_full_memberships(
     assert value["stock_details"]["SYM54"]["cash_close"]==154
     assert len(next(c for c in value["cards"] if c["source"]["id"]=="vcp")["members"])==30
     assert all(row["symbol"] in {"SYM02","SYM54"} for c in value["cards"] for row in c["rows"])
-    assert not any(row["symbol"]=="SYM54" for c in value["cards"] for row in c["rows"]) # no invented current setup
+    assert [c["source"]["id"] for c in value["cards"] if any(row["symbol"]=="SYM54" for row in c["rows"])]==["momentumLeaders"] # real saved RS > 85, without inventing a VCP setup
     new_with_fallback=terminal.board(USER,"cash",source="vcp",rs_above=85,detail_symbols=["SYM02"])
     assert "SYM02" in new_with_fallback["stock_details"] # saved watchlist RS survives a missing RS snapshot
     filtered=terminal.board(USER,"cash",combined=True,market="fno",detail_symbols=["SYM02","SYM03"])
