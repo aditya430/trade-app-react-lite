@@ -30,9 +30,11 @@ MIN_SELL_PREMIUM_PCT=0.3
 def rules(mode):
     if mode==WEEKLY_BOOK:
         return premium_rules(WEEKLY_BOOK)+['Initial entry retains the completed daily EMA 9/21 pullback and active Weekly Leadership parent checks. A target re-entry does not need another pullback. ₹150 round-trip cost per lot remains included in P&L.',
+                'New entries and target re-entries require a current Weekly Cash Leadership/Trend tier. Noise or unavailable/stale rankings pause new buys; existing positions retain their exits.',
                 'Parent-position and pre-expiry exits remain active; missing executable quotes leave explicit pending exits. Existing rules are a separate book.']
     if mode in BUYING_BOOKS:
-        return ['New entries: one ATM long CE, tied to an open Weekly Leadership futures position; no short call.',
+        return ['New entries require a current Weekly Cash Leadership/Trend tier; Noise and missing/stale rankings cannot enter.',
+                'New entries: one ATM long CE, tied to an open Weekly Leadership futures position; no short call.',
                 'Previous completed daily stock candle touches EMA 9 or EMA 21 and closes above it. Entry in the next exchange session from 09:30 IST.',
                 'Stop at the latest unique daily swing low confirmed by two candles on each side, within 60 sessions. Stock target is 1R from the observed stock entry; levels remain frozen.',
                 'Fresh exact-contract ask entry and bid exit with full-lot depth. One lot, one entry per leadership lineage and expiry; ₹150 round-trip cost per lot.',
@@ -133,9 +135,15 @@ def advance(db,parents,snapshots,quotes,now,holidays):
     held=list(db.scalars(select(Stint).where(Stint.source=='leadership_trend',Stint.active.is_(True)).execution_options(populate_existing=True)))
     parents=[dict(id=r.id,lineage_id=str((r.entry_snapshot or {}).get('lineage_id') or r.id),symbol=r.symbol_name,seen_at=r.last_seen_at.isoformat()) for r in held if (r.entry_snapshot or {}).get('execution_basis')=='futures']
     rows=list(db.scalars(select(Trade).with_for_update()));live={p['lineage_id']:p for p in parents};watch=[]
+    from .option_buying_eligibility import load_ranking,entry_check,annotation
+    # A ranking read failure must not abort the ledger transaction or exits.
+    ranking=load_ranking(now) if parents else {}
     def candidate(mode,parent,after=None,legacy=False,reset=None):
         from app.services.paper_execution import set_book
         set_book(public_mode(mode))
+        if mode in BUYING_BOOKS:
+            _,tier_reason=entry_check(ranking,parent['symbol'])
+            if tier_reason:return None,tier_reason
         snap=snapshots.get(parent['symbol'],{})
         if snap.get('error'):return None,snap['error']
         q=snap.get('cash_quote',{})
@@ -170,6 +178,7 @@ def advance(db,parents,snapshots,quotes,now,holidays):
         if legacy and net>=legs[1]['strike']-legs[0]['strike']:return None,'Invalid existing-spread rollover debit'
         if mode=='weeklyOptionSelling' and -net<legs[0]['strike']*MIN_SELL_PREMIUM_PCT/100:return None,f"Premium {-net:g} below {MIN_SELL_PREMIUM_PCT:g}% of strike {legs[0]['strike']:g}; too little to decay"
         payload=dict(symbol=parent['symbol'],scanner_id=public_mode(mode),ledger_book=mode,book_variant='unhedged' if mode==WEEKLY_BOOK else 'original',lineage_id=parent['lineage_id'],source_stint_id=parent['id'],expiry=expiry,legs=legs,entry_at=now.isoformat(),entry_price=abs(net),entry_premium_amount=abs(net)*legs[0]['quantity'],cost=150*len(legs),lots=1,lot_size=legs[0]['quantity'],quantity=legs[0]['quantity'],side='BULLISH',status='open',structure='Single ATM long CE' if mode in BUYING_BOOKS else 'Unhedged short put',source='Weekly Leadership futures',spot_at_entry=q['ltp'],cost_assumption='₹150 round-trip per lot per leg')
+        if mode in BUYING_BOOKS:payload.update(annotation(ranking,parent['symbol']))
         if setup:payload.update(signal_at_entry=setup)
         if mode in BUYING_BOOKS:payload.update(cash_entry=q['ltp'],cash_instrument_key=q.get('instrument_key'),entry_quote=dict(quotes.get(legs[0]['instrument_key'],{})),stock_entry_quote=dict(q))
         if setup and mode=='weeklyOptionBuying':payload.update(rule_version=RULE_VERSION,cash_stop=setup['cash_stop'],cash_target=2*q['ltp']-setup['cash_stop'])
@@ -204,9 +213,15 @@ def advance(db,parents,snapshots,quotes,now,holidays):
         # Legacy spreads retain rollover. New single calls close before expiry;
         # a replacement still needs its own prior-session daily pullback.
         if rollover and not manual and not underlying_reason and row.scanner_id!=WEEKLY_BOOK and row.payload.get('rule_version')!=RULE_VERSION:
-            replacement,roll_reason=candidate(row.scanner_id,parent,row.expiry.isoformat(),legacy=row.scanner_id=='weeklyOptionBuying')
-            if not replacement:
-                row.payload={**row.payload,'execution_warning':f'Rollover pending: {roll_reason}'};continue
+            _,tier_block=entry_check(ranking,row.symbol) if row.scanner_id in BUYING_BOOKS else (None,None)
+            if tier_block:
+                # Deny the new buy, but never hold an old option past its exit
+                # merely because its replacement fails the current tier gate.
+                row.payload={**row.payload,'rollover_blocked_reason':tier_block}
+            else:
+                replacement,roll_reason=candidate(row.scanner_id,parent,row.expiry.isoformat(),legacy=row.scanner_id=='weeklyOptionBuying')
+                if not replacement:
+                    row.payload={**row.payload,'execution_warning':f'Rollover pending: {roll_reason}'};continue
         close_trade(db,row,quotes,now,reason,history=rows)
         if row.scanner_id==WEEKLY_BOOK and not parent and row.payload.get('reentry_status')=='pending':
             row.payload={**row.payload,'reentry_status':'cancelled_parent_exit'}
@@ -221,7 +236,7 @@ def advance(db,parents,snapshots,quotes,now,holidays):
             payload,reason=candidate(mode,parent,reset=reset)
             if not option_entry_allowed(now):reason='Option entry window opens at 09:30 IST'
             if not 0 <= (stamp(now)-stamp(parent['seen_at'])).total_seconds() <= 180:reason='Leadership futures monitoring stale'
-            item={'symbol':parent['symbol'],'scanner_id':public_mode(mode),'book_variant':'unhedged' if mode==WEEKLY_BOOK else 'original','lineage_id':parent['lineage_id'],'reason':reason or 'Eligible','proposed_legs':(payload or {}).get('legs',[])}
+            item={**(annotation(ranking,parent['symbol']) if mode in BUYING_BOOKS else {}),'symbol':parent['symbol'],'scanner_id':public_mode(mode),'book_variant':'unhedged' if mode==WEEKLY_BOOK else 'original','lineage_id':parent['lineage_id'],'reason':reason or 'Eligible','proposed_legs':(payload or {}).get('legs',[])}
             if not reason and payload:
                 try:
                     with db.begin_nested():
@@ -309,7 +324,7 @@ def payload(mode):
     return alternatives(original,book('unhedged')) if mode=='weeklyOptionBuying' else original
 
 def export(mode):
-    data=payload(mode);out=io.StringIO();fields=['trade_id','book_variant','rule_version','entry_number','reentry_from','source_stint_id','lineage_id','symbol','structure','expiry','entry_at','entry_price','premium_stop','premium_target','profit_lock_active','profit_lock_activated_at','exit_at','exit_price','exit_reason','gross_pnl','cost','net_pnl','legs'];w=csv.DictWriter(out,fieldnames=fields);w.writeheader()
+    data=payload(mode);out=io.StringIO();fields=['trade_id','book_variant','rule_version','entry_number','reentry_from','source_stint_id','lineage_id','symbol','weekly_tier','weekly_score','weekly_ranking_date','weekly_ranking_status','structure','expiry','entry_at','entry_price','premium_stop','premium_target','profit_lock_active','profit_lock_activated_at','exit_at','exit_price','exit_reason','gross_pnl','cost','net_pnl','legs'];w=csv.DictWriter(out,fieldnames=fields);w.writeheader()
     for r in data['holdings']+data['closed_trades']:w.writerow({k:json.dumps(r[k]) if k=='legs' else r.get(k) for k in fields})
     return {'csv':out.getvalue()}
 

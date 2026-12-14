@@ -49,6 +49,12 @@ def quote(at=NOW,bid=9.5):
     return {'105':dict(instrument_key='105',bid=bid,ask=10,ltp=bid,bid_qty=100,ask_qty=100,quoted_at=at.isoformat())}
 
 def ready(monkeypatch):
+    # Explicit current ranking for these pre-existing entry/exit lifecycle tests.
+    from app.services.pnf_cash_auto import latest_completed_friday
+    week=latest_completed_friday(NOW).isoformat()
+    ranking={'ranking_date':week,'expected_week':week,'reason':None,
+             'stocks':{s:{'tier':'Leadership','score':.25,'rank':i+1,'ranking_date':week} for i,s in enumerate(['AAA',*[f'B{n}' for n in range(1,6)]])}}
+    monkeypatch.setattr('app.services.option_buying_eligibility.load_ranking',lambda *a,**k:ranking)
     monkeypatch.setattr('app.services.telegram.send_weekly_option_alert',lambda **k:None)
     db,Trade=_db()
     from app.models import PnfShortlistTradeStint as Stint

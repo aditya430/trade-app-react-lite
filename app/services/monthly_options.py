@@ -207,6 +207,8 @@ def advance(state, snapshots, watchlist, now, holidays, *, monitor_only=False):
         return state
     state[stamp_field] = now.isoformat()
     if not monitor_only:state['source_watchlist'] = list(watchlist)
+    from .option_buying_eligibility import load_ranking, annotation
+    buying_ranking = load_ranking(now) if not monitor_only else {}
     day = now.date()
     active_session = trading_day(day, holidays) and time(9, 15) <= now.time().replace(tzinfo=None) < time(15, 30)
     entry_session = active_session and now.time().replace(tzinfo=None) < time(15, 15)
@@ -279,6 +281,7 @@ def advance(state, snapshots, watchlist, now, holidays, *, monitor_only=False):
                 if mode == 'monthlyOptionBuying':
                     schedule_ok = day == session_on_or_after(day.replace(day=1), holidays)
             candidate = structure(symbol, mode, snap, expiry, now)
+            if mode == 'monthlyOptionBuying':candidate.update(annotation(buying_ranking,symbol))
             if mode == 'monthlyOptionBuying' and expiry:
                 close_day, reopen = expiry_schedule(expiry, holidays)
                 candidate.update(scheduled_close=close_day.isoformat(), next_entry_on=reopen.isoformat())
@@ -312,7 +315,7 @@ def advance(state, snapshots, watchlist, now, holidays, *, monitor_only=False):
     from .monthly_unhedged_options import advance as unhedged_advance
     from app.services.paper_execution import set_book
     set_book('monthlyOptionBuying')
-    state[MONTHLY_BOOK]=unhedged_advance(state.get(MONTHLY_BOOK),snapshots,watchlist,now,holidays,state.get('monthlyOptionBuying',{}),monitor_only=monitor_only)
+    state[MONTHLY_BOOK]=unhedged_advance(state.get(MONTHLY_BOOK),snapshots,watchlist,now,holidays,state.get('monthlyOptionBuying',{}),monitor_only=monitor_only,buying_ranking=buying_ranking)
     return state
 
 

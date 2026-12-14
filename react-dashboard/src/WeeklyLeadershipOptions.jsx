@@ -1,3 +1,5 @@
+import OptionWeeklyRanking from './OptionWeeklyRanking.jsx';
+import {optionWeeklyHeader,WEEKLY_RANKING_KEYS} from './optionWeeklyRanking.js';
 import {profitTotal} from './strategyProfit.js';
 import SymbolContract,{symbolContractText} from './SymbolContract.jsx';
 import SmartTable from './SmartTable.jsx';
@@ -52,10 +54,11 @@ export default function WeeklyLeadershipOptions({scanner, apiFetch, isLive, snap
   const buying = scanner === 'weeklyOptionBuying', closed = tab === 'closed_trades', watchlist = tab === 'watchlist';
   const legacy=buying&&records.some(r=>(r.legs||r.proposed_legs||[]).some(l=>l.side==='SELL'));
   const sellColumns=[...(legacy?[['sell_contract','Sell contract']]:[]),['sell_entry','Sell entry'],...(closed?[['sell_exit','Sell exit']]:[['sell_ltp','Sell LTP']])];
-  const columns=watchlist?[['symbol','Symbol / contract'],['expiry','Expiry'],['eligibility_reason','Eligibility reason']]:[
+  const baseColumns=watchlist?[['symbol','Symbol / contract'],['expiry','Expiry'],['eligibility_reason','Eligibility reason']]:[
     ['symbol','Symbol / contract'],['expiry','Expiry'],['entry_at','Entry date'],...(closed?[['exit_at','Exit date']]:[]),['lots','Lots'],['lot_size','Quantity'],
     ...(buying?[['buy_entry','Entry premium'],...(closed?[['buy_exit','Exit premium']]:[['buy_ltp','Option LTP'],...(variant==='unhedged'?[['premium_stop','Premium stop'],['premium_target','Premium target']]:[['cash_stop','Stock stop'],['cash_target','Stock target']])]),...(legacy?sellColumns:[])]:sellColumns),
     ...(closed?[['exit_reason','Exit reason']]:buying&&isAdmin?[['manual_exit','Action']]:[]),['premium_return_pct',closed?'Return %':'Unrealized return %'],['pnl_inr','P&L ₹']];
+  const columns=buying?[baseColumns[0],...WEEKLY_RANKING_KEYS.map(key=>[key,optionWeeklyHeader(key,watchlist)]),...baseColumns.slice(1)]:baseColumns;
   const manualExit=async row=>{
     if(!isAdmin)return;
     if(!window.confirm(`Close ${row.symbol} at a fresh executable option price? If unavailable, the exit stays pending.`))return;
@@ -76,6 +79,7 @@ export default function WeeklyLeadershipOptions({scanner, apiFetch, isLive, snap
     saveCsv(`${paths[scanner]}-${tab}.csv`, [columns.map(([, label]) => escape(label)).join(','), ...rows.map(row => columns.map(([key]) => escape(key==='symbol'?[row.symbol,row[buying?'buy_contract':'sell_contract']].filter(Boolean).join(' · '):row[key])).join(','))].join('\r\n'));
   };
   const value = (row, key) => {
+    if(WEEKLY_RANKING_KEYS.includes(key))return <OptionWeeklyRanking row={row} field={key} watchlist={watchlist}/>;
     if(key==='symbol')return <SymbolContract row={row} contractKey={buying?'buy_contract':'sell_contract'}/>;
     if(key==='manual_exit')return <button disabled={exiting===row.trade_id||!!row.manual_exit_requested_at} onClick={e=>{e.stopPropagation();manualExit(row);}}>{row.manual_exit_requested_at?'Exit pending':exiting===row.trade_id?'Closing…':'Exit manually'}</button>;
     if (key.endsWith('_at')) return date(row[key]);

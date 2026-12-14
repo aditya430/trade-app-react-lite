@@ -122,3 +122,33 @@ def test_multiple_tiers_use_union_before_paging_and_canonical_cache_identity(sel
 @pytest.mark.parametrize('selection',['all,trend','trend,','bad,leadership',True,[], 'x'*81])
 def test_invalid_tier_combinations_are_rejected(selection):
     with pytest.raises(ValueError):card(momentum_tier=selection)
+
+
+def test_focused_page_returns_other_permitted_counts_without_hydrating_rows(monkeypatch):
+    user={**USER,'scanner_permissions':[*USER['scanner_permissions'],'vcp']}
+    with SessionLocal.begin() as db:
+        db.query(StrategyReadModel).filter_by(strategy_id='vcp').delete()
+        db.add(StrategyReadModel(strategy_id='vcp',source_at=AT,updated_at=AT,versions={'watchlist_rows':'one'},
+            summary={},metadata_json={},open_rows=[],closed_rows=[],
+            watchlist_rows=[{'Symbol':'RS_ONLY'},{'Symbol':'HIGH_NOISE'}]))
+    original=terminal.card_pages;calls=[]
+    def pages(*args,**kwargs):
+        calls.append((args[1],args[7] if len(args)>7 else None,kwargs.get('row_symbols')))
+        return original(*args,**kwargs)
+    monkeypatch.setattr(terminal,'card_pages',pages)
+    try:
+        value=terminal.board(user,'cash',source='momentumLeaders')
+        assert value['counts']['momentumLeaders']==34 and value['counts']['vcp']==2
+        assert set(value['counts'])=={d['id'] for d in terminal_boards.allowed(user)}
+        assert [c['source']['id'] for c in value['cards']]==['momentumLeaders']
+        assert any('vcp' in ids and fields==[] and row_symbols==[] for ids,fields,row_symbols in calls)
+        focused=terminal.board(user,'cash',source='vcp',rs_above=90)
+        assert focused['counts']['momentumLeaders']==1 and focused['counts']['vcp']==1
+        assert terminal.board(user,'cash',source='vcp',rs_above=90,version=focused['version'])['status']=='unchanged'
+        with SessionLocal.begin() as db:
+            row=db.get(StrategyReadModel,'vcp');row.watchlist_rows=[];row.versions={'watchlist_rows':'two'}
+        changed=terminal.board(user,'cash',source='momentumLeaders',version=value['version'])
+        assert changed['status']=='ok' and changed['counts']['vcp']==0
+        assert 'vcp' not in terminal.board(USER,'cash',source='momentumLeaders')['counts']
+    finally:
+        with SessionLocal.begin() as db:db.query(StrategyReadModel).filter_by(strategy_id='vcp').delete()

@@ -142,7 +142,8 @@ def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,min
     from . import screener_terminal as terminal
     from . import high_breakouts as highs
     from . import terminal_refresh
-    definitions=[row for row in allowed(user) if source is None or row['id']==source]
+    all_definitions=allowed(user)
+    definitions=[row for row in all_definitions if source is None or row['id']==source]
     if group!='cash' or (source or detail_symbols is not None) and not definitions:raise PermissionError('Terminal analysis source is not enabled for this login')
     momentum_tier=normalize_tiers(momentum_tier)
     offsets={} if offsets is None else offsets;sizes={} if sizes is None else sizes
@@ -158,7 +159,7 @@ def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,min
         or detail_symbols is not None and (not isinstance(detail_symbols,list) or len(detail_symbols)>100
             or any(not isinstance(s,str) or not s.strip() or len(s)>40 for s in detail_symbols))):
         raise ValueError('Invalid Terminal page size or filter')
-    ids=list(dict.fromkeys(member for definition in definitions for member in definition['members']))
+    ids=list(dict.fromkeys(member for definition in all_definitions for member in definition['members']))
     symbols,universe_version=constituents(universe)
     universe_count=len(symbols)
     all_symbols=symbols
@@ -177,7 +178,7 @@ def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,min
         full_stamps=ranking_stamps(db,ids)
         high_ids=[key for key in highs.IDS if key in keys]
         high_stamp=db.scalar(select(AppRuntimeState.updated_at).where(AppRuntimeState.key==highs.STATE)) if query.strip() and high_ids else None
-        representation=['lite-patterns-v11',SCHEMA_VERSION,ids,source,query,sorted(offsets.items()),sorted(sizes.items()),limit,minimum_rs,rs_above,universe,universe_version,market,market_version,fno_version,combined,match_offset,match_limit,detail_symbols,momentum_tier,
+        representation=['lite-patterns-v12-counts',SCHEMA_VERSION,ids,source,query,sorted(offsets.items()),sorted(sizes.items()),limit,minimum_rs,rs_above,universe,universe_version,market,market_version,fno_version,combined,match_offset,match_limit,detail_symbols,momentum_tier,
             int(datetime.now(timezone.utc).timestamp()//300),
             [(key,row.versions.get('watchlist_rows'),row.versions.get('metadata_json') if key in ('futuresMomentum','flagPole') or key in highs.IDS else None,str(row.source_at)) for key,row in sorted(saved.items())],
             sorted((key,str(stamp)) for key,stamp in full_stamps.items()),
@@ -202,6 +203,23 @@ def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,min
         lists,totals,memberships=terminal.card_pages(db,singles,query,offsets,limit,sizes,symbols,[] if combined or detail_symbols is not None else public_fields(vcp='vcp' in singles),
             ratings=ratings,minimum_rs=minimum_rs,rs_above=rs_above,unique_symbols=True,qualified_base_only=True,include_members=True,
             **({'row_symbols':[]} if combined or detail_symbols is not None else {})) if singles else ({},{},{})
+        # Chips need all permitted counts even when only one result page is open.
+        # Count-only SQL projects no watchlist rows, candles, books or diagnostics.
+        counts={definition['id']:0 for definition in all_definitions}
+        other_singles=[d['id'] for d in all_definitions if d['id'] not in keys and d['id']!='momentumLeaders']
+        if other_singles:
+            _,other_totals=terminal.card_pages(db,other_singles,query,{},limit,{},symbols,[],
+                ratings=ratings,minimum_rs=minimum_rs,rs_above=rs_above,unique_symbols=True,
+                qualified_base_only=True,row_symbols=[])
+            counts.update(other_totals)
+            if 'flagPole' in other_singles and saved.get('flagPole'):
+                from .flag_pole import RULES as CURRENT_FLAG_RULES
+                other_flag_rules=db.scalar(select(StrategyReadModel.metadata_json['rules']).where(StrategyReadModel.strategy_id=='flagPole'))
+                if other_flag_rules and other_flag_rules!=CURRENT_FLAG_RULES:counts['flagPole']=0
+        other_momentum=next((d for d in all_definitions if d['id']=='momentumLeaders' and d['id'] not in keys),None)
+        if other_momentum:
+            counts['momentumLeaders']=momentum_page(db,other_momentum['members'],query,0,0,ratings,symbols,
+                minimum_rs,rs_above,tier=momentum_tier,members_only=True)[0]
         momentum_data=None;match_page=None
         if combined or detail_symbols is not None:
             from .terminal_match_page import select_page
@@ -308,7 +326,8 @@ def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,min
                 row['contract']=row['symbol'];row.update(metrics.get(row['symbol'],{}))
                 if row.get('cash_close') is not None:
                     row['price']=row['cash_close'];row['change_pct']=row.get('cash_change_pct');row['price_as_of']=row.get('metrics_as_of')
-    return {'status':'ok','group':'cash','cards':cards,'version':token,'rs_as_of':as_of,
+    counts.update({card['source']['id']:card['total'] for card in cards})
+    return {'status':'ok','group':'cash','cards':cards,'counts':counts,'version':token,'rs_as_of':as_of,
         'universe':universe,'universe_label':LABELS[universe],'universe_count':universe_count,'rs_above':rs_above,
         'momentum_tier':momentum_tier,'market':market,'market_label':MARKET_LABELS[market],'market_universe_count':len(symbols),'refresh':refresh,
         **({'matches':match_page} if combined else {}),**({'stock_details':stock_details} if detail_symbols is not None else {})}

@@ -1,3 +1,4 @@
+import {terminalSourceCounts} from './terminalCounts.js';
 import TerminalTierFilter from './TerminalTierFilter.jsx';
 import {tierSelectionLabel} from './terminalTiers.js';
 import {withWatchlistChanges} from './watchlistChanges.js';
@@ -53,7 +54,7 @@ export default function ScreenerTerminal({apiFetch,isLive}){
  const [data,setData]=useState(()=>initial.board?{...initial.board,key:initialKey}:null),[busy,setBusy]=useState(true),[error,setError]=useState('');
  const [query,setQuery]=useState(''),[search,setSearch]=useState(''),[pages,setPages]=useState({}),[sizes,setSizes]=useState({});
  const [activity,setActivity]=useState(null),[momentumTier,setMomentumTier]=useState('all');
- const [selection,setSelection]=useState(null),[counts,setCounts]=useState(()=>Object.fromEntries((initial.board?.cards||[]).map(c=>[c.source.id,c.total])));
+ const [selection,setSelection]=useState(null);
  const cache=useMemo(()=>createTerminalCache(),[user]),researchCache=useMemo(()=>new Map(),[user]);
  const states=useRef(new Map(initial.board?[[initialKey,initial.board]]:[])),refresh=useRef(null),scrolls=useRef(new Map()),opener=useRef(null),opened=useRef(false),lastCheck=useRef(0);
  opened.current=!!selection;
@@ -83,7 +84,7 @@ export default function ScreenerTerminal({apiFetch,isLive}){
     if(value.status!=='unchanged'){
      current=value;if(!focused)setSources((value.cards||[]).map(card=>card.source));
      states.current.delete(key);states.current.set(key,value);while(states.current.size>3)states.current.delete(states.current.keys().next().value);
-     setData({...value,key});setCounts(old=>({...old,...Object.fromEntries((value.cards||[]).map(c=>[c.source.id,c.total]))}));
+     setData({...value,key});
     }
     lastCheck.current=Date.now();setError('');
    }catch(e){lastCheck.current=Date.now();if(alive&&e.name!=='AbortError')setError(current?'Watchlist update unavailable. Showing the last saved results for these filters.':'Prepared watchlists could not be loaded. Use Refresh to retry.');}
@@ -95,7 +96,7 @@ export default function ScreenerTerminal({apiFetch,isLive}){
   document.addEventListener('visibilitychange',visible);
   return()=>{alive=false;controller.abort();clearInterval(timer);document.removeEventListener('visibilitychange',visible);refresh.current=null;};
  },[key,apiFetch,isLive]);
- const rawShown=data?.key===key?data:null,shown=terminalActivityData(rawShown,activity,activityOffset,activityLimit),cards=shown?.cards||[],summary=terminalBoardSummary(rawShown);
+ const rawShown=data?.key===key?data:null,shown=terminalActivityData(rawShown,activity,activityOffset,activityLimit),cards=shown?.cards||[],summary=terminalBoardSummary(rawShown),counts=terminalSourceCounts(rawShown);
  const activityCards=rawShown?.cards||activity?.baseCards||cards;
  useEffect(()=>{if(!activity||!rawShown||activity.kind==='dropped'&&rawShown.cards.some(card=>card.status==='partial'||card.changes?.dropped_paused))return;const latest=terminalActivity(rawShown.cards,activity.kind);if(JSON.stringify(latest.symbols)!==JSON.stringify(activity.symbols))setActivity({...latest,baseCards:rawShown.cards});},[rawShown,activity]);
  const choose=useCallback((card,row,event,groupRows)=>{
@@ -107,11 +108,11 @@ export default function ScreenerTerminal({apiFetch,isLive}){
  },[]);
  const close=useCallback(()=>{setSelection(null);requestAnimationFrame(()=>opener.current?.focus({preventScroll:true}));if(Date.now()-lastCheck.current>=((data?.refresh?.minimum_seconds||900)*1000)&&terminalRefreshDue(data))void refresh.current?.();},[data]);
  const resetPage=()=>{setPages({});setMatchOffset(0);scrolls.current.clear();};
- const changeMarket=value=>{setActivity(null);setMarket(value);setCounts({});resetPage();};
- const changeRs=value=>{setActivity(null);setRsAbove(value);setCounts({});resetPage();};
+ const changeMarket=value=>{setActivity(null);setMarket(value);resetPage();};
+ const changeRs=value=>{setActivity(null);setRsAbove(value);resetPage();};
  const focusSource=id=>{setActivity(null);if(id!=='momentumLeaders')setMomentumTier('all');setFocused(id);resetPage();};
- const changeTier=value=>{setActivity(null);setMomentumTier(value);setFocused('momentumLeaders');setView('table');setCounts({});resetPage();};
- const resetFilters=()=>{setActivity(null);setUniverse('nifty500');setMarket('all');setRsAbove('');setQuery('');setFocused('');setMomentumTier('all');setCounts({});resetPage();};
+ const changeTier=value=>{setActivity(null);setMomentumTier(value);setFocused('momentumLeaders');setView('table');resetPage();};
+ const resetFilters=()=>{setActivity(null);setUniverse('nifty500');setMarket('all');setRsAbove('');setQuery('');setFocused('');setMomentumTier('all');resetPage();};
  const clearActivity=()=>{setActivity(null);resetPage();};
  const chooseActivity=(kind,card)=>{const base=card?[activityCards.find(item=>item.source.id===card.source.id)||card]:activityCards;setActivity({...terminalActivity(base,kind),baseCards:base});if(card){setFocused(card.source.id);setView('table');}resetPage();};
  const activeFilters=Number(universe!=='nifty500')+Number(market!=='all')+Number(rsAbove!=='')+Number(!!query)+Number(!!focused)+Number(momentumTier!=='all');
@@ -122,9 +123,9 @@ export default function ScreenerTerminal({apiFetch,isLive}){
   </div>
   <TerminalDisclosure className="current panel terminalDeskControls" label="Filters" summary={<><span className="pnlChip">{activeFilters} active</span><span className="terminalMobileFilterSummary">{({nifty500:'Nifty 500',nifty100:'Nifty 100',nifty50:'Nifty 50'})[universe]} · {market==='all'?'All stocks':market==='fno'?'F&O only':'Cash only'}{rsAbove!==''?` · RS > ${rsAbove}`:''}{momentumTier!=='all'?` · ${tierSelectionLabel(momentumTier)}`:''}</span></>}>
    <div className="terminalFilterBar terminalDeskFilters" role="group" aria-label="Terminal filters"><strong className="terminalFilterHeading">Filters{activeFilters>0&&<b className="pnlChip">{activeFilters} active</b>}</strong>
-    <label className="terminalUniverse terminalFilterControl" data-active={universe!=='nifty500'||undefined}>Index <select aria-label="Terminal index universe" value={universe} onChange={e=>{setActivity(null);setUniverse(e.target.value);setCounts({});resetPage();}}><option value="nifty500">Nifty 500</option><option value="nifty100">Nifty 100</option><option value="nifty50">Nifty 50</option></select></label>
+    <label className="terminalUniverse terminalFilterControl" data-active={universe!=='nifty500'||undefined}>Index <select aria-label="Terminal index universe" value={universe} onChange={e=>{setActivity(null);setUniverse(e.target.value);resetPage();}}><option value="nifty500">Nifty 500</option><option value="nifty100">Nifty 100</option><option value="nifty50">Nifty 50</option></select></label>
     {available.some(source=>source.id==='momentumLeaders')&&(!focused||focused==='momentumLeaders')&&<TerminalTierFilter value={momentumTier} onChange={changeTier}/>}
-    <StockRsFilters market={market} rsAbove={rsAbove} onMarketChange={changeMarket} onRsChange={changeRs}/><label className="terminalUniverse terminalMobilePattern terminalFilterControl">Pattern<select aria-label="Terminal pattern" value={focused} onChange={e=>focusSource(e.target.value)}><option value="">All scanners</option>{available.map(source=><option key={source.id} value={source.id}>{terminalName(source,naming)}</option>)}</select></label><label className="terminalUniverse terminalMobilePattern terminalFilterControl">View<select aria-label="Terminal results view" value={view} onChange={e=>{setActivity(null);setView(e.target.value);resetPage();}}><option value="table">Results table</option><option value="cards">Scanner cards</option></select></label>
+    <StockRsFilters market={market} rsAbove={rsAbove} onMarketChange={changeMarket} onRsChange={changeRs}/><label className="terminalUniverse terminalMobilePattern terminalFilterControl">Pattern<select aria-label="Terminal pattern" value={focused} onChange={e=>focusSource(e.target.value)}><option value="">All scanners</option>{available.map(source=><option key={source.id} value={source.id}>{terminalName(source,naming)}{counts[source.id]!=null?` (${counts[source.id]})`:''}</option>)}</select></label><label className="terminalUniverse terminalMobilePattern terminalFilterControl">View<select aria-label="Terminal results view" value={view} onChange={e=>{setActivity(null);setView(e.target.value);resetPage();}}><option value="table">Results table</option><option value="cards">Scanner cards</option></select></label>
     <label className="terminalSearch"><span>Search</span><input type="search" aria-label="Search Terminal watchlists" placeholder="Stock symbol…" value={query} onChange={e=>setQuery(e.target.value)}/></label>
     {activeFilters>0&&<button onClick={resetFilters}>Reset filters</button>}
    </div>

@@ -25,7 +25,7 @@ def candidate(symbol,snap,expiry,now,after=None,entry_number=1):
             'eligibility_reason':f"ATM CE ready · entry {entry_number} · stop {planned['parameters']['stop_pct']:g}% / target +{planned['parameters']['target_pct']:g}%"}
 
 
-def advance(book,snapshots,watchlist,now,holidays,original,*,monitor_only=False):
+def advance(book,snapshots,watchlist,now,holidays,original,*,monitor_only=False,buying_ranking=None):
     book=deepcopy(book or {'open_positions':[],'closed_trades':[],'used':[],'rollovers':{},'events':[]})
     reentries=book.setdefault('reentries',{})
     day=now.date();clock=now.time().replace(tzinfo=None)
@@ -73,6 +73,8 @@ def advance(book,snapshots,watchlist,now,holidays,original,*,monitor_only=False)
             book['rollovers'][p['symbol']]={'after_expiry':p['expiry'],'reopen_on':reopen.isoformat()}
             book['next_cycle']=dict(book['rollovers'][p['symbol']])
     if monitor_only:return book
+    from .option_buying_eligibility import annotation, load_ranking
+    buying_ranking = buying_ranking if buying_ranking is not None else load_ranking(now)
     candidates=[]
     for symbol in dict.fromkeys([*watchlist,*reentries,*book['rollovers']]):
         snap=snapshots.get(symbol,{})
@@ -104,6 +106,7 @@ def advance(book,snapshots,watchlist,now,holidays,original,*,monitor_only=False)
             schedule=day==e.session_on_or_after(day.replace(day=1),holidays)
         entry_number,entry_block=entry_plan(book['open_positions']+book['closed_trades'],symbol,expiry,(reset or {}).get('from_position_id'))
         r=candidate(symbol,snap,expiry,now,(reset or {}).get('after_quote_at'),entry_number or 1)
+        r.update(annotation(buying_ranking,symbol))
         if expiry:
             close_day,reopen=e.expiry_schedule(expiry,holidays)
             r.update(scheduled_close=close_day.isoformat(),next_entry_on=reopen.isoformat())
