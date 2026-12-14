@@ -54,7 +54,7 @@ def install(app):
         headers = {"Cache-Control": "private, no-store", "X-App-Access": scope}
         admin = user["is_admin"]
         denied = path.startswith("/api/admin/") and not admin
-        research = path.startswith(("/api/backtests/", "/api/paper-execution/")) or path == "/api/strategies/activity"
+        research = path.startswith(("/api/backtests/", "/api/paper-execution/", "/api/research/trade-alerts")) or path == "/api/strategies/activity"
         scanner = None
         for prefix in ("/api/scanners/", "/api/backtests/", "/api/strategies/"):
             if path.startswith(prefix):

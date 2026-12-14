@@ -1007,6 +1007,9 @@ app.include_router(market_data_settings_router)
 from app.lite_telegram_api import router as lite_telegram_router
 app.include_router(lite_telegram_router)
 
+from app.research_trade_alerts_api import router as research_trade_alerts_router
+app.include_router(research_trade_alerts_router)
+
 @app.get("/{path:path}", include_in_schema=False)
 def dashboard(path: str):
     from fastapi import HTTPException
