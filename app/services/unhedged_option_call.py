@@ -76,4 +76,8 @@ def alternatives(original, unhedged):
     book=deepcopy(unhedged)
     for field in ('watchlist','rows','holdings','open_positions','closed_trades','events'):
         if field in book:book[field]=[{**r,'book_variant':'unhedged'} for r in book[field]]
-    return {**book,'books':{'unhedged':deepcopy(book)},'default_variant':'unhedged'}
+    legacy=deepcopy(original)
+    for field in ('watchlist','rows','holdings','open_positions','closed_trades','events'):
+        if field in legacy:legacy[field]=[{**r,'book_variant':'original'} for r in legacy[field]]
+    # Historical books stay addressable; active lists never include retired entries.
+    return {**book,'books':{'unhedged':deepcopy(book),'original':legacy},'default_variant':'unhedged'}

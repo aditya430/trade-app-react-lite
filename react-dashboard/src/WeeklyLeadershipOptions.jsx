@@ -10,7 +10,6 @@ import {rowIdentity} from './workspaceViews.js';
 import {useStrategySnapshot} from './useStrategySnapshot';
 import {useDisplayNames} from './displayNames';
 import React, {useEffect, useState} from 'react';
-import OptionBuyingBookTabs from './OptionBuyingBookTabs.jsx';
 import {DEFAULT_BUYING_VARIANT,optionBuyingVariant} from './optionBuyingVariants.js';
 
 const paths = {weeklyOptionBuying: 'weekly-leadership-option-buying', weeklyOptionSelling: 'weekly-leadership-option-selling'};
@@ -42,12 +41,13 @@ function saveCsv(filename, csv) {
 
 export default function WeeklyLeadershipOptions({scanner, apiFetch, isLive, snapshot, loadSnapshot, isAdmin=false}) {
   const naming = useDisplayNames();
-  const [tab, setTab] = useState('holdings'), [query, setQuery] = useState(''), [selection,setSelection]=useState(null),[exiting,setExiting]=useState(null),[variant,setVariant]=useState(DEFAULT_BUYING_VARIANT);
+  const [tab, setTab] = useState('holdings'), [query, setQuery] = useState(''), [selection,setSelection]=useState(null),[exiting,setExiting]=useState(null);
+  const variant=DEFAULT_BUYING_VARIANT;
   const path = `/scanners/${paths[scanner]}`;
   const {data:allData,error,setError,refresh}=useStrategySnapshot({path,apiFetch,isLive,snapshot,loadSnapshot});
   const data=scanner==='weeklyOptionBuying'?optionBuyingVariant(allData,variant):allData;
-  useEffect(()=>{setTab('holdings');setQuery('');setVariant(DEFAULT_BUYING_VARIANT);},[scanner]);
-  useEffect(()=>{setSelection(null);},[variant]);
+  useEffect(()=>{setTab('holdings');setQuery('');},[scanner]);
+  useEffect(()=>{setSelection(null);},[scanner,tab]);
   const records = (data?.[tab] || []).map(displayRow);
   const rows = records.filter(row => String(row.symbol || '').toLowerCase().includes(query.toLowerCase()));
   const chosen=rows.find(row=>rowIdentity(row)===rowIdentity(selection))||null;
@@ -95,7 +95,6 @@ export default function WeeklyLeadershipOptions({scanner, apiFetch, isLive, snap
       <button onClick={download}>Download trade ledger</button><button onClick={downloadVisible} disabled={!data}>Download visible list</button>
     </div>
     {(error || data?.health?.error) && <p className="researchError" role="alert">{error || data.health.error}</p>}
-    {buying&&<OptionBuyingBookTabs data={allData} value={variant} onChange={setVariant}/>}
     <div className="stateTabs" role="group" aria-label="Weekly option positions">
       {tabs.map(([key, label]) => <button key={key} className={tab === key ? 'selected' : ''} onClick={() => setTab(key)}>{label} <b>{data?.[key]?.length || 0}</b></button>)}
       {!watchlist && rows.length > 0 && <span className={`pnlChip ${color(total)}`}>Total P&amp;L ₹{fmt(total)}{summary.priced<summary.total?` · ${summary.priced}/${summary.total} priced`:''}{summary.stale?' · last observed':''}</span>}

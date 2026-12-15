@@ -1,3 +1,4 @@
+import {optionBuyingVariant} from './optionBuyingVariants.js';
 import OptionWeeklyRanking from './OptionWeeklyRanking.jsx';
 import {optionWeeklyColumns,optionWeeklyHeader,WEEKLY_RANKING_KEYS} from './optionWeeklyRanking.js';
 import DailyChange from './DailyChange.jsx';
@@ -30,7 +31,8 @@ function value(v,k){if(v==null||v==='')return '—';if(typeof v==='boolean')retu
 function download(rows,name){if(!rows.length)return;const keys=[...new Set(rows.flatMap(Object.keys))].filter(k=>rows.some(r=>typeof r[k]!=='object'));const csv=[keys,...rows.map(r=>keys.map(k=>r[k]??''))].map(row=>row.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));const a=document.createElement('a');a.href=url;a.download=name+'.csv';a.click();URL.revokeObjectURL(url);}
 function CashBook({scanner,apiFetch,isLive}){
  const path='/scanners/'+STRATEGY_BY_ID[scanner].api_path;
- const {data,error,busy,refresh}=useStrategySnapshot({path,apiFetch,isLive});
+ const {data:allData,error,busy,refresh}=useStrategySnapshot({path,apiFetch,isLive});
+ const data=scanner==='monthlyOptionBuying'?optionBuyingVariant(allData):allData;
  const [tab,setTab]=useState('holdings'),[selected,setSelected]=useState(null),[showAll,setShowAll]=useState(false);
  const isDivergence=scanner==='divergenceScanner';const [filter,setFilter]=useState(()=>watchlistDefaults(scanner));
  useEffect(()=>{setTab(isDivergence?'watchlist':'holdings');setSelected(null);setFilter(watchlistDefaults(scanner));},[scanner,isDivergence]);

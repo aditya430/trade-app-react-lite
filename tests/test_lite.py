@@ -64,11 +64,12 @@ def test_catalogue_and_jobs():
     assert 'demo-telegram' in names
     assert not any('ml' in n or 'inside-bar' in n or 'index-paper' in n for n in names)
     from app.services.option_buying_books.engine import BOOKS
-    from app.services.monthly_options import SCANNERS,BOOK_KEYS
+    from app.services.monthly_options import SCANNERS,BOOK_KEYS,ENTRY_BOOK_KEYS,RETIRED_BOOK_KEYS
     from app.services.unhedged_option_call import MONTHLY_BOOK,WEEKLY_BOOK
     from app.services.weekly_leadership_options import MODES
     assert set(BOOKS)=={'price_action','nifty_supertrend'}
-    assert not SCANNERS and BOOK_KEYS==(MONTHLY_BOOK,)
+    assert not SCANNERS and ENTRY_BOOK_KEYS==(MONTHLY_BOOK,)
+    assert RETIRED_BOOK_KEYS==('monthlyOptionBuying',) and set(BOOK_KEYS)=={MONTHLY_BOOK,'monthlyOptionBuying'}
     assert set(MODES)=={WEEKLY_BOOK}
     from app.services.market_archive.requirements import validate
     assert validate()==len(RESEARCH|SCREENERS)

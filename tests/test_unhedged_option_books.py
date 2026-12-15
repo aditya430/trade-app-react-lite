@@ -176,5 +176,6 @@ def test_variant_snapshot_aggregates_dashboard_but_keeps_each_ledger_separate():
     result=alternatives({'holdings':[{'trade_id':'old'}],'closed_trades':[]},
                         {'holdings':[{'trade_id':'new'}],'closed_trades':[]})
     assert result['default_variant']=='unhedged' and len(result['holdings'])==1
-    assert set(result['books'])=={'unhedged'}
+    assert set(result['books'])=={'unhedged','original'}
+    assert result['books']['original']['holdings'][0]['trade_id']=='old'
     assert result['books']['unhedged']['holdings'][0]['trade_id']=='new'

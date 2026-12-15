@@ -171,7 +171,7 @@ def load_inputs(state, now, *, clock=None):
     positions = _positions(state)
     held=_protective_quotes(client,positions,now)
     symbols = set(watchlist) | {p['symbol'] for p in positions}
-    symbols.update(s for mode in engine.BOOK_KEYS for s in (state.get(mode) or {}).get('rollovers', {}))
+    symbols.update(s for mode in engine.ENTRY_BOOK_KEYS for s in (state.get(mode) or {}).get('rollovers', {}))
     keys, snapshots = {}, {}
     expected = engine.previous_session(now.date(), holidays).isoformat()
     # History/catalogue preparation can be slow on a cold cache. Do it before
@@ -223,6 +223,7 @@ def read_payload(mode):
     state = get_runtime_state(engine.STATE_KEY, default={}) or {}
     original=engine.payload(state, mode)
     if mode!='monthlyOptionBuying':return original
+    original.update(retired=True,new_entries_enabled=False,watchlist=[],rows=[])
     from .unhedged_option_call import alternatives,MONTHLY_BOOK
     unhedged=engine.payload(state,MONTHLY_BOOK)
     unhedged['scanner']=mode

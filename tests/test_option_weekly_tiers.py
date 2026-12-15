@@ -185,7 +185,8 @@ def test_weekly_ranking_read_failure_cannot_prevent_a_protective_exit(monkeypatc
     db.close()
 
 
-def test_ineligible_legacy_rollover_still_closes_old_position(monkeypatch):
+@pytest.mark.parametrize('tier',['Noise','Leadership'])
+def test_retired_legacy_rollover_closes_without_replacement(monkeypatch,tier):
     from app.models import PnfShortlistTradeStint as Stint
 
     db, Trade, row = weekly_entry(monkeypatch)
@@ -196,13 +197,13 @@ def test_ineligible_legacy_rollover_still_closes_old_position(monkeypatch):
     db.scalars(select(Stint)).one().last_seen_at = later
     db.commit()
     ranking = tiers.load_ranking(NOW)
-    ranking['stocks']['AAA']['tier'] = 'Noise'
+    ranking['stocks']['AAA']['tier'] = tier
     snap = inputs()
     snap['AAA']['cash_quote']['quoted_at'] = later.isoformat()
     weekly.advance(db, [], snap, quote(later), later, set())
     db.commit()
     db.refresh(row)
     assert row.status == 'closed' and row.payload['exit_reason'] == 'ROLLOVER'
-    assert 'Noise' in row.payload['rollover_blocked_reason']
+    assert 'retired' in row.payload['rollover_blocked_reason']
     assert not list(db.scalars(select(Trade).where(Trade.status == 'open')))
     db.close()

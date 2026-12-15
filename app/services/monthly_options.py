@@ -11,7 +11,9 @@ SCANNERS = {}  # Lite only executes the unhedged buying book below.
 STATE_KEY = 'monthly_momentum_options_v1'
 from .unhedged_option_call import MONTHLY_BOOK,POSITION_LIMITS
 # Internal book keys share the existing public scanner/permission and inputs.
-BOOK_KEYS=(MONTHLY_BOOK,)
+ENTRY_BOOK_KEYS=(MONTHLY_BOOK,)
+RETIRED_BOOK_KEYS=('monthlyOptionBuying',)
+BOOK_KEYS=(*RETIRED_BOOK_KEYS,*ENTRY_BOOK_KEYS)
 
 
 def number(value):
@@ -212,7 +214,8 @@ def advance(state, snapshots, watchlist, now, holidays, *, monitor_only=False):
     day = now.date()
     active_session = trading_day(day, holidays) and time(9, 15) <= now.time().replace(tzinfo=None) < time(15, 30)
     entry_session = active_session and now.time().replace(tzinfo=None) < time(15, 15)
-    for mode in SCANNERS:
+    for mode in (*SCANNERS,*RETIRED_BOOK_KEYS):
+        if mode in RETIRED_BOOK_KEYS and mode not in state:continue
         from app.services.paper_execution import set_book
         set_book(mode)
         book = state.setdefault(mode, {'open_positions': [], 'closed_trades': [], 'used': [], 'rollovers': {}, 'events': []})
@@ -257,6 +260,10 @@ def advance(state, snapshots, watchlist, now, holidays, *, monitor_only=False):
                 else:
                     reset_symbols.add(position['symbol'])
                     book['rollovers'][position['symbol']] = {'same_expiry': position['expiry'], 'reopen_on': day.isoformat()}
+        # Saved hedged books retain their frozen exits, but cannot reset or roll.
+        if mode in RETIRED_BOOK_KEYS:
+            book['watchlist']=[]
+            continue
         if monitor_only:continue
         cycle = book.get('next_cycle') or {}
         if mode == 'monthlyOptionBuying' and cycle.get('reopen_on') == day.isoformat():

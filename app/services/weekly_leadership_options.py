@@ -18,6 +18,7 @@ from app.services.unhedged_option_call import (WEEKLY_BOOK,PREMIUM_VERSIONS,POSI
 MODES={}
 MODES[WEEKLY_BOOK]='Weekly Leadership Option Buying · Unhedged'
 BUYING_BOOKS=('weeklyOptionBuying',WEEKLY_BOOK)
+ENTRY_MODES=tuple(mode for mode in MODES if mode!='weeklyOptionBuying')
 def public_mode(mode):return 'weeklyOptionBuying' if mode==WEEKLY_BOOK else mode
 STATE='weekly_leadership_options_v1';LOCK=threading.Lock();LOG=logging.getLogger(__name__)
 OPTION_ENTRY_START=time(9,30)
@@ -31,7 +32,7 @@ def rules(mode):
     if mode==WEEKLY_BOOK:
         return premium_rules(WEEKLY_BOOK)+['Initial entry retains the completed daily EMA 9/21 pullback and active Weekly Leadership parent checks. A target re-entry does not need another pullback. ₹150 round-trip cost per lot remains included in P&L.',
                 'New entries and target re-entries require a current Weekly Cash Leadership/Trend tier. Noise or unavailable/stale rankings pause new buys; existing positions retain their exits.',
-                'Parent-position and pre-expiry exits remain active; missing executable quotes leave explicit pending exits. Existing rules are a separate book.']
+                'Parent-position and pre-expiry exits remain active; missing executable quotes leave explicit pending exits.']
     if mode in BUYING_BOOKS:
         return ['New entries require a current Weekly Cash Leadership/Trend tier; Noise and missing/stale rankings cannot enter.',
                 'New entries: one ATM long CE, tied to an open Weekly Leadership futures position; no short call.',
@@ -210,24 +211,20 @@ def advance(db,parents,snapshots,quotes,now,holidays):
         if row.payload['price_stale']:
             row.payload={**row.payload,'pending_exit_reason':reason,'execution_warning':'Exit pending: fresh executable option quote and lot depth required'};continue
         replacement=None
-        # Legacy spreads retain rollover. New single calls close before expiry;
-        # a replacement still needs its own prior-session daily pullback.
-        if rollover and not manual and not underlying_reason and row.scanner_id!=WEEKLY_BOOK and row.payload.get('rule_version')!=RULE_VERSION:
-            _,tier_block=entry_check(ranking,row.symbol) if row.scanner_id in BUYING_BOOKS else (None,None)
-            if tier_block:
-                # Deny the new buy, but never hold an old option past its exit
-                # merely because its replacement fails the current tier gate.
-                row.payload={**row.payload,'rollover_blocked_reason':tier_block}
-            else:
-                replacement,roll_reason=candidate(row.scanner_id,parent,row.expiry.isoformat(),legacy=row.scanner_id=='weeklyOptionBuying')
-                if not replacement:
-                    row.payload={**row.payload,'execution_warning':f'Rollover pending: {roll_reason}'};continue
+        # Retired buying books close without replacement. Selling retains
+        # its existing rollover contract checks and pending-quote protection.
+        if rollover and not manual and not underlying_reason and row.scanner_id=='weeklyOptionBuying':
+            row.payload={**row.payload,'rollover_blocked_reason':'Existing rules book retired; close only, no replacement entry'}
+        if rollover and not manual and not underlying_reason and row.scanner_id=='weeklyOptionSelling' and row.payload.get('rule_version')!=RULE_VERSION:
+            replacement,roll_reason=candidate(row.scanner_id,parent,row.expiry.isoformat())
+            if not replacement:
+                row.payload={**row.payload,'execution_warning':f'Rollover pending: {roll_reason}'};continue
         close_trade(db,row,quotes,now,reason,history=rows)
         if row.scanner_id==WEEKLY_BOOK and not parent and row.payload.get('reentry_status')=='pending':
             row.payload={**row.payload,'reentry_status':'cancelled_parent_exit'}
         if replacement:replacement['rolled_from']=row.trade_id;insert(replacement)
     for parent in parents:
-        for mode in MODES:
+        for mode in ENTRY_MODES:
             if any(r.lineage_id==parent['lineage_id'] and r.scanner_id==mode and r.status=='open' for r in rows):continue
             reset=next((r for r in reversed(rows) if r.scanner_id==WEEKLY_BOOK and mode==WEEKLY_BOOK and r.lineage_id==parent['lineage_id'] and r.status=='closed' and r.payload.get('reentry_status')=='pending'),None)
             if reset and now.date()>=previous_session(reset.expiry,holidays):
@@ -281,11 +278,8 @@ def load_inputs(now):
                 if not typ or strike is None or not token or str(row.get('segment'))!='NSE_FO' or (expiry,typ,strike) in seen:continue
                 seen.add((expiry,typ,strike));snap['contracts'].append(dict(instrument_key=token,contract=_contract_label(row,symbol,expiry,typ,strike),expiry=expiry.isoformat(),option_type=typ,strike=strike,lot_size=_lot_size(row)))
             for expiry in sorted({c['expiry'] for c in snap['contracts']})[:2]:
-                for mode in MODES:
+                for mode in ENTRY_MODES:
                     legs,_=select_legs(mode,snap['contracts'],spot,expiry,snap['zones'])
-                    wanted.update(l['instrument_key'] for l in (legs or []))
-                if any(p['symbol']==symbol and p['scanner_id']=='weeklyOptionBuying' and any(l['side']=='SELL' for l in p['legs']) for p in positions):
-                    legs,_=legacy_call_spread(snap['contracts'],spot,expiry)
                     wanted.update(l['instrument_key'] for l in (legs or []))
         except Exception as exc:snap['error']=str(exc)
     return parents,snapshots,_quotes(client,wanted),holidays
@@ -321,6 +315,7 @@ def payload(mode):
                 'rules':rules(WEEKLY_BOOK if variant=='unhedged' else mode),
                 **({'max_open_positions':POSITION_LIMITS[WEEKLY_BOOK]} if variant=='unhedged' else {})}
     original=book('original')
+    if mode=='weeklyOptionBuying':original.update(retired=True,new_entries_enabled=False,watchlist=[],rows=[])
     return alternatives(original,book('unhedged')) if mode=='weeklyOptionBuying' else original
 
 def export(mode):
