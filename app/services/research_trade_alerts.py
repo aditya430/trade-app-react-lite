@@ -85,6 +85,8 @@ def number(value):
 
 
 def entry(row, scanner, after, now):
+    if scanner.get("workspace") == "index":
+        return None
     if row.get("origin") in ("research", "backtest"):
         return None
     if str(row.get("status") or "").lower() in ("candidate", "pending", "armed", "watchlist", "entry_pending"):
@@ -170,6 +172,7 @@ def history(user, *, after=None, version="", offset=0, limit=25, now=None):
         s["id"]: s
         for s in STRATEGIES
         if s.get("positions")
+        and s.get("workspace") != "index"
         and can_access_scanner(user, s["id"])
         and (not s.get("admin_only") or user.get("is_admin"))
     }
@@ -192,7 +195,7 @@ def history(user, *, after=None, version="", offset=0, limit=25, now=None):
         token = sha256(
             json.dumps(
                 [
-                    "research-entries-v1",
+                    "research-entries-v2-no-index",
                     sorted(permitted),
                     since.isoformat(),
                     offset,

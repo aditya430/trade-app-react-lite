@@ -23,3 +23,15 @@ test('date-only entry evidence is shown without an invented time',()=>{
  assert.doesNotMatch(tradeAlertTime('2026-12-14'),/00:00|05:30/);
  assert.match(tradeAlertTime('2026-12-14T04:00:00Z'),/9:30|09:30/);
 });
+test('cached Index notices disappear from the popup and history; other workspaces remain',()=>{
+ const data={week_start:start,reset_at:reset,total:4,events:[
+  {id:'index',segment:'index',scanner_id:'unknown-index',sort_at:'2026-12-16T05:30:00Z'},
+  {id:'legacy-index',scanner_id:'index003',sort_at:'2026-12-16T05:30:00Z'},
+  {id:'cash',segment:'cash',scanner_id:'cash',sort_at:'2026-12-16T05:30:00Z'},
+  {id:'option',segment:'options',scanner_id:'niftyEmaOtm',sort_at:'2026-12-16T05:30:00Z'},
+ ]};
+ const visible=currentTradeAlerts(data,now);
+ assert.deepEqual(visible.events.map(e=>e.id),['cash','option']);assert.equal(visible.total,2);
+ assert.deepEqual(unseenTradeAlerts(data,{week_start:start,after:start,seen:[]},now).map(e=>e.id),['cash','option']);
+ assert.equal(data.events.length,4);
+});

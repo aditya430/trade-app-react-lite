@@ -221,3 +221,36 @@ def test_quote_marks_do_not_rescan_books_but_new_fills_invalidate_counts():
         model.summary = {**model.summary, "open_count": len(model.open_rows)}
     fresh = alerts.history(USER, after=START, version=first["version"], now=NOW + timedelta(minutes=2))
     assert fresh["status"] == "ok" and "FILLED" in {r["symbol"] for r in fresh["events"]}
+
+
+def test_index_books_are_excluded_for_admins_and_cannot_invalidate_the_notice(monkeypatch):
+    identity='testIndexAlerts'
+    monkeypatch.setattr(alerts,'STRATEGIES',[*alerts.STRATEGIES,{
+        'id':identity,'name':'Test Index strategy','workspace':'index','positions':True,'admin_only':False}])
+    with SessionLocal.begin() as db:
+        db.add(StrategyReadModel(strategy_id=identity,versions={},source_at=NOW,updated_at=NOW,
+            open_rows=[row('INDEX_OPEN','2026-12-16T11:01:00+05:30')],
+            closed_rows=[row('INDEX_CLOSED','2026-12-16T11:02:00+05:30')],
+            watchlist_rows=[],metadata_json={},summary={'open_count':1,'closed_count':1}))
+    try:
+        admin={**USER,'is_admin':True}
+        first=alerts.history(admin,after=START,now=NOW)
+        assert not any(e['scanner_id']==identity for e in first['events'])
+        assert 'INDEX_OPEN' not in str(first) and 'INDEX_CLOSED' not in str(first)
+        with SessionLocal.begin() as db:
+            record=db.get(StrategyReadModel,identity)
+            record.summary={'open_count':2,'closed_count':1}
+            record.versions={'open_rows':'changed'}
+        unchanged=alerts.history(admin,after=START,now=NOW+timedelta(minutes=1),version=first['version'])
+        assert unchanged['status']=='unchanged'
+    finally:
+        with SessionLocal.begin() as db:
+            db.query(StrategyReadModel).filter_by(strategy_id=identity).delete()
+
+
+def test_direct_index_projection_is_blocked_but_options_keep_their_own_workspace():
+    filled=row('NIFTY','2026-12-16T11:01:00+05:30')
+    scanner={'id':'index003','name':'Index v1.0','workspace':'index'}
+    assert alerts.entry(filled,scanner,datetime.fromisoformat(START),NOW) is None
+    option={'id':'niftyEmaOtm','name':'NIFTY EMA OTM','workspace':'options'}
+    assert alerts.entry(filled,option,datetime.fromisoformat(START),NOW)['segment']=='options'
