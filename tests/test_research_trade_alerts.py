@@ -53,6 +53,7 @@ def prepared(monkeypatch):
                     row("FUTURE", "2026-12-16T15:00:00+05:30"),
                     row("CANDIDATE", "2026-12-16T11:00:00+05:30", entry_price=None),
                     row("REPLAY", "2026-12-16T11:00:00+05:30", origin="backtest"),
+                    row("CLOSED_STATUS", "2026-12-16T11:00:00+05:30", status="Closed"),
                 ],
                 [row("FAST_EXIT", "2026-12-16T11:05:00+05:30", exit_at="2026-12-16T11:10:00+05:30")],
             ),
@@ -96,7 +97,7 @@ def prepared(monkeypatch):
 def test_first_visit_after_deployment_recovers_the_current_week():
     result = alerts.history(USER, now=NOW)
     assert result["status"] == "ok"
-    assert {r["symbol"] for r in result["events"]} == {"MONDAY", "NEW_CASH", "NEW_FUT", "NEW_OPTION", "FAST_EXIT"}
+    assert {r["symbol"] for r in result["events"]} == {"MONDAY", "NEW_CASH", "NEW_FUT", "NEW_OPTION"}
     assert result["after"] == result["week_start"] == START
     assert result["reset_at"] == "2026-12-20T18:30:00+00:00"
 
@@ -104,9 +105,11 @@ def test_first_visit_after_deployment_recovers_the_current_week():
 def test_all_permitted_segments_only_show_actual_new_week_entries():
     result = alerts.history(USER, after=START, now=NOW)
     stocks = {r["symbol"]: r for r in result["events"]}
-    assert set(stocks) == {"MONDAY", "NEW_CASH", "NEW_FUT", "NEW_OPTION", "FAST_EXIT"}
+    assert set(stocks) == {"MONDAY", "NEW_CASH", "NEW_FUT", "NEW_OPTION"}
     assert stocks["NEW_FUT"]["entry_price"] == 105 and stocks["NEW_OPTION"]["entry_price"] == 20
     assert stocks["NEW_OPTION"]["book"] == "unhedged"
+    assert all(r["status"] == "Open" for r in stocks.values())
+    assert "FAST_EXIT" not in str(result) and "CLOSED_STATUS" not in str(result)
     assert "WATCHLIST" not in str(result) and "PRIVATE" not in str(result) and "diagnostics" not in str(result)
     # Changing a mark cannot make an existing position a new fill.
     with SessionLocal.begin() as db:
@@ -257,3 +260,37 @@ def test_direct_index_projection_is_blocked_but_options_keep_their_own_workspace
     assert alerts.entry(filled,scanner,datetime.fromisoformat(START),NOW) is None
     option={'id':'niftyEmaOtm','name':'NIFTY EMA OTM','workspace':'options'}
     assert alerts.entry(filled,option,datetime.fromisoformat(START),NOW)['segment']=='options'
+
+
+def test_closure_removes_the_entry_and_invalidates_its_count_without_reading_closed_rows():
+    with SessionLocal.begin() as db:
+        for model in db.query(StrategyReadModel).filter(StrategyReadModel.strategy_id.in_(IDS)):
+            model.summary = {"open_count": len(model.open_rows), "closed_count": len(model.closed_rows)}
+    first = alerts.history(USER, now=NOW)
+    assert "NEW_CASH" in {r["symbol"] for r in first["events"]}
+    with SessionLocal.begin() as db:
+        model = db.get(StrategyReadModel, "cash")
+        closed = next(r for r in model.open_rows if r["symbol"] == "NEW_CASH")
+        model.open_rows = [r for r in model.open_rows if r["symbol"] != "NEW_CASH"]
+        model.closed_rows = [*model.closed_rows, {**closed, "status": "Closed", "exit_at": NOW.isoformat()}]
+        model.summary = {"open_count": len(model.open_rows), "closed_count": len(model.closed_rows)}
+    queries=[]
+    def capture(conn, cursor, sql, params, context, many):
+        queries.append(sql)
+    event.listen(engine, "before_cursor_execute", capture)
+    try:
+        result = alerts.history(USER, now=NOW+timedelta(minutes=1), version=first["version"])
+    finally:
+        event.remove(engine, "before_cursor_execute", capture)
+    assert result["status"] == "ok" and result["total"] == first["total"]-1
+    assert "NEW_CASH" not in str(result) and "FAST_EXIT" not in str(result)
+    assert all("closed_rows" not in sql for sql in queries)
+
+
+def test_partial_and_exit_pending_positions_remain_open_until_they_close():
+    scanner = {"id": "cash", "name": "Cash", "workspace": "cash"}
+    for status in ("Open", "T1_hit", "exit_pending"):
+        value=alerts.entry(row("ACTIVE", "2026-12-16T11:00:00+05:30", status=status), scanner, datetime.fromisoformat(START), NOW)
+        assert value and value["status"] == "Open"
+    for status in ("Closed", " exited ", "Flat", "cancelled", "Expired"):
+        assert alerts.entry(row("FINISHED", "2026-12-16T11:00:00+05:30", status=status), scanner, datetime.fromisoformat(START), NOW) is None

@@ -1,4 +1,4 @@
-"""Small read-only entry notices from prepared Research books; no evaluation."""
+"""This week's still-open entries from prepared Research books; no evaluation."""
 
 import json
 import math
@@ -89,7 +89,10 @@ def entry(row, scanner, after, now):
         return None
     if row.get("origin") in ("research", "backtest"):
         return None
-    if str(row.get("status") or "").lower() in ("candidate", "pending", "armed", "watchlist", "entry_pending"):
+    if str(row.get("status") or "").strip().lower() in (
+        "candidate", "pending", "armed", "watchlist", "entry_pending",
+        "closed", "exited", "flat", "cancelled", "canceled", "rejected", "failed", "expired",
+    ):
         return None
     if "roll" in str(row.get("entry_reason") or row.get("entry_type") or "").lower() or any(
         row.get(key) for key in ("rolled_from", "rollover_from", "rolled_from_stint_id")
@@ -134,6 +137,7 @@ def entry(row, scanner, after, now):
         "strategy": scanner["name"],
         "symbol": symbol,
         "segment": scanner.get("workspace"),
+        "status": "Open",
         "side": row.get("side") or row.get("signal") or row.get("direction"),
         "entry_price": price,
         "entry_at": row[dated[0]],
@@ -158,7 +162,7 @@ def history(user, *, after=None, version="", offset=0, limit=25, now=None):
         "server_time": current.isoformat(),
         "week_start": start.isoformat(),
         "reset_at": reset.isoformat(),
-        "note": "Current-week entries only · resets Monday 00:00 IST · prior-week holdings and Index strategies excluded",
+        "note": "Still-open current-week entries · resets Monday 00:00 IST · closed trades, prior-week holdings and Index strategies excluded",
     }
     # The list belongs to the current trading week, not the first browser visit.
     # Accept older clients' baselines, but never let a redeploy hide this week's
@@ -193,7 +197,7 @@ def history(user, *, after=None, version="", offset=0, limit=25, now=None):
         token = sha256(
             json.dumps(
                 [
-                    "research-entries-v3-current-week",
+                    "research-entries-v4-open-current-week",
                     sorted(permitted),
                     since.isoformat(),
                     offset,
@@ -218,17 +222,16 @@ def history(user, *, after=None, version="", offset=0, limit=25, now=None):
             return {"status": "unchanged", **meta}
         if not revisions:
             return {"status": "ok", "events": [], "total": 0, "offset": offset, "next_offset": None, **meta}
-        # Filter in PostgreSQL and project scalar display fields only. Older
-        # closed ledgers, indicators, fill evidence and candles never leave DB.
+        # Read only the canonical open book; never expand the closed ledger.
+        # Filter dates in PostgreSQL and project scalar display fields only.
         dates = " OR ".join(f"left(e.value->>'{key}',10) BETWEEN :first_day AND :last_day" for key in ENTRY_KEYS)
         records = db.execute(
             text(f"""
             SELECT s.strategy_id,COALESCE((SELECT jsonb_object_agg(f.key,f.value)
                 FROM jsonb_each(e.value) f WHERE f.key=ANY(:fields)),'{{}}'::jsonb) AS value
             FROM strategy_read_models s CROSS JOIN LATERAL
-                (VALUES (s.open_rows::jsonb),(s.closed_rows::jsonb)) lists(items)
-            CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(lists.items)='array'
-                THEN lists.items ELSE '[]'::jsonb END) e(value)
+                jsonb_array_elements(CASE WHEN jsonb_typeof(s.open_rows::jsonb)='array'
+                THEN s.open_rows::jsonb ELSE '[]'::jsonb END) e(value)
             WHERE s.strategy_id=ANY(:ids) AND jsonb_typeof(e.value)='object' AND ({dates})
         """),
             {

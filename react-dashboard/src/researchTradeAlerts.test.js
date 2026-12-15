@@ -44,3 +44,16 @@ test('cached Index notices disappear from the popup and history; other workspace
  assert.deepEqual(unseenTradeAlerts(data,{week_start:start,after:start,seen:[]},now).map(e=>e.id),['cash','option']);
  assert.equal(data.events.length,4);
 });
+
+test('closed trades are excluded while partially open positions remain visible',()=>{
+ const data={week_start:start,reset_at:reset,total:3,events:[
+  {id:'open',status:'Open',sort_at:'2026-12-16T05:30:00Z'},
+  {id:'partial',status:'T1_hit',sort_at:'2026-12-16T05:30:00Z'},
+  {id:'closed',status:' closed ',sort_at:'2026-12-16T05:30:00Z'},
+ ]};
+ const active=currentTradeAlerts(data,now);
+ assert.deepEqual(active.events.map(e=>e.id),['open','partial']);assert.equal(active.total,2);
+ assert.deepEqual(unseenTradeAlerts(data,null,now).map(e=>e.id),['open','partial']);
+ const refreshed=currentTradeAlerts({...data,total:1,events:[data.events[1]]},now);
+ assert.equal(refreshed.total,1);assert.deepEqual(refreshed.events.map(e=>e.id),['partial']);
+});
