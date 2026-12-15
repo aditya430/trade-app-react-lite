@@ -4,3 +4,10 @@
 .tablePagination label{display:flex;align-items:center;gap:6px;margin-left:auto}
 
 .smartColumnSort{display:inline-flex;align-items:baseline;gap:5px;flex:1;min-width:0;min-height:0!important;font:inherit!important;letter-spacing:inherit;text-transform:inherit;text-align:inherit;color:inherit!important;padding:0!important;border:0!important;background:transparent!important;border-radius:3px;cursor:pointer;outline-offset:3px}.smartSortArrow{flex-shrink:0;opacity:.35}.smartSortArrow.active{opacity:1}.smartColumnSort:hover .smartSortArrow{opacity:1}.smartColumnButton{display:inline-flex;align-items:center;justify-content:center}.smartColumnButton svg{display:block}table[data-table-id] th[aria-sort=ascending],table[data-table-id] th[aria-sort=descending]{color:var(--theme-ink,#edf3f6)}
+
+/* Financial value presentation is shared by every table, including totals. */
+table[data-table-id] [data-pnl-tone]{font-weight:700!important;font-variant-numeric:tabular-nums}
+table[data-table-id] [data-pnl-tone=positive]{color:var(--theme-positive,#55d8ae)!important}
+table[data-table-id] [data-pnl-tone=negative]{color:var(--theme-negative,#ff7b80)!important}
+table[data-table-id] [data-pnl-tone=unavailable]{color:var(--theme-muted,#91a7b0)!important}
+table[data-table-id] [data-pnl-tone] :is(span,strong,b){font-weight:inherit!important;color:inherit!important}
