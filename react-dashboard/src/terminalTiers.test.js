@@ -7,7 +7,14 @@ test('tier checkboxes combine and remove choices without modifier keys',()=>{
 });
 test('tier order and duplicates use one request/cache identity, and selecting all resets',()=>{
  assert.equal(normalizeTierSelection('trend,leadership,trend'),'leadership,trend');
- assert.equal(normalizeTierSelection('noise,leadership,unranked,trend'),'all');
+ assert.equal(normalizeTierSelection('noise,leadership,unranked,trend,choppy'),'all');
  assert.equal(terminalBoardPath({momentumTier:'trend,leadership'}),terminalBoardPath({momentumTier:'leadership,trend'}));
  assert.equal(new URL(terminalBoardPath({momentumTier:'trend,leadership'}),'http://test').searchParams.get('momentum_tier'),'leadership,trend');
+});
+
+test('Choppy has its own multi-select filter and request identity',()=>{
+ assert.equal(toggleTier('noise','choppy'),'choppy,noise');
+ assert.equal(tierSelectionLabel('choppy'),'Choppy');
+ const url=new URL(terminalBoardPath({momentumTier:'noise,choppy'}),'http://test');
+ assert.equal(url.searchParams.get('momentum_tier'),'choppy,noise');
 });

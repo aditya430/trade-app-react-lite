@@ -31,10 +31,10 @@ MIN_SELL_PREMIUM_PCT=0.3
 def rules(mode):
     if mode==WEEKLY_BOOK:
         return premium_rules(WEEKLY_BOOK)+['Initial entry retains the completed daily EMA 9/21 pullback and active Weekly Leadership parent checks. A target re-entry does not need another pullback. ₹150 round-trip cost per lot remains included in P&L.',
-                'New entries and target re-entries require a current Weekly Cash Leadership/Trend tier. Noise or unavailable/stale rankings pause new buys; existing positions retain their exits.',
+                'New entries and target re-entries require a current Weekly Cash Leadership/Trend tier. Choppy/Noise or unavailable/stale rankings pause new buys; existing positions retain their exits.',
                 'Parent-position and pre-expiry exits remain active; missing executable quotes leave explicit pending exits.']
     if mode in BUYING_BOOKS:
-        return ['New entries require a current Weekly Cash Leadership/Trend tier; Noise and missing/stale rankings cannot enter.',
+        return ['New entries require a current Weekly Cash Leadership/Trend tier; Choppy/Noise and missing/stale rankings cannot enter.',
                 'New entries: one ATM long CE, tied to an open Weekly Leadership futures position; no short call.',
                 'Previous completed daily stock candle touches EMA 9 or EMA 21 and closes above it. Entry in the next exchange session from 09:30 IST.',
                 'Stop at the latest unique daily swing low confirmed by two candles on each side, within 60 sessions. Stock target is 1R from the observed stock entry; levels remain frozen.',

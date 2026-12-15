@@ -1,6 +1,6 @@
 export const TIER_OPTIONS=Object.freeze([
  {value:'leadership',label:'Leadership'}, {value:'trend',label:'Trend'},
- {value:'noise',label:'Noise · RS > 85'}, {value:'unranked',label:'Unranked · RS > 85'},
+ {value:'choppy',label:'Choppy · RS > 85'}, {value:'noise',label:'Noise · RS > 85'}, {value:'unranked',label:'Unranked · RS > 85'},
 ]);
 export function normalizeTierSelection(value='all'){
  const selected=new Set(String(value).toLowerCase().split(',').map(part=>part.trim()));

@@ -15,3 +15,8 @@ test('Noise, zero and negative scores remain visible; old trades have no invente
  assert.equal(weeklyRankingValue({},'weekly_tier',true),'Unavailable');
  assert.equal(weeklyRankingValue({weekly_tier:'Trend',weekly_ranking_status:'stale'},'weekly_tier'),'Trend · stale');
 });
+
+test('recorded entry tiers are never relabelled from the current score',()=>{
+ assert.equal(weeklyRankingValue({weekly_tier:'Noise',weekly_score:.1},'weekly_tier'),'Noise');
+ assert.equal(weeklyRankingValue({weekly_tier:'Choppy',weekly_score:.1},'weekly_tier'),'Choppy');
+});

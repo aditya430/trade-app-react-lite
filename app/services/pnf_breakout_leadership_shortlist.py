@@ -1,26 +1,10 @@
-"""F&O leadership/trend/noise shortlist — reuses Cash's own live weekly ranking.
+"""Four display tiers using Cash's saved weekly ranking; no extra scan.
 
-Cash's automatic weekly ranking (pnf_cash_ranking.build_ranking) already
-computes a per-stock annualized momentum `score` for every symbol. This
-module reuses that live, already-computed score directly — no separate
-scoring, no extra data fetch — intersected with the F&O equity universe, and
-splits it into three tiers using a score threshold rather than the coarse
-score > 0 / score <= 0 split Cash uses for its own "Positive trend" /
-"Flat / declining" category:
-
-  Leadership = score >= NOISE_SCORE_CUTOFF AND also in Cash's own top-20 rank.
-  Trend      = score >= NOISE_SCORE_CUTOFF, rank outside the top 20.
-  Noise      = score < NOISE_SCORE_CUTOFF (or no usable score) — this is the
-               "choppy" bucket: momentum too weak to call a real trend, not
-               just outright declining.
-
-Long breakout signals are meant to be filtered against Leadership + Trend;
-short breakout signals are meant to be filtered against Noise. This updates
-automatically whenever Cash's own weekly cycle runs; there is nothing
-separate to schedule, and no new table or state root is needed.
-
-NOISE_SCORE_CUTOFF is a judgment call set per your request — adjust it if a
-different threshold is wanted.
+Leadership: score >= 0.15, rank 1–20. Trend: score >= 0.15 outside
+that rank. Choppy: 0 < score < 0.15. Noise: score <= 0. Missing or
+invalid scores are unavailable. Entry/exit eligibility remains unchanged:
+long candidates use Leadership/Trend; the previous short-candidate bucket
+continues to include both Choppy and Noise.
 """
 from __future__ import annotations
 
@@ -33,8 +17,9 @@ from app.services.pnf_cash_store import load_state
 
 logger = logging.getLogger(__name__)
 
-LEADERSHIP_RANK_CUTOFF = 20
-NOISE_SCORE_CUTOFF = 0.15
+from .weekly_tiers import weekly_tier,LEADERSHIP_RANK_CUTOFF,TREND_SCORE_CUTOFF
+# Compatibility name: existing execution thresholds retain their value.
+NOISE_SCORE_CUTOFF = TREND_SCORE_CUTOFF
 # Entry: price above the prior week's high, but not chased further than this.
 MAX_ENTRY_DRIFT_PCT = 1.0
 ENTRY_SETUP = "Prior-week high breakout"
@@ -52,7 +37,7 @@ def load_fo_leadership_trend_list() -> dict:
     if not reports:
         empty = {
             "date": None, "stocks": [], "leadership_count": 0, "trend_count": 0,
-            "noise_count": 0, "fo_universe_count": 0,
+            "choppy_count": 0, "noise_count": 0, "fo_universe_count": 0,
             "long_symbols": set(), "short_symbols": set(),
             "message": (state.get("auto_status", {}) or {}).get("message")
                        or "Cash's weekly ranking has not run yet.",
@@ -70,19 +55,16 @@ def load_fo_leadership_trend_list() -> dict:
             continue
         rank = row.get("rank")
         score = row.get("score")
-        if score is None or not math.isfinite(float(score)):
-            continue  # no usable price history — exclude entirely, same as "Unavailable"
+        tier = weekly_tier(score,rank)
+        if tier is None:
+            continue  # Missing/invalid saved history remains unavailable.
         score = float(score)
-        if score >= NOISE_SCORE_CUTOFF:
-            tier = "Leadership" if (rank is not None and rank <= LEADERSHIP_RANK_CUTOFF) else "Trend"
-        else:
-            tier = "Noise"
         rows.append({"symbol": symbol, "rank": rank, "score": score,
                      "category": row.get("category"), "tier": tier})
     rows.sort(key=lambda r: (r["rank"] is None, r["rank"] or 0))
 
     long_symbols = {r["symbol"] for r in rows if r["tier"] in ("Leadership", "Trend")}
-    short_symbols = {r["symbol"] for r in rows if r["tier"] == "Noise"}
+    short_symbols = {r["symbol"] for r in rows if r["tier"] in ("Choppy", "Noise")}
     return {
         "date": latest_date, "stocks": rows,
         "updated_at": report.get("generated_at"),
@@ -90,6 +72,7 @@ def load_fo_leadership_trend_list() -> dict:
         "ranking_error": (state.get("auto_status") or {}).get("error"),
         "leadership_count": sum(r["tier"] == "Leadership" for r in rows),
         "trend_count": sum(r["tier"] == "Trend" for r in rows),
+        "choppy_count": sum(r["tier"] == "Choppy" for r in rows),
         "noise_count": sum(r["tier"] == "Noise" for r in rows),
         "fo_universe_count": len(fo_universe),
         "long_symbols": long_symbols,
@@ -342,7 +325,7 @@ def dispatch_fo_leadership_telegram_alerts() -> None:
                 )
             except Exception:
                 pass
-        elif tier == "Noise" and prev in ("Leadership", "Trend"):
+        elif tier in ("Choppy", "Noise") and prev in ("Leadership", "Trend"):
             try:
                 send_fo_leadership_exit_alert(
                     symbol=symbol, prev_tier=prev,

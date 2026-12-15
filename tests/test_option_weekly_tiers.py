@@ -58,7 +58,7 @@ def test_saved_weekly_thresholds_and_missing_stale_future_data():
     assert set(ranking["stocks"]) == {"LEAD", "TREND", "NOISE"}
     assert tiers.entry_check(ranking, "lead")[0]["tier"] == "Leadership"
     assert tiers.entry_check(ranking, "TREND")[0]["tier"] == "Trend"
-    assert "Noise" in tiers.entry_check(ranking, "NOISE")[1]
+    assert "Choppy" in tiers.entry_check(ranking, "NOISE")[1]
     assert tiers.entry_check(ranking, "BAD")[0] is None
     assert "PRIVATE" not in str(ranking)
     for day in ("2026-11-06", "2026-11-27"):
@@ -74,7 +74,7 @@ def test_monthly_noise_enters_with_context_and_does_not_change_its_rules(score):
     save(now, [{"symbol": "TEST", "score": score, "rank": 30}])
     state = step(now=now)
     (position,) = state[MONTHLY_BOOK]["open_positions"]
-    assert position["weekly_tier"] == "Noise" and position["weekly_score"] == score
+    assert position["weekly_tier"] == ("Choppy" if score>0 else "Noise") and position["weekly_score"] == score
     assert position["weekly_ranking_date"] == "2026-09-25"
     assert position["premium_stop"] == 10.1 and position["premium_target"] == 40.4
     if "monthlyOptionBuying" in state:
@@ -91,7 +91,7 @@ def test_monthly_missing_ranking_cannot_block_entry_and_old_trade_is_not_backfil
     save(ts(), [{"symbol": "TEST", "score": 0.1, "rank": 30}])
     updated = step(deepcopy(state), ts(at="10:01"))
     assert "weekly_tier" not in updated[MONTHLY_BOOK]["open_positions"][0]
-    assert updated[MONTHLY_BOOK]["watchlist"][0]["weekly_tier"] == "Noise"
+    assert updated[MONTHLY_BOOK]["watchlist"][0]["weekly_tier"] == "Choppy"
 
 
 def test_monthly_entry_evidence_is_frozen_across_rank_change_and_target_reentry():
@@ -101,7 +101,7 @@ def test_monthly_entry_evidence_is_frozen_across_rank_change_and_target_reentry(
     now = ts(at="10:01")
     state = step(deepcopy(state), now, target_market(now))
     assert state[MONTHLY_BOOK]["closed_trades"][0]["weekly_tier"] == "Leadership"
-    assert state[MONTHLY_BOOK]["open_positions"][0]["weekly_tier"] == "Noise"
+    assert state[MONTHLY_BOOK]["open_positions"][0]["weekly_tier"] == "Choppy"
     assert state[MONTHLY_BOOK]["open_positions"][0]["entry_number"] == 2
 
 

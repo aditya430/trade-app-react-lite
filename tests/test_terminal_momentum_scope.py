@@ -110,7 +110,7 @@ def test_versions_permissions_and_research_are_preserved():
 @pytest.mark.parametrize('selection,count,canonical',[
     ('leadership,trend',30,'leadership,trend'),('trend,leadership,trend',30,'leadership,trend'),
     ('noise,unranked',4,'noise,unranked'),('leadership,noise',21,'leadership,noise'),
-    ('unranked,trend,leadership,noise',34,'all')])
+    ('unranked,trend,leadership,noise,choppy',34,'all')])
 def test_multiple_tiers_use_union_before_paging_and_canonical_cache_identity(selection,count,canonical):
     value=terminal.board(USER,'cash',source='momentumLeaders',momentum_tier=selection,sizes={'momentumLeaders':'all'})
     assert value['cards'][0]['total']==len(value['cards'][0]['rows'])==count
@@ -152,3 +152,19 @@ def test_focused_page_returns_other_permitted_counts_without_hydrating_rows(monk
         assert 'vcp' not in terminal.board(USER,'cash',source='momentumLeaders')['counts']
     finally:
         with SessionLocal.begin() as db:db.query(StrategyReadModel).filter_by(strategy_id='vcp').delete()
+
+
+def test_choppy_filter_uses_the_saved_score_and_existing_rs_gate_before_paging():
+    with SessionLocal.begin() as db:
+        record=db.get(AppRuntimeState,KEY);saved=deepcopy(record.payload)
+        next(r for r in saved['generated_reports']['2026-12-11']['stocks'] if r['symbol']=='LOW_NOISE')['score']=.10
+        record.payload=saved
+        record=db.get(AppRuntimeState,RSKEY);saved=deepcopy(record.payload)
+        saved['ratings']['LOW_NOISE']=86;record.payload=saved
+    value=card(momentum_tier='choppy',sizes={'momentumLeaders':'all'})
+    assert value['total']==1 and value['rows'][0]['symbol']=='LOW_NOISE'
+    assert value['rows'][0]['tier']=='Choppy' and value['rows'][0]['score']==.10
+    assert card(momentum_tier='noise')['total']==1
+    mixed=card(momentum_tier='noise,choppy')
+    assert mixed['total']==2 and mixed['filters']['tier']=='choppy,noise'
+    assert card(momentum_tier='choppy',rs_above=90)['total']==0

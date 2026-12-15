@@ -27,7 +27,7 @@ export default function TerminalTierFilter({value,onChange}){
   {open&&position&&createPortal(<div ref={menu} role="dialog" aria-label="Momentum Leaders tiers" className="smartColumnMenu terminalTierMenu" style={position}>
    <label><input type="checkbox" checked={all} onChange={()=>onChange('all')}/>All qualifying</label>
    {TIER_OPTIONS.map(option=><label key={option.value}><input type="checkbox" checked={!all&&selected.split(',').includes(option.value)} onChange={()=>onChange(toggleTier(selected,option.value))}/>{option.label}</label>)}
-   <small>Choose one or more tiers. Noise and unranked stocks still require RS above 85.</small>
+   <small>Choose one or more tiers. Choppy, Noise and unranked stocks still require RS above 85.</small>
    <button type="button" onClick={()=>{close();button.current?.focus();}}>Done</button>
   </div>,document.body)}
  </div>;

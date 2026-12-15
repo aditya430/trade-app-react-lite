@@ -8,7 +8,7 @@ from sqlalchemy import text
 
 from app.db import SessionLocal
 
-from .pnf_breakout_leadership_shortlist import LEADERSHIP_RANK_CUTOFF, NOISE_SCORE_CUTOFF
+from .weekly_tiers import weekly_tier
 from .pnf_cash_auto import latest_completed_friday
 from .pnf_cash_store import ROOT, _state_key
 
@@ -56,11 +56,7 @@ def load_ranking(now, db=None):
                 rank = float(raw.get("rank") or 0)
             except (TypeError, ValueError):
                 rank = 0
-            tier = (
-                ("Leadership" if 0 < rank <= LEADERSHIP_RANK_CUTOFF else "Trend")
-                if score >= NOISE_SCORE_CUTOFF
-                else "Noise"
-            )
+            tier = weekly_tier(score,rank)
             if symbol:
                 result["stocks"][symbol] = {
                     "tier": tier,
@@ -78,7 +74,7 @@ def load_ranking(now, db=None):
 
 
 def annotation(ranking, symbol):
-    """Monthly entries remain valid even for Noise or unavailable rankings."""
+    """Monthly entries remain valid even for Choppy, Noise or unavailable rankings."""
     evidence = ranking.get("stocks", {}).get(symbol.strip().upper()) or {}
     return {
         "weekly_tier": evidence.get("tier"),

@@ -10,7 +10,7 @@ def origin(identity,score,rank=1,at='2026-12-11'):
     return {'source_id':identity,'source_at':at,'value':{'symbol':'TIERTEST','score':score,'rank':rank}}
 
 
-@pytest.mark.parametrize('score,rank,tier',[(0.15,20,'Leadership'),(0.15,21,'Trend'),(0.1499,1,'Noise'),(0,1,'Noise'),(-1,1,'Noise'),(0.3,None,'Trend')])
+@pytest.mark.parametrize('score,rank,tier',[(0.15,20,'Leadership'),(0.15,21,'Trend'),(0.1499,1,'Choppy'),(0,1,'Noise'),(-1,1,'Noise'),(0.3,None,'Trend')])
 def test_same_weekly_tier_thresholds(score,rank,tier):
     value=weekly_ranking([origin('cash',score,rank)])
     assert value=={'tier':tier,'score':score,'score_as_of':'2026-12-11','score_source':'cash'}

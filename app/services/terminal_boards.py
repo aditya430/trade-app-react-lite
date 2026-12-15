@@ -10,6 +10,7 @@ from .terminal_catalog import allowed
 from .terminal_universes import constituents,LABELS,MARKET_LABELS,market_members
 from .terminal_rankings import SOURCE_LISTS,parameters as ranking_parameters,stamps as ranking_stamps,saved_rating
 from .terminal_columns import SCHEMA_VERSION
+from .weekly_tiers import weekly_tier,RULE_VERSION as WEEKLY_TIER_VERSION
 
 
 def public_fields(*,vcp=False):
@@ -17,7 +18,7 @@ def public_fields(*,vcp=False):
     return [key for key in CARD_SOURCE_FIELDS if (vcp and key=='VCP score') or 'rank' not in key.lower() and 'score' not in key.lower()]
 
 
-TIERS=('leadership','trend','noise','unranked')
+TIERS=('leadership','trend','choppy','noise','unranked')
 
 
 def normalize_tiers(value):
@@ -25,7 +26,7 @@ def normalize_tiers(value):
     value=value.strip().lower()
     if value in ('','all'):return 'all'
     selected=set(part.strip() for part in value.split(','))
-    if not selected or not selected<=set(TIERS):raise ValueError('Choose Leadership, Trend, Noise or Unranked tiers')
+    if not selected or not selected<=set(TIERS):raise ValueError('Choose Leadership, Trend, Choppy, Noise or Unranked tiers')
     return 'all' if len(selected)==len(TIERS) else ','.join(tier for tier in TIERS if tier in selected)
 
 
@@ -58,7 +59,7 @@ def momentum_page(db,members,query,offset,limit,ratings,symbols,minimum_rs=0,rs_
         ), weekly AS (
             SELECT DISTINCT ON (symbol) symbol,CASE WHEN weekly_score>=:score_cutoff
                 THEN CASE WHEN weekly_rank>0 AND weekly_rank<=:rank_cutoff THEN 'Leadership' ELSE 'Trend' END
-                ELSE 'Noise' END AS tier
+                WHEN weekly_score>0 THEN 'Choppy' ELSE 'Noise' END AS tier
             FROM deduplicated WHERE strategy_id IN ('cash','fnoLeadership') AND weekly_score IS NOT NULL
             ORDER BY symbol,source_at DESC NULLS LAST,(strategy_id='cash') DESC
         ), stocks AS (
@@ -96,7 +97,6 @@ def momentum_page(db,members,query,offset,limit,ratings,symbols,minimum_rs=0,rs_
 def weekly_ranking(origins):
     """One comparable saved weekly score; never mix other strategies' scales."""
     from .screener_terminal import number
-    from .pnf_breakout_leadership_shortlist import LEADERSHIP_RANK_CUTOFF,NOISE_SCORE_CUTOFF
     ranked=[]
     for origin in origins:
         identity=origin['source_id']
@@ -104,7 +104,7 @@ def weekly_ranking(origins):
         value=origin['value'];score=number(value.get('score'))
         if score is None:continue
         rank=number(value.get('rank'))
-        tier=('Leadership' if rank is not None and 0<rank<=LEADERSHIP_RANK_CUTOFF else 'Trend') if score>=NOISE_SCORE_CUTOFF else 'Noise'
+        tier=weekly_tier(score,rank)
         ranked.append((origin.get('source_at') or '',identity=='cash',score,tier,identity))
     selected=max(ranked,key=lambda row:row[:2]) if ranked else None
     return {'tier':selected[3] if selected else None,'score':selected[2] if selected else None,
@@ -278,7 +278,7 @@ def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,min
                 'reason':'No prepared watchlist has been saved yet' if not present and not (key=='momentumLeaders' and rs) else
                     'No saved candidates pass every recorded Tight Base criterion and the selected filters.' if key=='tightBaseBreakout' and not total else
                     'No saved candidates pass every recorded Leader Pullback to 21 EMA check and the selected filters.' if key=='leaderPullback21' and not total else None})
-            if key=='momentumLeaders':cards[-1]['filters']={'tier':momentum_tier,'rules_version':'weekly-tiers-or-rs85-v1'}
+            if key=='momentumLeaders':cards[-1]['filters']={'tier':momentum_tier,'rules_version':WEEKLY_TIER_VERSION+'-or-rs85'}
             if key in high_ids:
                 if (high_diagnostics.get(key) or {}).get('complete') is False:cards[-1]['status']='partial'
                 cards[-1]['coverage_message']=highs.coverage_message(key,high_diagnostics.get(key))
