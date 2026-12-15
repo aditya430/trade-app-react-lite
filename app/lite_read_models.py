@@ -45,6 +45,12 @@ def publish():
         except Exception:
             LOG.warning("Saved view unavailable: %s", scanner, exc_info=True)
     try:
+        from app.services.ema_screener_live import refresh as refresh_emas,refresh_completed
+        refresh_emas()
+        refresh_completed()
+    except Exception:
+        LOG.warning('EMA read-only snapshot unavailable',exc_info=True)
+    try:
         from app.services.terminal_refresh import run as prepare_day_end
 
         prepare_day_end()

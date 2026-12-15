@@ -14,7 +14,7 @@ if len(BY_ID)!=len(STRATEGIES)+1 or len(ROUTES)!=sum(bool(row['api_path']) for r
 # executable account selection and deliberately has no scanner/trading route.
 BY_ID['flagPole'] = {**BY_ID['vcp'],'id':'flagPole','name':'Flag & Pole','positions':False,
                      'api_path':None,'capabilities':['watchlist'],'chart_timeframe':'1D'}
-for identity,name in [('high52Breakout','52-week High Breakout'),('athBreakout','ATH Breakout')]:
+for identity,name in [('high52Breakout','52-week High Breakout'),('athBreakout','ATH Breakout'),('emaScanner','EMA Near & Bounce')]:
     BY_ID[identity] = {**BY_ID['vcp'],'id':identity,'name':name,'positions':False,
                       'api_path':None,'capabilities':['watchlist'],'chart_timeframe':'1D'}
 for row in STRATEGIES:

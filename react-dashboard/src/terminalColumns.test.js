@@ -2,9 +2,9 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {terminalColumns,terminalCell,terminalName,terminalNumber,insideBarFields,terminalSchemas,terminalDisplayValue,terminalNativeColumns} from './terminalColumns.js';
 const keys=(id,rows=[])=>terminalColumns({source:{id,group:'cash',terminal:true},rows}).map(c=>c.key);
 test('every visible scanner has its own stable ordered columns and shared RS',()=>{
- const ids=['vcp','momentumLeaders','leaderPullback21','tightBaseBreakout','ibrScanner','breakoutScanner','flagPole','high52Breakout','athBreakout'];
+ const ids=['vcp','momentumLeaders','leaderPullback21','emaScanner','tightBaseBreakout','ibrScanner','breakoutScanner','flagPole','high52Breakout','athBreakout'];
  assert.deepEqual(Object.keys(terminalSchemas).sort(),ids.toSorted());
- assert.equal(new Set(ids.map(id=>JSON.stringify(keys(id)))).size,9);
+ assert.equal(new Set(ids.map(id=>JSON.stringify(keys(id)))).size,ids.length);
  for(const id of ids){
   assert.equal(keys(id)[0],'rs_rating');
   assert.deepEqual(keys(id),keys(id,[{watchlist:{unrelated:'ignored',base_high:20,Status:'Different page'}}]));

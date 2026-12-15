@@ -367,10 +367,17 @@ def step(owner, now, *, factory=None, client_factory=None, force=False, clock_fn
     return 1
 
 
-def read(key, years, now, tf='1D', before=None, *, factory=None):
+def read(key, years, now, tf='1D', before=None, *, factory=None, warmup_sessions=0):
     """Only numeric stored candles, bounded to ten years; no downloads on GET."""
     factory=factory or SessionLocal
     first,last=bounds(years,now);start,end=span(first,last)
+    # Selected EMA charts reuse a small saved warm-up window. A calendar year
+    # can contain fewer than the scanner's 251 sessions; this never queues a
+    # download or changes the requested history coverage/retention.
+    if warmup_sessions:
+        if tf!='1D' or before or type(warmup_sessions) is not int or not 1<=warmup_sessions<=251:
+            raise ValueError('Invalid daily chart warm-up')
+        start=min(start,span(last-timedelta(days=600),last)[0])
     if before:
         cursor=epoch(before)
         if cursor is None: raise ValueError('Invalid history cursor')
@@ -391,16 +398,24 @@ def read(key, years, now, tf='1D', before=None, *, factory=None):
                 bar=as_row(item)
                 bar[0]=datetime.combine(day,time(9,15),IST).isoformat()
                 days[day]=bar
-        daily=[days[day] for day in sorted(days)]
+        if warmup_sessions:
+            from .cash_analysis_calendar import build
+            from .market_hours import saved_exchange_holidays
+            calendar=build(saved_exchange_holidays())
+            days={day:bar for day,bar in days.items() if calendar.session(day)}
+        ordered=sorted(days)
+        visible=set(ordered[-warmup_sessions:]) if warmup_sessions else set()
+        daily=[days[day] for day in ordered if day>=first or day in visible]
         native=[]
         if not daily and tf in ('1W','1M'):
             period='week' if tf=='1W' else 'month'
             native=[as_row(row) for row in db.scalars(select(Candle).where(Candle.instrument_key==key,Candle.interval==period,
                 Candle.bar_time>=start,Candle.bar_time<end).order_by(Candle.bar_time).limit(1200))]
     if ready(factory):
-        info=coverage(key,years,now,factory=factory,known_days=set(days))
+        info=coverage(key,years,now,factory=factory,known_days={day for day in days if day>=first})
     else:
         info={'state':'migration_required','pending':False,'message':'Saved candles remain visible; apply the database history migration to recover missing data.'}
     result=_periods(daily,'week' if tf=='1W' else 'month') if tf in ('1W','1M') and daily else daily or native
     info.update(has_older=False,source='saved_daily',years=years)
+    if warmup_sessions:info['warmup_sessions']=sum(day<first for day in ordered if day in visible)
     return result,info

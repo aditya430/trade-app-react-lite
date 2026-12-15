@@ -52,7 +52,7 @@ from .strategy_catalog import STRATEGIES
 ALIASES = {row["api_path"]:row["id"] for row in STRATEGIES if row["api_path"] and row["positions"]}
 ALIASES['fno-leadership']='fnoLeadership'  # private ranking dependency only
 ALIASES['fno-leadership']='fnoLeadership'  # private ranking dependency only
-ANALYTICAL_SOURCES=frozenset({'flagPole','high52Breakout','athBreakout'})
+ANALYTICAL_SOURCES=frozenset({'flagPole','high52Breakout','athBreakout','emaScanner'})
 
 
 def strategy_id(value):

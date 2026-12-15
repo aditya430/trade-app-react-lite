@@ -154,3 +154,21 @@ def test_reconnect_can_resume_immediately_without_retrying_same_bad_token(saved)
     assert cash.request(KEY,'ABC',1,NOW+timedelta(seconds=1),retry=True,factory=a.factory)['pending']
     tick(a,client,NOW+timedelta(seconds=1))
     assert len(client.calls)==1
+
+
+def test_ema_warmup_reuses_at_most_251_saved_sessions_without_expanding_coverage(saved):
+    a=saved
+    days=[];day=LAST
+    while len(days)<300:
+        if day.weekday()<5:days.append(day)
+        day-=timedelta(days=1)
+    seed(a,days)
+    normal,normal_info=cash.read(KEY,1,NOW,factory=a.factory)
+    warmed,info=cash.read(KEY,1,NOW,factory=a.factory,warmup_sessions=251)
+    assert len(normal)==2 and len(warmed)==251
+    assert info['warmup_sessions']==249
+    assert info['saved_candles']==normal_info['saved_candles']==2
+    assert info['requested_from']==str(FIRST) and info['available_from']==str(FIRST)
+    with a.factory() as db:
+        assert db.scalar(select(func.count()).select_from(Job))==0
+        assert db.scalar(select(func.count()).select_from(Candle))==300

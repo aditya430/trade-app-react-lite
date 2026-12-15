@@ -865,6 +865,111 @@
           "label": "History coverage"
         }
       ]
+    },
+    "emaScanner": {
+      "description": "Daily EMA 10/20/50 proximity within \u00b11%, labelled Above / Below / At EMA. A bullish bounce requires the previous daily close above its EMA, today's low strictly below the prior daily EMA, and a recovery above both the updated daily EMA and the previous close; the low must remain within the existing 1% support zone. Five periods plus a previous bar of continuous saved history are required. Intraday observations are provisional, checked every 30 minutes; no paper trading.",
+      "note": "Default: newest signal / observation first \u00b7 Near = within \u00b11%, with Above / Below labels \u00b7 Bounce = below EMA then reclaimed \u00b7 daily EMA 10 / 20 / 50 checked every 30 minutes during market hours; daily confirmations after 6 PM IST.",
+      "columns": [
+        "rs_rating",
+        {
+          "key": "watchlist:Signal time",
+          "label": "Signal time",
+          "datetime": true,
+          "help": "Completed daily signal session or actual provider observation time in IST. Results default to newest first before pagination; this is not an inferred intraday crossing time."
+        },
+        {
+          "key": "stock_type",
+          "label": "Stock type",
+          "help": "Current saved F&O membership. All prices and EMAs refer to the underlying cash stock."
+        },
+        {
+          "key": "watchlist:EMA matches",
+          "label": "Matches"
+        },
+        {
+          "key": "watchlist:Signal basis",
+          "label": "Basis"
+        },
+        {
+          "key": "price",
+          "label": "Cash price",
+          "numeric": true,
+          "help": "Completed daily close or the provider price at the recorded provisional observation. See Basis and popup observation time."
+        },
+        {
+          "key": "watchlist:EMA 10",
+          "label": "EMA 10",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:Distance 10 %",
+          "label": "From EMA 10",
+          "numeric": true,
+          "percent": true,
+          "signed": true
+        },
+        {
+          "key": "watchlist:EMA 20",
+          "label": "EMA 20",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:Distance 20 %",
+          "label": "From EMA 20",
+          "numeric": true,
+          "percent": true,
+          "signed": true
+        },
+        {
+          "key": "watchlist:EMA 50",
+          "label": "EMA 50",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:Distance 50 %",
+          "label": "From EMA 50",
+          "numeric": true,
+          "percent": true,
+          "signed": true
+        }
+      ],
+      "details": [
+        {
+          "key": "watchlist:EMA 10 state",
+          "label": "EMA 10 state"
+        },
+        {
+          "key": "watchlist:EMA 20 state",
+          "label": "EMA 20 state"
+        },
+        {
+          "key": "watchlist:EMA 50 state",
+          "label": "EMA 50 state"
+        },
+        {
+          "key": "watchlist:Signal date",
+          "label": "Signal date"
+        },
+        {
+          "key": "watchlist:Observed at",
+          "label": "Observed at"
+        },
+        {
+          "key": "watchlist:Day open",
+          "label": "Day open",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:Day high",
+          "label": "Day high",
+          "numeric": true
+        },
+        {
+          "key": "watchlist:Day low",
+          "label": "Day low",
+          "numeric": true
+        }
+      ]
     }
   }
 }

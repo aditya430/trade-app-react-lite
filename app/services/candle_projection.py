@@ -147,7 +147,9 @@ def upsert(db, values, dirty=True, *, retention_at=None):
             set_=update,
             where=or_(newer, and_(ex.origin == "rollup", Candle.origin == "rollup", material)),
         )
-        changed.extend(db.execute(statement.returning(Candle.instrument_key, Candle.interval, Candle.bar_time)).all())
+        changed.extend(db.execute(statement.returning(Candle.instrument_key, Candle.interval, Candle.bar_time,Candle.updated_at)).all())
+    from .ema_screener_revision import changed as changed_daily
+    changed_daily(db,changed)
     return len(changed)
 
 

@@ -7,6 +7,7 @@ SCANNERS=(
     ('vcp','VCP',('vcp',)),
     ('momentumLeaders','Momentum Leaders',MOMENTUM_MEMBERS),
     ('leaderPullback21','Leader Pullback to 21 EMA',('leaderPullback21',)),
+    ('emaScanner','EMA Near & Bounce',('emaScanner',)),
     ('flagPole','Flag & Pole',('flagPole',)),
     ('high52Breakout','52-week High Breakout',('high52Breakout',)),
     ('athBreakout','ATH Breakout',('athBreakout',)),
@@ -16,7 +17,7 @@ SCANNERS=(
 def allowed(user):
     result=[]
     for identity,name,members in SCANNERS:
-        permitted=list(members) if identity in {'flagPole','high52Breakout','athBreakout'} and can_access_scanner(user,'researchTerminal') else [member for member in members if can_access_scanner(user,member)]
+        permitted=list(members) if identity in {'flagPole','high52Breakout','athBreakout','emaScanner'} and can_access_scanner(user,'researchTerminal') else [member for member in members if can_access_scanner(user,member)]
         if not permitted:continue
         base=BY_ID.get(permitted[0],BY_ID['futuresMomentum'])
         result.append({'id':identity,'name':name,'group':'cash','members':permitted,

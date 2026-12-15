@@ -109,7 +109,7 @@ def candidate(row, source, index):
     result['source_id'] = source
     if source == 'vcp':
         result['watchlist'] = {key:scalar(row.get(key)) for key in VCP_FIELDS if key in row}
-    if source in {'tightBaseBreakout','leaderPullback21','breakoutScanner','flagPole','high52Breakout','athBreakout'}:
+    if source in {'tightBaseBreakout','leaderPullback21','breakoutScanner','flagPole','high52Breakout','athBreakout','emaScanner'}:
         result['watchlist']={key:scalar(row.get(key)) for key in NATIVE_FIELDS[source] if key in row}
         if source=='breakoutScanner':result['watchlist'].update(pnf_display_fields(row))
         if source=='leaderPullback21' and isinstance(row.get('touch_dates'),list):
@@ -156,7 +156,7 @@ IB_FIELDS=('mother_date','mother_open','mother_high','mother_low','mother_close'
     'inside_dates','nested_count','data_through','setup_basis','side','futures_contract',
     'entry_trigger_long','entry_trigger_short','entry_trigger','stop_price','stop_long','stop_short','risk_pct',
     'rsi_at_entry','rvol_at_entry','rvol_tod_at_entry','lots_per_trade','lot_size')
-CARD_FIELDS = {'id','source_id','symbol','rs_rating','rs_as_of','price','change_pct','rank','score','weekly_close','daily_ema50','watchlist','sector','industry','company','contract','instrument_key','signal_at'}
+CARD_FIELDS = {'id','source_id','symbol','rs_rating','rs_as_of','price','change_pct','rank','score','weekly_close','daily_ema50','watchlist','sector','industry','company','contract','instrument_key','signal_at','stock_type'}
 CARD_SOURCE_FIELDS = sorted({name for field in CARD_FIELDS for name in FIELDS.get(field, ())} |
                            {'setup_id','signal_key','entry_contract','selected_contract','price_date'} | set(VCP_FIELDS) | set(IB_FIELDS) | ALL_NATIVE_FIELDS)
 
@@ -165,13 +165,16 @@ TIGHT_BASE_CHECKS=('history','rs','market','trend','near_high','base','breakout'
 PULLBACK_CHECKS=('history','rs','market','trend','near_high','rising_averages','touch','reclaim')
 
 
-def card_pages(db, ids, query, offsets, limit, sizes=None, symbols=None, fields=None,*,ratings=None,minimum_rs=0,rs_above=None,unique_symbols=False,qualified_base_only=False,include_members=False,row_symbols=None):
+def card_pages(db, ids, query, offsets, limit, sizes=None, symbols=None, fields=None,*,ratings=None,minimum_rs=0,rs_above=None,unique_symbols=False,qualified_base_only=False,include_members=False,ema_period=0,ema_state='all',row_symbols=None):
     """Filter saved pattern checks before counts/paging; never evaluate or read books."""
+    from .ema_screener import RULE_VERSION as EMA_RULES
     from .terminal_rankings import saved_rating
     membership=",jsonb_agg(DISTINCT upper(btrim(COALESCE(c.value->>'symbol',c.value->>'Symbol')))) AS members" if include_members else ''
     rows = db.execute(text(f"""
         WITH raw AS (
             SELECT s.strategy_id, e.value, e.n,
+                   CASE WHEN s.strategy_id='emaScanner' AND jsonb_typeof(e.value->'signal_order')='number'
+                       THEN (e.value->>'signal_order')::numeric END AS recent_order,
                    row_number() OVER (PARTITION BY s.strategy_id,upper(btrim(COALESCE(e.value->>'symbol',e.value->>'Symbol'))) ORDER BY e.n) AS occurrence,
                    COALESCE((CAST(:ratings AS jsonb)->>upper(btrim(COALESCE(e.value->>'symbol',e.value->>'Symbol'))))::double precision,
                        {saved_rating()}) AS rating
@@ -182,6 +185,11 @@ def card_pages(db, ids, query, offsets, limit, sizes=None, symbols=None, fields=
               AND btrim(COALESCE(e.value->>'symbol',e.value->>'Symbol','')) <> ''
               AND (:all_symbols OR upper(btrim(COALESCE(e.value->>'symbol',e.value->>'Symbol'))) = ANY(:symbols))
               AND strpos(upper(COALESCE(e.value->>'symbol',e.value->>'Symbol','')),upper(:query)) > 0
+              AND (s.strategy_id!='emaScanner' OR (e.value->>'ema_rules_version'=:ema_rules AND EXISTS (
+                  SELECT 1 FROM jsonb_each(CASE WHEN jsonb_typeof(e.value->'ema_matches')='object'
+                    THEN e.value->'ema_matches' ELSE '{{}}'::jsonb END) m
+                  WHERE (:ema_period=0 OR m.key=:ema_key)
+                    AND (:ema_state='all' OR m.value->:ema_state='true'::jsonb))))
               AND (NOT :qualified_base_only OR NOT (CAST(:pattern_checks AS jsonb) ? s.strategy_id) OR (
                   jsonb_typeof(e.value->'checks')='object'
                   AND e.value->'checks' @> (CAST(:pattern_checks AS jsonb)->s.strategy_id)
@@ -189,7 +197,7 @@ def card_pages(db, ids, query, offsets, limit, sizes=None, symbols=None, fields=
                       THEN e.value->'checks' ELSE '{{}}'::jsonb END) ck
                       WHERE ck.value->'passed' IS DISTINCT FROM 'true'::jsonb)))
         ), candidates AS (
-            SELECT *,row_number() OVER (PARTITION BY strategy_id ORDER BY n) AS pos
+            SELECT *,row_number() OVER (PARTITION BY strategy_id ORDER BY recent_order DESC NULLS LAST,n) AS pos
             FROM raw WHERE (NOT :unique_symbols OR strategy_id='ibrScanner' OR occurrence=1)
                 AND (strategy_id!='flagPole' OR rating BETWEEN 60 AND 99)
                 AND (:minimum_rs=0 OR rating BETWEEN :minimum_rs AND 99)
@@ -198,7 +206,7 @@ def card_pages(db, ids, query, offsets, limit, sizes=None, symbols=None, fields=
         SELECT c.strategy_id, count(*) AS total,
             COALESCE(jsonb_agg((SELECT jsonb_object_agg(f.key,f.value)
                 FROM jsonb_each(CASE WHEN c.strategy_id='breakoutScanner' AND jsonb_typeof(c.value->'criteria')='object'
-                    THEN (c.value->'criteria')||c.value ELSE c.value END) AS f WHERE f.key=ANY(:fields)) ORDER BY c.n)
+                    THEN (c.value->'criteria')||c.value ELSE c.value END) AS f WHERE f.key=ANY(:fields)) ORDER BY c.pos)
                 FILTER (WHERE (:selected_page OR c.pos > COALESCE((CAST(:pages AS jsonb)->>c.strategy_id)::int,0)
                     AND ((CAST(:sizes AS jsonb)->>c.strategy_id)='all' OR c.pos <= COALESCE((CAST(:pages AS jsonb)->>c.strategy_id)::int,0)+COALESCE(NULLIF(CAST(:sizes AS jsonb)->>c.strategy_id,'all')::int,:limit)))
                     AND (:all_row_symbols OR upper(btrim(COALESCE(c.value->>'symbol',c.value->>'Symbol'))) = ANY(:row_symbols))), '[]'::jsonb) AS rows {membership}
@@ -207,6 +215,7 @@ def card_pages(db, ids, query, offsets, limit, sizes=None, symbols=None, fields=
            'all_symbols':symbols is None,'symbols':list(symbols or ()),'ratings':json.dumps(ratings or {}),
            'selected_page':row_symbols is not None,'all_row_symbols':row_symbols is None,'row_symbols':list(row_symbols or ()),
            'minimum_rs':minimum_rs,'rs_above':-1 if rs_above is None else rs_above,'unique_symbols':unique_symbols,
+           'ema_period':ema_period,'ema_key':str(ema_period),'ema_state':ema_state,'ema_rules':EMA_RULES,
            'qualified_base_only':qualified_base_only,'pattern_checks':json.dumps({identity:{key:{'passed':True} for key in checks} for identity,checks in [('tightBaseBreakout',TIGHT_BASE_CHECKS),('leaderPullback21',PULLBACK_CHECKS)]})}).all()
     result=({row.strategy_id:row.rows for row in rows}, {row.strategy_id:row.total for row in rows})
     return (*result,{row.strategy_id:row.members for row in rows}) if include_members else result
@@ -318,13 +327,17 @@ def chart(user, source, symbol, tf, instrument, before=None, instrument_key=None
     interval, days, bucket = TIMEFRAMES[tf]
     if instrument=='cash' and tf in ('1D','1W','1M'):
         from .cash_chart_history import read
-        saved,info=read(key,years,now,tf,before,factory=SessionLocal)
+        warmup={'warmup_sessions':251} if source=='emaScanner' and tf=='1D' and not before else {}
+        saved,info=read(key,years,now,tf,before,factory=SessionLocal,**warmup)
         raw={'data':{'candles':saved},'_chart_history':info}
     else:
         page = dict(tf=tf, coarse=True, limit=1200, before=before)
         raw = paged_payload(key, interval, (now.date()-timedelta(days=days)).isoformat(), now.date().isoformat(),
                             client=None, factory=SessionLocal, now=now, page=page)
     candles = candles_from_payload(raw.get('data', {}).get('candles', []))
+    ema_daily=source=='emaScanner' and instrument=='cash' and tf=='1D'
+    if ema_daily:
+        candles=[{**bar,'completed':True} for bar in candles]
     # paged_payload already returns native/derived coarse candles.
     if not before:
         try:
@@ -336,7 +349,11 @@ def chart(user, source, symbol, tf, instrument, before=None, instrument_key=None
             error('terminal:live-tail', type(exc).__name__, 'Shared live tail unavailable; saved chart retained')
             minutes = []
         if tf in ('1D', '1W', '1M'):
-            candles = merge_session_bar(candles, minutes, tf) if minutes else candles
+            merged = merge_session_bar(candles, minutes, tf) if minutes else candles
+            if ema_daily and minutes and len(merged)>len(candles):
+                merged[-1]={**merged[-1],'time':datetime.fromisoformat(minutes[0]['time']).replace(hour=9,minute=15,second=0,microsecond=0).isoformat(),
+                            'provisional':True,'observed_at':minutes[-1]['time']}
+            candles=merged
         elif minutes:
             size = {'5m':5,'15m':15,'30m':30,'1h':60,'4h':240}[tf]
             by_time = {r['time']:r for r in candles}
@@ -344,7 +361,7 @@ def chart(user, source, symbol, tf, instrument, before=None, instrument_key=None
             candles = sorted(by_time.values(), key=lambda r:r['time'])[-1200:]
     return dict(status='ok' if candles else 'unavailable', symbol=symbol, instrument=instrument, tf=tf,
                 instrument_key=key, contract=contract.get('trading_symbol'), candles=candles,
-                history=raw.get('_chart_history', {}), source_at=candles[-1]['time'] if candles else None,
+                history=raw.get('_chart_history', {}), source_at=candles[-1].get('observed_at',candles[-1]['time']) if candles else None,
                 reason=None if candles else (raw.get('_chart_history',{}).get('message') or 'No saved candles for this exact instrument and timeframe'))
 
 

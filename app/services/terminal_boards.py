@@ -138,9 +138,10 @@ def merged_stock(raw,ratings,as_of):
         'origins':origins,'source_count':len(origins),'watchlists':' · '.join(o['name'] for o in origins)},ratings,as_of)
 
 
-def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,minimum_rs=0,compact=True,sizes=None,universe='nifty500',rs_above=None,market='all',combined=False,match_offset=0,match_limit=20,detail_symbols=None,momentum_tier='all'):
+def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,minimum_rs=0,compact=True,sizes=None,universe='nifty500',rs_above=None,market='all',combined=False,match_offset=0,match_limit=20,detail_symbols=None,momentum_tier='all',ema_period=0,ema_state='all'):
     from . import screener_terminal as terminal
     from . import high_breakouts as highs
+    from . import ema_screener as emas
     from . import terminal_refresh
     all_definitions=allowed(user)
     definitions=[row for row in all_definitions if source is None or row['id']==source]
@@ -154,6 +155,7 @@ def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,min
         or any(key not in keys or type(value) is not int or not 0<=value<=100000 for key,value in offsets.items())
         or any(key not in keys or not (value=='all' or type(value) is int and value in (20,25,50,100)) for key,value in sizes.items())
         or any(key!='momentumLeaders' and value=='all' and offsets.get(key,0)!=0 for key,value in sizes.items())
+        or type(ema_period) is not int or ema_period not in (0,10,20,50) or ema_state not in ('all','near','bounce')
         or type(combined) is not bool or type(match_offset) is not int or not 0<=match_offset<=100000
         or type(match_limit) is not int or match_limit not in (20,50,100)
         or detail_symbols is not None and (not isinstance(detail_symbols,list) or len(detail_symbols)>100
@@ -172,37 +174,56 @@ def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,min
             pass  # Unknown membership must not be labelled Cash.
     with terminal.SessionLocal() as db:
         refresh_stamp=select(AppRuntimeState.updated_at).where(AppRuntimeState.key==terminal_refresh.STATE).scalar_subquery()
+        live_stamp=select(AppRuntimeState.updated_at).where(AppRuntimeState.key=='ema:intraday-check:v1').scalar_subquery()
         saved={row.strategy_id:row for row in db.execute(select(StrategyReadModel.strategy_id,StrategyReadModel.versions,
-            StrategyReadModel.source_at,StrategyReadModel.updated_at,refresh_stamp.label('refresh_stamp')).where(StrategyReadModel.strategy_id.in_(ids)))}
+            StrategyReadModel.source_at,StrategyReadModel.updated_at,refresh_stamp.label('refresh_stamp'),live_stamp.label('live_stamp')).where(StrategyReadModel.strategy_id.in_(ids)))}
         rs=terminal.rs_record(db) if ids else None
         full_stamps=ranking_stamps(db,ids)
         high_ids=[key for key in highs.IDS if key in keys]
         high_stamp=db.scalar(select(AppRuntimeState.updated_at).where(AppRuntimeState.key==highs.STATE)) if query.strip() and high_ids else None
-        representation=['lite-patterns-v12-counts',SCHEMA_VERSION,ids,source,query,sorted(offsets.items()),sorted(sizes.items()),limit,minimum_rs,rs_above,universe,universe_version,market,market_version,fno_version,combined,match_offset,match_limit,detail_symbols,momentum_tier,
+        representation=['lite-patterns-v13-ema',emas.RULE_VERSION,ema_period,ema_state,SCHEMA_VERSION,ids,source,query,sorted(offsets.items()),sorted(sizes.items()),limit,minimum_rs,rs_above,universe,universe_version,market,market_version,fno_version,combined,match_offset,match_limit,detail_symbols,momentum_tier,
             int(datetime.now(timezone.utc).timestamp()//300),
-            [(key,row.versions.get('watchlist_rows'),row.versions.get('metadata_json') if key in ('futuresMomentum','flagPole') or key in highs.IDS else None,str(row.source_at)) for key,row in sorted(saved.items())],
+            [(key,row.versions.get('watchlist_rows'),row.versions.get('metadata_json') if key in ('futuresMomentum','flagPole',emas.IDENTITY) or key in highs.IDS else None,str(row.source_at)) for key,row in sorted(saved.items())],
             sorted((key,str(stamp)) for key,stamp in full_stamps.items()),
-            [rs.key,str(rs.updated_at)] if rs else None,str(high_stamp),max((str(row.refresh_stamp) for row in saved.values()),default='')]
+            [rs.key,str(rs.updated_at)] if rs else None,str(high_stamp),max((str(row.refresh_stamp) for row in saved.values()),default=''),max((str(row.live_stamp) for row in saved.values()),default='') if emas.IDENTITY in keys else None]
         token=hashlib.sha256(json.dumps(representation).encode()).hexdigest()[:32]
         if token==version:return {'status':'unchanged','version':token}
         refresh=terminal_refresh.display(db.scalar(select(AppRuntimeState.payload).where(AppRuntimeState.key==terminal_refresh.STATE)))
+        if emas.IDENTITY in keys:
+            from .ema_screener_live import STATE as LIVE_EMA_STATE,session_slot
+            live_now=datetime.now(ZoneInfo('Asia/Kolkata'))
+            slot=session_slot(live_now)
+            if slot:
+                live_state=db.scalar(select(AppRuntimeState.payload).where(AppRuntimeState.key==LIVE_EMA_STATE)) or {}
+                due=live_state.get('next_update_at') if live_state.get('session')==str(live_now.date()) else slot[1].isoformat()
+                if live_state.get('phase')=='running' and live_state.get('started_at') and (live_now-datetime.fromisoformat(live_state['started_at'])).total_seconds()>120:
+                    due=live_state.get('slot_end',slot[1].isoformat())
+                refresh={**refresh,'next_update_at':due,'minimum_seconds':60,'message':'Daily EMA proximity / bounce checks run every 30 minutes during market hours. Intraday matches are provisional; other pattern scans retain their day-end schedule.'}
+            elif live_now.hour>=18:
+                from datetime import timedelta
+                refresh={**refresh,'next_update_at':(live_now+timedelta(minutes=15)).isoformat(),'minimum_seconds':900,
+                    'message':'EMA daily results reuse saved candles after 6:00 PM IST; repaired inputs are checked at most every 15 minutes.'}
         snapshot=db.scalar(select(AppRuntimeState.payload).where(AppRuntimeState.key==rs.key)) if rs else {}
         ratings={symbol:value for symbol,raw in ((snapshot or {}).get('ratings') or {}).items()
             if (value:=terminal.number(raw)) is not None and 1<=value<=99}
         as_of=(snapshot or {}).get('as_of')
-        diagnostic_ids=high_ids+(['flagPole'] if 'flagPole' in keys else [])
+        diagnostic_ids=high_ids+[key for key in ('flagPole',emas.IDENTITY) if key in keys]
         diagnostic_rows=list(db.execute(select(StrategyReadModel.strategy_id,
             StrategyReadModel.metadata_json['screener_diagnostics'].label('diagnostics'),
             StrategyReadModel.metadata_json['rules'].label('rules'),StrategyReadModel.metadata_json['rules_version'].label('rules_version')).where(StrategyReadModel.strategy_id.in_(diagnostic_ids)))) if diagnostic_ids else []
         high_diagnostics={row.strategy_id:row.diagnostics for row in diagnostic_rows}
         flag_rules=next((row.rules for row in diagnostic_rows if row.strategy_id=='flagPole'),None)
+        ema_rules=next((row.rules_version for row in diagnostic_rows if row.strategy_id==emas.IDENTITY),None)
+        from .terminal_snapshots import PREFIX
+        ema_baseline=db.get(AppRuntimeState,PREFIX+emas.IDENTITY) if emas.IDENTITY in keys else None
+        ema_baselines=dict(ema_baseline.payload or {}) if ema_baseline else {}
         high_inspections=highs.inspect_saved(db,query,high_ids,all_symbols,LABELS[universe],ratings,minimum_rs,rs_above) if query.strip() and high_ids else {}
         if market!='all' and query.strip().upper() in all_symbols and query.strip().upper() not in symbols:
             high_inspections={identity:f"{query.strip().upper()} is excluded by the {'F&O-only' if market=='fno' else 'Cash-only'} filter. Select All stocks to include it." for identity in high_ids}
         singles=[row['id'] for row in definitions if row['id']!='momentumLeaders']
         lists,totals,memberships=terminal.card_pages(db,singles,query,offsets,limit,sizes,symbols,[] if combined or detail_symbols is not None else public_fields(vcp='vcp' in singles),
             ratings=ratings,minimum_rs=minimum_rs,rs_above=rs_above,unique_symbols=True,qualified_base_only=True,include_members=True,
-            **({'row_symbols':[]} if combined or detail_symbols is not None else {})) if singles else ({},{},{})
+            ema_period=ema_period,ema_state=ema_state,**({'row_symbols':[]} if combined or detail_symbols is not None else {})) if singles else ({},{},{})
         # Chips need all permitted counts even when only one result page is open.
         # Count-only SQL projects no watchlist rows, candles, books or diagnostics.
         counts={definition['id']:0 for definition in all_definitions}
@@ -210,7 +231,7 @@ def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,min
         if other_singles:
             _,other_totals=terminal.card_pages(db,other_singles,query,{},limit,{},symbols,[],
                 ratings=ratings,minimum_rs=minimum_rs,rs_above=rs_above,unique_symbols=True,
-                qualified_base_only=True,row_symbols=[])
+                qualified_base_only=True,row_symbols=[],ema_period=ema_period,ema_state=ema_state)
             counts.update(other_totals)
             if 'flagPole' in other_singles and saved.get('flagPole'):
                 from .flag_pole import RULES as CURRENT_FLAG_RULES
@@ -240,7 +261,7 @@ def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,min
             if singles and match_page['symbols']:
                 lists,_=terminal.card_pages(db,singles,query,{},limit,{},match_page['symbols'],public_fields(vcp='vcp' in singles),
                     ratings=ratings,minimum_rs=minimum_rs,rs_above=rs_above,unique_symbols=True,qualified_base_only=True,
-                    row_symbols=match_page['symbols'])
+                    row_symbols=match_page['symbols'],ema_period=ema_period,ema_state=ema_state)
         cards=[]
         for definition in definitions:
             key=definition['id'];offset=offsets.get(key,0);page_size=sizes.get(key,limit)
@@ -284,6 +305,16 @@ def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,min
                 cards[-1]['coverage_message']=highs.coverage_message(key,high_diagnostics.get(key))
                 cards[-1]['inspection_message']=high_inspections.get(key)
                 if not total:cards[-1]['reason']=high_inspections.get(key) or highs.empty_reason(key,high_diagnostics.get(key))
+            if key==emas.IDENTITY:
+                cards[-1]['filters']={'period':ema_period,'state':ema_state,'rules_version':emas.RULE_VERSION}
+                if present and ema_rules!=emas.RULE_VERSION:
+                    cards[-1].update(status='partial',reason='EMA results are awaiting the next scheduled check with the updated below-EMA bounce rule.',coverage_message='Older bounce labels are hidden until the saved results have been refreshed. New/Dropped comparison is paused.')
+                diagnostics=high_diagnostics.get(key) or {}
+                if diagnostics and not diagnostics.get('complete') and ema_rules==emas.RULE_VERSION:
+                    cards[-1]['status']='partial'
+                    cards[-1]['coverage_message']=('Intraday quote snapshot, not a daily-close confirmation. Fresh observations are shown; Dropped comparison waits for the completed daily scan.' if diagnostics.get('intraday') else 'Current verified EMA matches are shown. Missing candles or warm-up remain unavailable; Dropped comparison is paused until coverage is complete.')
+                for row in rows:
+                    row['stock_type']='Unavailable' if fno_symbols is None else 'F&O' if row['symbol'] in fno_symbols else 'Cash'
             if key=='flagPole' and (diagnostics:=high_diagnostics.get(key)):
                 pending=diagnostics.get('pending') or {}
                 if not diagnostics.get('complete'):
@@ -305,6 +336,43 @@ def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,min
         if diagnostics:
             card['coverage']={name:diagnostics.get(name) for name in ('as_of','universe_total','eligible','evaluated','pending_count','excluded_rs','complete')}
             card['coverage']['exclusions']=diagnostics.get('counts',{})
+    for card in cards:
+        identity=card['source']['id']
+        if identity!=emas.IDENTITY:continue
+        stored=ema_baselines;diagnostics=high_diagnostics.get(identity) or {}
+        if query.strip() and ema_rules==emas.RULE_VERSION:
+            exact=query.strip().upper()
+            with terminal.SessionLocal() as db:
+                reason=db.scalar(select(StrategyReadModel.metadata_json['stock_explanations'][exact]).where(StrategyReadModel.strategy_id==identity))
+            if market!='all' and exact in all_symbols and exact not in symbols:
+                reason=f"Excluded by the {'F&O-only' if market=='fno' else 'Cash-only'} filter"
+            if reason:
+                card['inspection_message']=f"{exact} · {diagnostics.get('as_of')}: {reason}."
+                if not card['rows']:card['reason']=card['inspection_message']
+        latest=stored.get('current')
+        if latest and latest.get('rules_version')!=emas.RULE_VERSION:latest=None
+        def projected(snapshot):
+            result=[]
+            for n,raw in enumerate((snapshot or {}).get('items') or []):
+                if not emas.matches_filter(raw,ema_period,ema_state):continue
+                item=terminal.candidate(raw,identity,n)
+                if not item:continue
+                item['symbol']=item['symbol'].strip().upper();item=terminal.enrich_rating(item,ratings,as_of)
+                rating=item.get('rs_rating')
+                if item['symbol'] not in symbols or query.upper() not in item['symbol']:continue
+                if minimum_rs and (rating is None or rating<minimum_rs):continue
+                if rs_above is not None and (rating is None or rating<=rs_above):continue
+                item['stock_type']='Unavailable' if fno_symbols is None else 'F&O' if item['symbol'] in fno_symbols else 'Cash'
+                result.append({key:value for key,value in item.items() if key in terminal.CARD_FIELDS})
+            return result
+        if latest:
+            old_rows=projected(latest)
+            card['coverage']={**card.get('coverage',{}),'last_complete_session':latest.get('as_of')}
+            card['last_complete']={'as_of':latest.get('as_of'),'source_at':latest.get('source_at'),'rows':[r for r in old_rows if not combined or r['symbol'] in match_page['symbols']],'members':[r['symbol'] for r in old_rows]}
+            baseline=stored.get('previous') if card.get('status')!='partial' and latest.get('as_of')==diagnostics.get('as_of') else latest
+            if baseline and baseline.get('rules_version')==emas.RULE_VERSION:
+                card['comparison_baseline']={'at':baseline.get('source_at'),'symbols':[r['symbol'] for r in projected(baseline)]}
+                if detail_symbols is not None:card['comparison_rows']=[r for r in projected(baseline) if r['symbol'] in match_page['symbols']]
     stock_details={}
     if any(card['rows'] for card in cards) or detail_symbols is not None:
         from .terminal_research import completed_session
@@ -324,7 +392,7 @@ def board(user,group,*,version='',query='',offsets=None,limit=20,source=None,min
             for row in card['rows']:
                 row['instrument_key']=instruments.get(row['symbol'])
                 row['contract']=row['symbol'];row.update(metrics.get(row['symbol'],{}))
-                if row.get('cash_close') is not None:
+                if row.get('cash_close') is not None and not (card['source']['id']==emas.IDENTITY and row.get('watchlist',{}).get('Signal basis')=='Intraday snapshot'):
                     row['price']=row['cash_close'];row['change_pct']=row.get('cash_change_pct');row['price_as_of']=row.get('metrics_as_of')
     counts.update({card['source']['id']:card['total'] for card in cards})
     return {'status':'ok','group':'cash','cards':cards,'counts':counts,'version':token,'rs_as_of':as_of,
