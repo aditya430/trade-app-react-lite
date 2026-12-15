@@ -57,3 +57,19 @@ test('closed trades are excluded while partially open positions remain visible',
  const refreshed=currentTradeAlerts({...data,total:1,events:[data.events[1]]},now);
  assert.equal(refreshed.total,1);assert.deepEqual(refreshed.events.map(e=>e.id),['partial']);
 });
+
+test('retired monthly spreads and weekly Existing Rules cannot reappear from older responses',()=>{
+ const events=[
+  {id:'spread',scanner_id:'monthlyOptionBuying',book:'original',side:'BULL CALL SPREAD'},
+  {id:'existing',scanner_id:'weeklyOptionBuying',book:'original',side:'BULLISH'},
+  {id:'unknown',scanner_id:'monthlyOptionBuying',side:'BULL CALL SPREAD'},
+  {id:'monthly',scanner_id:'monthlyOptionBuying',book:'unhedged',side:'LONG CE'},
+  {id:'weekly',scanner_id:'weeklyOptionBuying',book:'unhedged',side:'BULLISH'},
+  {id:'selling',scanner_id:'monthlyOptionSelling',side:'SHORT PUT'},
+ ].map(event=>({...event,sort_at:'2026-12-16T05:30:00Z'}));
+ const data={week_start:start,reset_at:reset,total:events.length,events};
+ const visible=currentTradeAlerts(data,now);
+ assert.deepEqual(visible.events.map(e=>e.id),['monthly','weekly','selling']);assert.equal(visible.total,3);
+ assert.deepEqual(unseenTradeAlerts(data,null,now).map(e=>e.id),['monthly','weekly','selling']);
+ assert.equal(data.events[0].side,'BULL CALL SPREAD'); // Never disguise a stored spread as a single call.
+});

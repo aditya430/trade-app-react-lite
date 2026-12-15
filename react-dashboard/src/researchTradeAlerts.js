@@ -12,10 +12,13 @@ export function saveTradeAlertState(storage,key,value){try{storage.setItem(key,J
 export function isIndexTradeAlert(event){
  return event?.segment==='index'||STRATEGY_BY_ID[event?.scanner_id]?.workspace==='index'||['index003','futuresIndexPnf','panchak'].includes(event?.scanner_id);
 }
+export function isRetiredBuyingTradeAlert(event){
+ return ['monthlyOptionBuying','weeklyOptionBuying'].includes(event?.scanner_id)&&(event.book_variant||event.book)!=='unhedged';
+}
 const inactiveStatuses=new Set(['closed','exited','flat','cancelled','canceled','rejected','failed','expired','candidate','pending','armed','watchlist','entry_pending']);
 export function currentTradeAlerts(data,now=Date.now()){
  if(!data||!(Date.parse(data.reset_at)>now&&Date.parse(data.week_start)<=now))return null;
- const events=data.events||[],visible=events.filter(event=>!isIndexTradeAlert(event)&&!inactiveStatuses.has(String(event.status||'').trim().toLowerCase())&&Date.parse(event.sort_at)>=Date.parse(data.week_start)&&Date.parse(event.sort_at)<=now);
+ const events=data.events||[],visible=events.filter(event=>!isIndexTradeAlert(event)&&!isRetiredBuyingTradeAlert(event)&&!inactiveStatuses.has(String(event.status||'').trim().toLowerCase())&&Date.parse(event.sort_at)>=Date.parse(data.week_start)&&Date.parse(event.sort_at)<=now);
  return visible.length===events.length?data:{...data,events:visible,total:Math.max(visible.length,(data.total??events.length)-(events.length-visible.length))};
 }
 export function unseenTradeAlerts(data,state,now=Date.now()){

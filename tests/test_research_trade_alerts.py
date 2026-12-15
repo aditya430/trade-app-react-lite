@@ -17,7 +17,7 @@ USER = {
     "is_admin": False,
     "scanner_permissions": ["researchAccess", "cash", "futuresMomentum", "monthlyOptionBuying"],
 }
-IDS = ["cash", "futuresMomentum", "monthlyOptionBuying", "vcp"]
+IDS = ["cash", "futuresMomentum", "monthlyOptionBuying", "weeklyOptionBuying", "vcp"]
 
 
 def row(symbol, at, **kw):
@@ -294,3 +294,42 @@ def test_partial_and_exit_pending_positions_remain_open_until_they_close():
         assert value and value["status"] == "Open"
     for status in ("Closed", " exited ", "Flat", "cancelled", "Expired"):
         assert alerts.entry(row("FINISHED", "2026-12-16T11:00:00+05:30", status=status), scanner, datetime.fromisoformat(START), NOW) is None
+
+
+@pytest.mark.parametrize("scanner_id", ["monthlyOptionBuying", "weeklyOptionBuying"])
+def test_retired_buying_books_never_leak_into_current_unhedged_notices(scanner_id):
+    current_side="LONG CE" if scanner_id=="monthlyOptionBuying" else "BULLISH"
+    positions=[]
+    for symbol in ("SONACOMS", "BOSCHLTF"):
+        positions.extend([
+            row(symbol, "2026-12-16T11:02:00+05:30", trade_id=symbol+":retired", book_variant="original",
+                side="BULL CALL SPREAD", legs=[{"side":"BUY","instrument_key":"legacy-call"}, {"side":"SELL","instrument_key":"legacy-hedge"}]),
+            row(symbol, "2026-12-16T11:03:00+05:30", trade_id=symbol+":unhedged", book_variant="unhedged",
+                side=current_side, legs=[{"side":"BUY","instrument_key":"current-call"}]),
+        ])
+    with SessionLocal.begin() as db:
+        model=db.get(StrategyReadModel,scanner_id)
+        if model is None:
+            model=StrategyReadModel(strategy_id=scanner_id,versions={},source_at=NOW,updated_at=NOW,
+                open_rows=[],closed_rows=[],watchlist_rows=[],metadata_json={},summary={})
+            db.add(model)
+        model.open_rows=deepcopy(positions)
+    result=alerts.history({**USER,"is_admin":True},now=NOW)
+    events=[event for event in result["events"] if event["scanner_id"]==scanner_id]
+    assert len(events)==2 and {event["symbol"] for event in events}=={"SONACOMS","BOSCHLTF"}
+    assert all(event["book"]=="unhedged" and event["side"]==current_side for event in events)
+    assert "BULL CALL SPREAD" not in str(events) and "legacy-hedge" not in str(events)
+    with SessionLocal() as db:
+        assert db.get(StrategyReadModel,scanner_id).open_rows==positions  # Frozen ledgers are never relabelled or altered.
+
+
+def test_old_option_projections_require_an_exact_current_book_identity():
+    scanner={"id":"monthlyOptionBuying","name":"Monthly Option Buying","workspace":"options"}
+    saved=row("EXACT", "2026-12-16T11:00:00+05:30", side="LONG CE")
+    for identity in ({"ledger_book":"monthlyOptionBuyingUnhedged"},
+                     {"position_id":"monthlyOptionBuyingUnhedged:EXACT:2026-12-29:1"},
+                     {"book":"unhedged"}):
+        event=alerts.entry({**saved,**identity},scanner,datetime.fromisoformat(START),NOW)
+        assert event and event["book"]=="unhedged"
+    assert alerts.entry(saved,scanner,datetime.fromisoformat(START),NOW) is None
+    assert alerts.entry({**saved,"book_variant":"original","ledger_book":"monthlyOptionBuyingUnhedged"},scanner,datetime.fromisoformat(START),NOW) is None

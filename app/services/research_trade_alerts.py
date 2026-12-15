@@ -15,6 +15,10 @@ from .app_auth import can_access_scanner, can_read_research
 from .strategy_catalog import STRATEGIES
 
 IST = ZoneInfo("Asia/Kolkata")
+BUYING_BOOKS = {
+    "monthlyOptionBuying": "monthlyOptionBuyingUnhedged",
+    "weeklyOptionBuying": "weeklyOptionBuyingUnhedged",
+}
 ENTRY_KEYS = (
     "entry_at",
     "entry_time",
@@ -36,6 +40,7 @@ FIELDS = (
     "id",
     "book",
     "book_variant",
+    "ledger_book",
     "profile",
     "instrument_key",
     "futures_instrument_key",
@@ -84,8 +89,22 @@ def number(value):
         return None
 
 
+def active_book(row, scanner):
+    """Retired buying ledgers still have exits, but cannot produce new notices."""
+    current = BUYING_BOOKS.get(scanner["id"])
+    if current is None:
+        return True
+    variant = row.get("book_variant")
+    if variant:
+        return variant == "unhedged"
+    # Older saved projections may retain the exact ledger identity only.
+    return row.get("ledger_book") == current or row.get("book") in ("unhedged", current) or str(
+        row.get("position_id") or ""
+    ).startswith(current + ":")
+
+
 def entry(row, scanner, after, now):
-    if scanner.get("workspace") == "index":
+    if scanner.get("workspace") == "index" or not active_book(row, scanner):
         return None
     if row.get("origin") in ("research", "backtest"):
         return None
@@ -120,7 +139,7 @@ def entry(row, scanner, after, now):
     )
     if isinstance(contract, dict):
         contract = contract.get("contract") or contract.get("instrument_key")
-    book = row.get("book_variant") or row.get("book") or ""
+    book = "unhedged" if scanner["id"] in BUYING_BOOKS else row.get("book_variant") or row.get("book") or ""
     identity = [
         scanner["id"],
         book,
@@ -162,7 +181,7 @@ def history(user, *, after=None, version="", offset=0, limit=25, now=None):
         "server_time": current.isoformat(),
         "week_start": start.isoformat(),
         "reset_at": reset.isoformat(),
-        "note": "Still-open current-week entries · resets Monday 00:00 IST · closed trades, prior-week holdings and Index strategies excluded",
+        "note": "Still-open current-week entries · resets Monday 00:00 IST · closed trades, prior-week holdings, retired option books and Index strategies excluded",
     }
     # The list belongs to the current trading week, not the first browser visit.
     # Accept older clients' baselines, but never let a redeploy hide this week's
@@ -197,7 +216,7 @@ def history(user, *, after=None, version="", offset=0, limit=25, now=None):
         token = sha256(
             json.dumps(
                 [
-                    "research-entries-v4-open-current-week",
+                    "research-entries-v5-active-books",
                     sorted(permitted),
                     since.isoformat(),
                     offset,
