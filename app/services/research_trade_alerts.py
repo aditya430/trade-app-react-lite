@@ -96,7 +96,7 @@ def entry(row, scanner, after, now):
     ):
         return None  # Contract continuation is an existing trade, not a new thesis.
     dated = next(((key, at) for key in ENTRY_KEYS if (at := stamp(row.get(key)))), None)
-    if not dated or not after < dated[1] <= now:
+    if not dated or not after <= dated[1] <= now:
         return None
     symbol = str(row.get("symbol") or row.get("Symbol") or row.get("symbol_name") or "").strip().upper()
     if not symbol:
@@ -158,16 +158,14 @@ def history(user, *, after=None, version="", offset=0, limit=25, now=None):
         "server_time": current.isoformat(),
         "week_start": start.isoformat(),
         "reset_at": reset.isoformat(),
-        "note": "New entries only · resets Monday 00:00 IST · existing positions are not alerts",
+        "note": "Current-week entries only · resets Monday 00:00 IST · prior-week holdings and Index strategies excluded",
     }
-    # First use creates a quiet server-time baseline; never flood the notice
-    # with existing positions. A previous week's baseline clips to Monday.
-    if after is None:
-        return {"status": "baseline", "events": [], "total": 0, "after": current.isoformat(), **meta}
-    since = stamp(after)
-    if since is None or since > current:
+    # The list belongs to the current trading week, not the first browser visit.
+    # Accept older clients' baselines, but never let a redeploy hide this week's
+    # entries. Prior-week positions remain excluded by their actual entry date.
+    if after is not None and ((previous := stamp(after)) is None or previous > current):
         raise ValueError("Invalid trade-alert baseline")
-    since = max(start, since)
+    since = start
     permitted = {
         s["id"]: s
         for s in STRATEGIES
@@ -195,7 +193,7 @@ def history(user, *, after=None, version="", offset=0, limit=25, now=None):
         token = sha256(
             json.dumps(
                 [
-                    "research-entries-v2-no-index",
+                    "research-entries-v3-current-week",
                     sorted(permitted),
                     since.isoformat(),
                     offset,

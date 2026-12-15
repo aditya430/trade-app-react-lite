@@ -93,11 +93,11 @@ def prepared(monkeypatch):
         db.query(StrategyReadModel).filter(StrategyReadModel.strategy_id.in_(IDS)).delete()
 
 
-def test_first_use_is_a_quiet_baseline_without_loading_existing_books(monkeypatch):
-    monkeypatch.setattr(alerts, "SessionLocal", lambda: pytest.fail("Initial baseline needs no book read"))
+def test_first_visit_after_deployment_recovers_the_current_week():
     result = alerts.history(USER, now=NOW)
-    assert result["status"] == "baseline" and result["events"] == [] and result["total"] == 0
-    assert result["after"] == NOW.isoformat() and result["week_start"] == START
+    assert result["status"] == "ok"
+    assert {r["symbol"] for r in result["events"]} == {"MONDAY", "NEW_CASH", "NEW_FUT", "NEW_OPTION", "FAST_EXIT"}
+    assert result["after"] == result["week_start"] == START
     assert result["reset_at"] == "2026-12-20T18:30:00+00:00"
 
 
@@ -118,18 +118,21 @@ def test_all_permitted_segments_only_show_actual_new_week_entries():
     assert "OLD_HELD" not in {r["symbol"] for r in alerts.history(USER, after=START, now=NOW)["events"]}
 
 
-def test_after_baseline_excludes_already_existing_positions_even_within_the_week():
+def test_legacy_browser_baseline_cannot_hide_current_week_entries():
     since = "2026-12-16T05:30:00+00:00"
     result = alerts.history(USER, after=since, now=NOW)
-    assert {r["symbol"] for r in result["events"]} == {"FAST_EXIT", "NEW_FUT", "NEW_OPTION"}
-    assert "NEW_CASH" not in str(result)  # Exactly at the baseline is already present.
+    first_visit = alerts.history(USER, now=NOW)
+    assert result["events"] == first_visit["events"]
+    assert result["version"] == first_visit["version"]
+    assert result["after"] == START
+    assert "OLD_HELD" not in {r["symbol"] for r in result["events"]}
 
 
 def test_monday_reset_and_utc_boundary():
     monday = datetime(2026, 12, 13, 18, 31, tzinfo=timezone.utc)
     with SessionLocal.begin() as db:
         model = db.get(StrategyReadModel, "cash")
-        model.open_rows = [row("SUNDAY", "2026-12-13T23:59:59+05:30"), row("MONDAY_NEW", "2026-12-14T00:00:30+05:30")]
+        model.open_rows = [row("SUNDAY", "2026-12-13T23:59:59+05:30"), row("MONDAY_NEW", "2026-12-14T00:00:00+05:30")]
     result = alerts.history(USER, after="2026-12-06T18:30:00+00:00", now=monday)
     assert result["after"] == START and [r["symbol"] for r in result["events"]] == ["MONDAY_NEW"]
 

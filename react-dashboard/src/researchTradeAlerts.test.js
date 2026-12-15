@@ -1,15 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {currentTradeAlerts,readTradeAlertState,saveTradeAlertState,tradeAlertStorageKey,unseenTradeAlerts,tradeAlertTime} from './researchTradeAlerts.js';
+import {currentTradeAlerts,readTradeAlertState,saveTradeAlertState,tradeAlertStorageKey,unseenTradeAlerts,tradeAlertTime,tradeAlertWeekStart} from './researchTradeAlerts.js';
 const start='2026-12-13T18:30:00Z',reset='2026-12-20T18:30:00Z',now=Date.parse('2026-12-16T06:00:00Z');
-test('only unseen entries after the quiet baseline are eligible',()=>{
- const data={week_start:start,reset_at:reset,events:[{id:'old',sort_at:'2026-12-16T04:00:00Z'},{id:'fresh',sort_at:'2026-12-16T05:30:00Z'}]};
- assert.deepEqual(unseenTradeAlerts(data,null,now),[]);
- const state={week_start:start,after:'2026-12-16T05:00:00Z',seen:[]};
- assert.deepEqual(unseenTradeAlerts(data,state,now).map(r=>r.id),['fresh']);
- assert.deepEqual(unseenTradeAlerts(data,{...state,seen:['fresh']},now),[]);
+test('first visit and legacy baselines show this week’s entries, never prior-week holdings',()=>{
+ const data={week_start:start,reset_at:reset,events:[{id:'old',sort_at:'2026-12-12T04:00:00Z'},{id:'monday',sort_at:start},{id:'fresh',sort_at:'2026-12-16T05:30:00Z'},{id:'future',sort_at:'2026-12-16T07:00:00Z'}]};
+ assert.deepEqual(unseenTradeAlerts(data,null,now).map(r=>r.id),['monday','fresh']);
+ const state={week_start:start,after:'2026-12-16T05:45:00Z',seen:[]};
+ assert.deepEqual(unseenTradeAlerts(data,state,now).map(r=>r.id),['monday','fresh']);
+ assert.deepEqual(unseenTradeAlerts(data,{...state,seen:['fresh']},now).map(r=>r.id),['monday']);
+ assert.deepEqual(unseenTradeAlerts(data,{week_start:'2026-12-06T18:30:00Z',seen:['monday','fresh']},now).map(r=>r.id),['monday','fresh']);
  assert.deepEqual(unseenTradeAlerts(data,state,Date.parse(reset)),[]);
  assert.equal(currentTradeAlerts(data,Date.parse(reset)),null);
+});
+test('the request starts at Monday midnight IST across UTC, month and year boundaries',()=>{
+ for(const [date,expected] of [
+  ['2026-12-13T18:29:59Z','2026-12-06T18:30:00.000Z'],
+  ['2026-12-13T18:30:00Z','2026-12-13T18:30:00.000Z'],
+  ['2026-12-16T06:00:00Z','2026-12-13T18:30:00.000Z'],
+  ['2027-01-01T06:00:00Z','2026-12-27T18:30:00.000Z'],
+ ])assert.equal(tradeAlertWeekStart(Date.parse(date)),expected);
 });
 test('seen state is bounded and isolated per login/access scope, without storing trades',()=>{
  const values=new Map(),storage={getItem:k=>values.get(k)||null,setItem:(k,v)=>values.set(k,v)};
